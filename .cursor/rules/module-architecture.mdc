@@ -1,0 +1,14 @@
+---
+description: Feature ownership, thin entrypoints, and Open/Closed extension across layers
+alwaysApply: true
+---
+
+# Module / feature architecture
+
+- **Do** keep route entrypoints thin: compose UI and call domain modules. No business rules, no data access sprawl in the route file.
+- **Do** put domain logic and mutations in a server/domain layer (no UI framework imports). Put shared infra (DB client, env wiring) in a lib/infra layer. Put presentational UI in a components layer.
+- **Do** organize by feature/module under the domain layer (`<feature>/access`, `actions`, schemas, services) so workers and routes share the same services.
+- **Don't** grow shared helpers for one-off cases — extend with a new module or a narrow interface.
+- **Do** depend on narrow contracts (DTOs, snapshots, connector interfaces), not raw persistence or HTTP shapes in UI.
+- **Default:** one job per module/function. New channels, agents, or providers plug in behind interfaces without rewriting onboarding or core profile logic.
+- **Legacy exception:** leave historical cross-layer imports alone unless the task touches that file; don't "fix the whole tree."

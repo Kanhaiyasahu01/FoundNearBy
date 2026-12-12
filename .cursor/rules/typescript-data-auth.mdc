@@ -1,0 +1,47 @@
+---
+description: TypeScript, Prisma, Auth.js, and API safety conventions
+globs: "{src/**/*.{ts,tsx},prisma/**/*.prisma}"
+alwaysApply: false
+---
+
+# TypeScript, data, and auth
+
+## TypeScript
+
+- Prefer `unknown` over `any`; narrow with type guards.
+- Export domain types from server modules; keep UI props minimal.
+- Use `async`/`await`; handle rejected promises at boundaries.
+- Avoid magic strings for statuses — use shared const/enums when a state machine exists.
+- JSDoc on every exported function/const in `src/server/**`, `src/lib/**`, and `src/auth.ts` (enforced by `jsdoc/require-jsdoc`). Describe why/constraints; skip `@param`/`@returns` when TypeScript already types them.
+
+## Prisma / Postgres
+
+- All DB access through Prisma (`src/lib/prisma.ts`). No Supabase client for core data.
+- Use `DATABASE_URL` for runtime; `DIRECT_URL` for migrations only.
+- Scope queries by tenant/business/user as soon as those models exist.
+- Prefer transactions for multi-step writes (approve → execute → audit).
+- Select only needed fields; avoid `include` trees that over-fetch.
+
+```ts
+// ✅ GOOD — explicit select + auth scope
+await prisma.business.findFirst({
+  where: { id, members: { some: { userId } } },
+  select: { id: true, name: true },
+});
+```
+
+## Auth.js
+
+- Use `auth()`, `signIn`, `signOut` from `@/auth` on the server.
+- Protect mutations: verify session (and role) inside the server action, not only in UI.
+- Never trust client-sent `userId` for authorization.
+- Roles: guard with `requireRole([...])` from `src/server/auth/guards.ts`; read roles only via `parseRole`. A role's home route must be allowed for that role (no redirect loops). Adding a role = update `roles.ts` (labels + home path) and every guard that lists roles.
+- Store OAuth tokens encrypted when added; never log tokens.
+
+## APIs / Server Actions
+
+- Put Server Actions in `src/server/<feature>/actions.ts` — not inline in `page.tsx`.
+- Validate payloads (zod or equivalent) before DB/AI calls.
+- Return safe errors to the client; log details server-side.
+- Idempotent where retries are likely (webhooks, jobs).
+- Keep handlers thin; call `src/server/` services for logic.

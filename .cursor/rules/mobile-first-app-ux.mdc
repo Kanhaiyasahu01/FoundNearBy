@@ -1,0 +1,61 @@
+---
+description: Mobile-first, app-like UX — bottom tab bar, compact top bar, thumb-friendly UI for every signed-in screen
+globs: src/**/*.{ts,tsx,css}
+alwaysApply: true
+---
+
+# Mobile-first, app-like UX (must follow)
+
+FoundNearBy owners live on their phones (often on slow 4G, one-handed, between customers).
+Design **for a 390px-wide phone first**, then enhance for `md` / `lg`. The signed-in product must
+feel like a native app (Instagram / YouTube / Google Pay), not a shrunken website.
+
+## App shell pattern
+
+| Viewport | Navigation |
+| --- | --- |
+| `< md` | Slim **top bar** (logo left, avatar / account right) + fixed **bottom tab bar** (3–5 tabs: Home, Business, Tools, Account…) |
+| `>= md` | **shadcn Sidebar** (`collapsible="icon"`) + slim top bar with **SidebarTrigger** (PanelLeft icon) + account. **No** bottom bar. |
+
+- Use the installed shadcn sidebar primitives only (`SidebarProvider`, `Sidebar`, `SidebarTrigger`, `SidebarMenuButton`, …). No custom Collapse text button.
+- Collapsed desktop state shows icons only; labels appear as tooltips via `SidebarMenuButton tooltip=…`.
+- Primary destinations are **tabs / sidebar items**, not buried in a dropdown. Max 5; each = icon + short label.
+- Active destination is obvious (filled pill / heavier icon / `aria-current="page"` / `isActive`).
+- Focused flows (onboarding wizard, future audit run, checkout) hide the tab bar **and** sidebar and show a **back affordance + progress** instead — like Instagram's create flow.
+- Page content reserves space for the tab bar: bottom padding `calc(5rem + env(safe-area-inset-bottom))` on mobile.
+- Tab bar and top bar respect **safe areas** (`viewportFit: "cover"` + `env(safe-area-inset-*)`).
+- The shell is static and lives in `src/app/(app)/layout.tsx` (focused flows in `(focused)/layout.tsx`) so tab navigations never remount the chrome.
+- Role-dependent nav items live in their own `<Suspense>` leaf with a same-size skeleton (no layout shift). Content loading uses `(app)/loading.tsx` + page Suspense — never a full-page shell skeleton on tab change.
+- Sidebar open/collapsed preference persists via the shadcn `sidebar_state` cookie (read on the server for `defaultOpen`).
+
+## Touch and ergonomics
+
+- Tap targets **≥ 44×44px** (`min-h-11`); primary rows/buttons `h-12`+.
+- Inputs use **`text-base` (16px)+** so iOS never zooms on focus; use the right `type` / `inputMode` / `autoComplete`.
+- Primary action sits in the **thumb zone** (bottom of the content or a sticky bottom action bar above the tab bar), full-width on mobile.
+- Lists beat tables on mobile. Use stacked rows/cards; use horizontal snap-scroll only for secondary rails.
+- No hover-only affordances. Provide `active:` pressed states. Respect `prefers-reduced-motion`.
+- One column on mobile. Add columns only at `md`+ (`grid gap-4 md:grid-cols-2`).
+- Gutters: `px-4` on mobile (`sm:px-6 md:px-8`). Cards `rounded-2xl`/`3xl`, never edge-to-edge text.
+
+## Content
+
+- Short, scannable copy. One idea per screen/section. Lead with the next action.
+- Skeletons match the final shape and height. Avoid spinners-only screens.
+- Forms: one question per screen when possible, optional fields tucked away, never block on optional data.
+
+## Build + verify checklist (every UI change)
+
+1. Build the 390px layout first; `md+` is an enhancement.
+2. Check **three widths**: 390 (phone), 768 (tablet), 1280 (desktop). Nothing may overflow horizontally.
+3. Confirm the tab bar never covers content or the last form button (scroll to the bottom).
+4. Confirm navigation works with the bottom tabs alone — no dead tabs (every tab is a real route).
+5. Screenshot the phone viewport before calling UI work done.
+
+## Where things live
+
+- Shell + nav: `src/components/app/` (`app-shell.tsx`, `app-chrome.tsx`, `app-nav.tsx`, `nav-links.tsx`, `nav-items.ts`).
+- Persistent layouts: `src/app/(app)/layout.tsx` (tabs + sidebar), `src/app/(focused)/layout.tsx` (onboarding). Pages under those groups must not wrap `AppShell` again.
+- Primitives: `src/components/ui/sidebar.tsx` (shadcn).
+- Nav items are data in `nav-items.ts`. Adding a destination = one entry + a real route (feeds both bottom tabs and the desktop sidebar).
+- `"use client"` only on leaves that need hooks (`nav-links.tsx`, `app-chrome.tsx`).

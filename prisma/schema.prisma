@@ -1,0 +1,941 @@
+// FoundNearBy Prisma schema
+// Database host is swappable via DATABASE_URL / DIRECT_URL (Supabase, Neon, RDS, local Postgres).
+
+generator client {
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  // Lets nested reads opt into `relationLoadStrategy: "join"`: one SQL round-trip
+  // per read instead of one per relation level (matters on a remote pooler).
+  previewFeatures = ["relationJoins"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Auth.js (NextAuth) models ───────────────────────────────────────────────
+
+/// Platform-level role. Business-level permissions (per location/team) come later.
+enum UserRole {
+  OWNER  /// Business owner — default for every new sign-up
+  AGENCY /// Agency / partner managing client businesses
+  ADMIN  /// FoundNearBy staff — internal tooling
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  role          UserRole  @default(OWNER)
+  accounts      Account[]
+  sessions      Session[]
+  memberships   OrganizationMember[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ─── Business domain (Module 1: onboarding & canonical profile) ──────────────
+// FoundNearBy's own record is the source of truth. Google & directories are
+// channels (ChannelProfile) that mirror it — never the other way round.
+
+/// Who a user is inside an organization (tenant boundary).
+enum MemberRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+enum BusinessType {
+  STOREFRONT   /// Customers visit a public address
+  SERVICE_AREA /// Business travels to customers
+  HYBRID       /// Both
+}
+
+enum OnboardingStatus {
+  DRAFT            /// Started, required facts still missing
+  STARTER_COMPLETE /// Minimum facts present — owner can enter the product
+}
+
+/// Where a business can be present. Mirrors the module spec's channel list.
+enum Channel {
+  GOOGLE_BUSINESS_PROFILE
+  WEBSITE
+  JUSTDIAL
+  SULEKHA
+  INDIAMART
+  FACEBOOK
+  INSTAGRAM
+  OTHER
+}
+
+/// Subset of the spec's channel status list that we can honestly record today.
+enum ChannelStatus {
+  DISCOVERED              /// A profile URL is known
+  CLAIM_REQUIRED
+  CONNECTED               /// OAuth/API access granted (GBP connector, later)
+  VERIFICATION_PENDING
+  MANUAL_ACTION_REQUIRED
+  FAILED
+}
+
+/// Provenance of a fact — never present an unverified fact as verified.
+enum FactSource {
+  OWNER_PROVIDED
+  IMPORTED
+  VERIFIED
+}
+
+model Organization {
+  id             String               @id @default(cuid())
+  name           String
+  members        OrganizationMember[]
+  businesses     Business[]
+  gbpConnections GbpConnection[]
+  demoListing    DemoListing?
+  subscription   OrgSubscription?
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+}
+
+/// One owner-granted Google Business Profile connection per organization and
+/// provider (`sandbox` today, `google` later). Only the refresh token is kept,
+/// AES-256-GCM encrypted (`src/lib/secret-box.ts`); access tokens are minted per
+/// use and never stored.
+model GbpConnection {
+  id                 String       @id @default(cuid())
+  organizationId     String
+  provider           String
+  refreshTokenCipher String
+  scope              String?
+  organization       Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  @@unique([organizationId, provider])
+}
+
+model OrganizationMember {
+  id             String       @id @default(cuid())
+  organizationId String
+  userId         String
+  role           MemberRole   @default(OWNER)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+
+  @@unique([organizationId, userId])
+  @@index([userId])
+}
+
+model Business {
+  id               String           @id @default(cuid())
+  organizationId   String
+  name             String
+  category         String
+  type             BusinessType     @default(STOREFRONT)
+  description      String?
+  website          String?
+  onboardingStatus OnboardingStatus @default(DRAFT)
+  /// Per ActionType: REQUIRE_APPROVAL (default) or AUTO_APPROVE. See automation/policy.ts.
+  automationPolicy Json?
+  /// Last successful `gbp.reviews.sync` finish (drives ~45m cron fan-out).
+  lastReviewsSyncAt DateTime?
+  /// Last successful Pilot daily cadence (detect + attention snapshot).
+  lastPilotDailyAt DateTime?
+  /// Auto-post settings (cadence, time, how far ahead). See posts/autopilot-model.ts. Null = off.
+  postAutomation Json?
+  /// Last time the post autopilot actually drafted posts (shown on Automation).
+  lastPostAutopilotAt DateTime?
+  /// Profile-improvements settings (on/off, how often, which kinds). See improvements/settings-model.ts. Null = off.
+  profileImprovements Json?
+  /// Website-suggestion settings (on/off, days to wait after onboarding). See website/settings-model.ts. Null = defaults (on, 3 days).
+  websiteSuggestions Json?
+  organization     Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  websiteSite      WebsiteSite?
+  locations        Location[]
+  services         Service[]
+  audits           VisibilityAudit[]
+  recommendations  Recommendation[]
+  actions          Action[]
+  agentRuns        AgentRun[]
+  reviewRequestLinks ReviewRequestLink[]
+  enquiryLinks     EnquiryLink[]
+  leads            Lead[]
+  enquiryClicks    EnquiryClickDaily[]
+  replyTemplates   ReplyTemplate[]
+  reviews          Review[]
+  imageAssets      ImageAsset[]
+  listingSnapshot  ListingSnapshot?
+  listingChanges   ListingChange[]
+  fixChecks        FixCheck[]
+  /// Per-star review reply rules (ADR 0029): one mode per rating, plus when they
+  /// were last changed. Null means "as before": derived from `automationPolicy`.
+  reviewReplyRules Json?
+  /// The owner's brand voice for every review reply: tone, sign-off and a few words to use. Kept apart
+  /// from `reviewReplyRules` so saving one never overwrites the other. Null means no voice set.
+  brandVoice       Json?
+  /// Listing fields the profile change guard no longer alerts about (ADR 0028). Empty
+  /// means every watched field alerts; a field added later is watched automatically.
+  guardIgnoredFields String[] @default([])
+  /// Latest optimisation scan (see `server/optimization/rules.ts`): score, per-rule results and
+  /// when each rule first failed. Null until the first scan.
+  optimizationScan   Json?
+  optimizationScanAt DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([organizationId])
+  @@index([lastReviewsSyncAt])
+  @@index([lastPilotDailyAt])
+}
+
+/// Where a business's website is in the website builder. Status is only ever what we verified: LIVE after the
+/// live address was fetched and showed the business, never because a build was accepted.
+enum WebsiteSiteStatus {
+  NOT_STARTED
+  BUILDING
+  LIVE
+  NEEDS_ATTENTION
+}
+
+/// One website per business, built by the external website builder (external website builder) behind the WebsiteBuilderProvider
+/// adapter. FoundNearBy never stores the site's files; it stores where the site is and what state it is in.
+model WebsiteSite {
+  id              String            @id @default(cuid())
+  businessId      String            @unique
+  /// Adapter id of the builder that owns the site (`vibesdk`).
+  provider        String            @default("vibesdk")
+  /// The builder's own id for the app (null until a build was accepted).
+  externalAppId   String?
+  status          WebsiteSiteStatus @default(NOT_STARTED)
+  liveUrl         String?
+  lastDeployedAt  DateTime?
+  /// True once the Google profile's website field shows the live address (we never write that field ourselves).
+  linkedOnGoogle  Boolean           @default(false)
+  /// Plain-words reason when the last build or check failed; null otherwise.
+  lastError       String?
+  business        Business          @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+}
+
+/// Who made a change seen on the Google listing. Google does not say who edited,
+/// so anything FoundNearBy did not send is OUTSIDE (the owner on Google, a
+/// manager, an accepted customer suggestion, or Google itself).
+enum ListingChangeSource {
+  LOCALPILOT
+  OUTSIDE
+}
+
+enum ListingChangeStatus {
+  OPEN
+  ACKNOWLEDGED
+}
+
+/// Profile change guard (ADR 0028): the last-seen state of one business's Google
+/// listing, in comparable form. One row per business; `externalId` ties it to the
+/// listing it was taken from (a different listing resets the baseline) and
+/// `version` makes the swap atomic when two detect runs overlap.
+model ListingSnapshot {
+  businessId String   @id
+  externalId String
+  /// Normalised fields (see `server/guard/snapshot.ts`), never raw Google JSON.
+  data       Json
+  version    Int      @default(1)
+  takenAt    DateTime @default(now())
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+}
+
+/// One field that differs from the previous snapshot of the listing. Never
+/// authority to write anything: restoring goes through the approval spine.
+model ListingChange {
+  id             String              @id @default(cuid())
+  businessId     String
+  externalId     String
+  /// title, address, phone, website, description, hours, categories or services.
+  field          String
+  /// Owner-readable values (not comparison keys); null when the field was empty.
+  before         String?
+  after          String?
+  /// Structured old and new value for the fields that can be put back (categories: ids and
+  /// names; services: names). Null for older rows and other fields: no restore is offered.
+  beforeData     Json?
+  afterData      Json?
+  source         ListingChangeSource
+  status         ListingChangeStatus @default(OPEN)
+  /// business + field + previous snapshot version + old/new value hashes, so two
+  /// overlapping detect runs record one change.
+  idempotencyKey String              @unique
+  detectedAt     DateTime            @default(now())
+  business       Business            @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, detectedAt])
+}
+
+/// Read-only history of a listing's reviews, refreshed by `gbp.reviews.sync`.
+/// Source of truth for ratings and reply-time analytics; the reply *workflow*
+/// still lives on Action. Times are Google's (`createTime`, `replyUpdateTime`).
+model Review {
+  id                String   @id @default(cuid())
+  businessId        String
+  /// Provider review id; unique per business so a re-sync updates in place.
+  reviewId          String
+  /// Full provider resource name (what the reply action targets).
+  reviewName        String
+  /// 1-5, null when the provider gave no rating.
+  starRating        Int?
+  comment           String?
+  reviewerName      String?
+  /// When the customer wrote the review (provider time).
+  reviewedAt        DateTime
+  replyComment      String?
+  /// When the reply was last changed on the provider.
+  repliedAt         DateTime?
+  /// True when the backend is a test one (local/sandbox), never real Google.
+  isTestData        Boolean  @default(false)
+  firstSeenAt       DateTime @default(now())
+  lastSyncedAt      DateTime @default(now())
+  business          Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@unique([businessId, reviewId])
+  @@index([businessId, reviewedAt])
+}
+
+/// A photo the owner uploaded through the ImageStore adapter (Cloudinary now,
+/// S3/R2 later). The bytes live in the store; this row is the tenant-scoped
+/// record: daily upload quota, "recent photos" picker, and cleanup by `ref`.
+/// `url` is the public https URL Google fetches when a post carries the photo.
+model ImageAsset {
+  id          String   @id @default(cuid())
+  businessId  String
+  /// Adapter id that holds the bytes (`cloudinary`, later `s3`).
+  store       String
+  /// Store-side handle (Cloudinary public_id); used to delete the asset later.
+  ref         String
+  url         String
+  width       Int
+  height      Int
+  bytes       Int
+  contentType String
+  createdAt   DateTime @default(now())
+  business    Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, createdAt])
+}
+
+/// Owner-saved reply snippets for review drafts (mobile insert into Actions).
+/// "I've done this" on a fix the owner makes on Google themselves. Google takes about 10 minutes to show a change, so
+/// the re-check is scheduled for `checkAt`, and the fix shows "checking" until then. One row per business and score
+/// check; it is deleted once the check passes (or after a day), so it never outlives what it describes.
+/// A separate table, not part of `optimizationScan`: the worker rewrites that JSON on every scan, and two writers
+/// to one JSON column would lose each other's changes.
+model FixCheck {
+  id          String   @id @default(cuid())
+  businessId  String
+  /// The score check's id, for example "hours".
+  ruleId      String
+  requestedAt DateTime @default(now())
+  /// When the re-check runs: `requestedAt` plus the Google delay.
+  checkAt     DateTime
+  business    Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@unique([businessId, ruleId])
+  @@index([businessId])
+}
+
+model ReplyTemplate {
+  id         String   @id @default(cuid())
+  businessId String
+  title      String
+  body       String
+  sortOrder  Int      @default(0)
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([businessId, sortOrder])
+}
+
+model Location {
+  id         String           @id @default(cuid())
+  businessId String
+  isPrimary  Boolean          @default(true)
+  country    String           @default("IN")
+  state      String?
+  city       String
+  locality   String?
+  postalCode String?
+  address    String?
+  phone      String?
+  whatsapp   String?
+  email      String?
+  /// Canonical weekly hours (GbpRegularHours JSON). Null until the owner sets them.
+  regularHours Json?
+  business   Business         @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  channels   ChannelProfile[]
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  @@index([businessId])
+}
+
+model Service {
+  id          String   @id @default(cuid())
+  businessId  String
+  name        String
+  description String?
+  sortOrder   Int      @default(0)
+  business    Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@unique([businessId, name])
+  @@index([businessId])
+}
+
+/// Voice-of-merchant / public listing verification from the GBP provider.
+/// Separate from `FactSource.VERIFIED` (provenance) and `ChannelStatus`.
+enum GbpListingVerification {
+  VERIFIED
+  UNVERIFIED
+  UNKNOWN
+}
+
+/// One external presence per channel per location. A pasted Google Maps link
+/// is stored as DISCOVERED/OWNER_PROVIDED today; the Google Business Profile
+/// connector later fills `externalId` (GBP location resource) and flips the
+/// status to CONNECTED without any schema change.
+model ChannelProfile {
+  id            String        @id @default(cuid())
+  locationId    String
+  channel       Channel
+  status        ChannelStatus @default(DISCOVERED)
+  source        FactSource    @default(OWNER_PROVIDED)
+  url           String?
+  externalId    String?
+  /// Google Places placeId for write-a-review URLs (from GBP metadata).
+  placeId       String?
+  /// Google hasVoiceOfMerchant (and equivalents). UNKNOWN until first read.
+  listingVerification GbpListingVerification @default(UNKNOWN)
+  lastCheckedAt DateTime?
+  location      Location      @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@unique([locationId, channel])
+  @@index([locationId])
+  /// One external listing belongs to exactly one location. This is the atomic
+  /// guard behind "already linked to another workspace": two imports racing for
+  /// the same listing cannot both win. NULL external ids (pasted links) never
+  /// collide in Postgres, and it also serves the lookup by external id.
+  @@unique([channel, externalId])
+}
+
+/// Owner-shared short link that redirects to Google’s write-a-review page.
+/// Clicks are counted; we never fabricate reviews.
+model ReviewRequestLink {
+  id             String    @id @default(cuid())
+  businessId     String
+  /// Public path token (`/r/{token}`); opaque, not a business id.
+  token          String    @unique
+  clickCount     Int       @default(0)
+  lastClickedAt  DateTime?
+  /// How many times the owner tapped "send" on a ready message (WhatsApp or SMS). A count only:
+  /// the customer's name and number are never stored.
+  sentCount      Int       @default(0)
+  lastSentAt     DateTime?
+  business       Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([businessId])
+  @@index([businessId])
+}
+
+/// Opt-in public enquiry page for one business (`/c/{token}`). Disabled = 404.
+model EnquiryLink {
+  id         String   @id @default(cuid())
+  businessId String
+  /// Public path token; opaque, not a business id.
+  token      String   @unique
+  /// When false the public page and WhatsApp redirect return 404.
+  enabled    Boolean  @default(true)
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([businessId])
+  @@index([businessId])
+}
+
+/// Status of one customer enquiry (form submit only — never a WhatsApp click).
+enum LeadStatus {
+  NEW
+  CONTACTED
+  WON
+  LOST
+}
+
+/// One customer enquiry from the public form. Consent is required at create.
+model Lead {
+  id          String     @id @default(cuid())
+  businessId  String
+  name        String
+  /// E.164 phone (see normalizePhone).
+  phone       String
+  message     String?
+  /// Optional service name the customer picked from the business's list.
+  serviceName String?
+  status      LeadStatus @default(NEW)
+  /// When the customer agreed to be contacted about this enquiry.
+  consentAt   DateTime
+  /// `businessId:phone:UTC-day` — one lead per phone per day (idempotent submit).
+  dedupeKey   String     @unique
+  business    Business   @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([businessId, createdAt])
+  @@index([businessId, status])
+}
+
+/// Daily count of WhatsApp button clicks on the enquiry page (interest only).
+/// No PII; one row per business per UTC day.
+model EnquiryClickDaily {
+  id         String   @id @default(cuid())
+  businessId String
+  /// UTC calendar day at midnight.
+  day        DateTime
+  count      Int      @default(0)
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([businessId, day])
+  @@index([businessId, day])
+}
+
+/// Lifecycle of one Local Visibility Audit run.
+enum AuditStatus {
+  RUNNING
+  COMPLETE
+  FAILED
+}
+
+/// Product score dimensions. UNAVAILABLE dimensions are stored as findings
+/// with evidenceLevel UNAVAILABLE and do not pull the overall score down.
+enum AuditDimension {
+  PROFILE
+  WEBSITE
+  CONVERSION
+  GOOGLE
+  DIRECTORY
+  REVIEWS
+  AI_SEARCH
+}
+
+enum FindingSeverity {
+  CRITICAL
+  HIGH
+  MEDIUM
+  LOW
+  INFO
+}
+
+/// Where a finding came from — never present PUBLIC/CONNECTED as if verified
+/// without the matching evidence.
+enum EvidenceLevel {
+  CANONICAL
+  PUBLIC
+  CONNECTED
+  UNAVAILABLE
+}
+
+/// One scored snapshot of a business. Review-only today (no GBP OAuth).
+/// `methodologyVersion` lets historical scores stay interpretable when weights change.
+model VisibilityAudit {
+  id                  String         @id @default(cuid())
+  businessId          String
+  locationId          String?
+  status              AuditStatus    @default(RUNNING)
+  methodologyVersion  String
+  /// 0–100 when COMPLETE; null while running or if the run failed.
+  overallScore        Int?
+  /// How many of the product dimensions had enough data to score.
+  measuredCount       Int            @default(0)
+  totalDimensions     Int            @default(7)
+  summary             String?
+  /// Per-dimension breakdown: [{ key, label, weight, score|null, status }].
+  dimensionScores     Json?
+  business            Business       @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  findings            AuditFinding[]
+  createdAt           DateTime       @default(now())
+  completedAt         DateTime?
+
+  @@index([businessId, createdAt])
+}
+
+model AuditFinding {
+  id            String          @id @default(cuid())
+  auditId       String
+  dimension     AuditDimension
+  key           String
+  title         String
+  detail        String
+  severity      FindingSeverity
+  evidenceLevel EvidenceLevel
+  actionLabel   String?
+  actionHref    String?
+  sortOrder     Int             @default(0)
+  audit         VisibilityAudit @relation(fields: [auditId], references: [id], onDelete: Cascade)
+
+  @@index([auditId, sortOrder])
+}
+
+enum RecommendationStatus {
+  OPEN
+  /// The gap closed on its own (for example Google now matches the profile).
+  RESOLVED
+  DISMISSED
+}
+
+/// A detected opportunity with evidence ("your Google phone differs from your
+/// profile"). Stable `key` per business so re-detection updates, not duplicates.
+/// Work to fix it is an `Action`; nothing here executes anything.
+model Recommendation {
+  id            String               @id @default(cuid())
+  businessId    String
+  key           String
+  title         String
+  detail        String
+  severity      FindingSeverity
+  evidenceLevel EvidenceLevel
+  status        RecommendationStatus @default(OPEN)
+  business      Business             @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  actions       Action[]
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  @@unique([businessId, key])
+}
+
+enum ActionType {
+  GBP_PROFILE_UPDATE
+  /// Owner-approved reply to one Google review (agent-drafted or owner-written).
+  GBP_REVIEW_REPLY
+  /// Owner-authored Google local post (STANDARD); always requires approval.
+  GBP_LOCAL_POST
+  /// Owner-approved PHOTO upload from a source URL; always requires approval.
+  GBP_MEDIA_CREATE
+  /// Owner-approved booking or ordering link (Place Actions) added to the listing; always requires approval.
+  GBP_PLACE_ACTION_LINK
+  /// Build and publish the business's website through the website builder (plan-website-builder); always requires approval.
+  WEBSITE_GENERATE
+}
+
+/// Honest lifecycle: SUBMITTED means "sent to the channel", VERIFIED only after
+/// a read-back showed the change. Never skip straight to a published claim.
+enum ActionStatus {
+  AWAITING_APPROVAL
+  APPROVED
+  RUNNING
+  SUBMITTED
+  VERIFIED
+  FAILED
+  DISMISSED
+}
+
+/// One executable unit of work the owner approves. `payload` is what we
+/// propose; `approvedPayload` is the exact snapshot the owner approved (possibly
+/// edited), and is the only thing a worker may execute.
+model Action {
+  id               String         @id @default(cuid())
+  businessId       String
+  recommendationId String
+  type             ActionType
+  channel          Channel
+  status           ActionStatus   @default(AWAITING_APPROVAL)
+  /// Stable per (business, type, target, payload): re-detection of the same
+  /// change cannot create a second action, and a retry cannot run twice.
+  idempotencyKey   String         @unique
+  /// Provider-prefixed target, e.g. `sandbox:locations/123` (see gbp/connection.ts).
+  externalRef      String
+  payload          Json
+  approvedPayload  Json?
+  approvedById     String?
+  approvedAt       DateTime?
+  /// True when approved by automation policy, not a human click.
+  autoApproved     Boolean        @default(false)
+  /// Owner cleared the Agent activity badge for this auto-sent item (UX only).
+  ownerAcknowledgedAt DateTime?
+  attempts         Int            @default(0)
+  lastError        String?
+  submittedAt      DateTime?
+  verifiedAt       DateTime?
+  business         Business       @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  recommendation   Recommendation @relation(fields: [recommendationId], references: [id], onDelete: Cascade)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([businessId, status, createdAt])
+  @@index([recommendationId])
+  @@index([businessId, autoApproved, ownerAcknowledgedAt])
+}
+
+enum JobStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  /// Out of attempts. Stays visible (dead letter) instead of being retried forever.
+  FAILED
+}
+
+/// Postgres-backed background job. Claimed with `FOR UPDATE SKIP LOCKED`, retried
+/// with exponential backoff, and idempotent through `idempotencyKey`.
+model Job {
+  id             String    @id @default(cuid())
+  type           String
+  payload        Json
+  idempotencyKey String    @unique
+  status         JobStatus @default(QUEUED)
+  runAt          DateTime  @default(now())
+  attempts       Int       @default(0)
+  maxAttempts    Int       @default(5)
+  lockedAt       DateTime?
+  lastError      String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([status, runAt])
+}
+
+// ─── LLM / agents (gateway only; never publish without the action spine) ─────
+
+/// One agent attempt for a business (draft, classify, summarize). Side effects
+/// still go through Recommendation/Action — this table is cost and audit only.
+enum AgentRunStatus {
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+model AgentRun {
+  id              String         @id @default(cuid())
+  businessId      String
+  /// Stable kind, e.g. `reputation.review_reply` — not free-form prose.
+  kind            String
+  status          AgentRunStatus @default(RUNNING)
+  /// Short safe label for ops (no raw prompts).
+  summary         String?
+  lastError       String?
+  startedAt       DateTime       @default(now())
+  completedAt     DateTime?
+  business        Business       @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  calls           LlmCall[]
+
+  @@index([businessId, startedAt])
+  @@index([kind, startedAt])
+}
+
+/// One model call inside an AgentRun. Tokens and outcome for budget and debug.
+model LlmCall {
+  id                 String   @id @default(cuid())
+  agentRunId         String
+  model              String
+  promptTokens       Int      @default(0)
+  completionTokens   Int      @default(0)
+  totalTokens        Int      @default(0)
+  latencyMs          Int?
+  /// `ok`, `schema_invalid`, `provider_error`, `timeout`, `not_configured`.
+  outcome            String
+  /// Error class name only — never prompt or completion bodies.
+  errorName          String?
+  createdAt          DateTime @default(now())
+  agentRun           AgentRun @relation(fields: [agentRunId], references: [id], onDelete: Cascade)
+
+  @@index([agentRunId])
+}
+
+// ─── Local Intelligence (src/server/local-intel; ADR 0043) ───────────────────
+// A self-contained module: keyed by plain-text `appRef` + `subjectRef`, with NO foreign keys to Business or
+// Organization, so it can be lifted into another app. Every row carries `dataSource` (sandbox or live) and
+// sandbox rows are never compared with live ones. Competitor names and addresses are not stored (storage ADR pending).
+
+/// One tracked business: where to search from and in which language. Settings are chosen within the plan's limits.
+model LocalIntelSubject {
+  id           String   @id @default(cuid())
+  appRef       String
+  subjectRef   String
+  /// The Google place id results are matched against. Never guessed by name.
+  placeId      String
+  lat          Float
+  lng          Float
+  /// ISO country the owner confirmed (never defaulted).
+  countryIso   String
+  languageCode String
+  /// Tracked keywords (a JSON array of strings, at most the plan's limit).
+  keywords     Json
+  gridSize     Int
+  /// Distance from the centre to the middle of each edge, in metres.
+  radiusM      Int
+  /// The day of the month (1 to 28) the owner chose for the monthly scan. Null means the staggered day we pick for them.
+  scanDay      Int?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([appRef, subjectRef])
+}
+
+/// One scan. `status`: QUEUED, SUBMITTING, COLLECTING, SUCCEEDED, PARTIAL, FAILED, CANCELLED.
+/// Money is integer micro-USD: `estimateMicroUsd` is reserved at creation, `chargedMicroUsd` accumulates what the
+/// provider reports, and `settledAt` marks the run's final cost.
+model LocalIntelRun {
+  id                 String    @id @default(cuid())
+  appRef             String
+  subjectRef         String
+  kind               String
+  keyword            String
+  languageCode       String
+  subjectPlaceId     String
+  centerLat          Float
+  centerLng          Float
+  gridSize           Int
+  radiusM            Int
+  /// `sandbox` or `live`.
+  dataSource         String
+  status             String    @default("QUEUED")
+  estimateMicroUsd   Int
+  chargedMicroUsd    Int       @default(0)
+  settledAt          DateTime?
+  methodologyVersion Int
+  /// Polling rounds already queued, so each round has its own job key.
+  pollRound          Int       @default(0)
+  error              String?
+  createdAt          DateTime  @default(now())
+  startedAt          DateTime?
+  finishedAt         DateTime?
+  points             LocalIntelGridPoint[]
+  ledger             LocalIntelLedger[]
+
+  @@index([appRef, subjectRef, kind, createdAt])
+  @@index([dataSource, createdAt])
+}
+
+/// One search point of one run. `correlationKey` (runId:keyword:row:col) is unique per run and is the tag sent to the
+/// provider. `submission`: pending, submitting, submitted, rejected, unknown. `state`: ok, pending, failed, unavailable.
+/// `rank` null with state ok means "not found here". `sightings` holds other businesses seen, as place id and numbers only.
+model LocalIntelGridPoint {
+  id             String        @id @default(cuid())
+  runId          String
+  row            Int
+  col            Int
+  lat            Float
+  lng            Float
+  correlationKey String
+  taskRef        String?
+  submission     String        @default("pending")
+  state          String        @default("pending")
+  rank           Int?
+  sightings      Json?
+  skipped        Json?
+  note           String?
+  collectedAt    DateTime?
+  updatedAt      DateTime      @updatedAt
+  run            LocalIntelRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@unique([runId, correlationKey])
+  @@index([runId, state])
+}
+
+/// Append-only money movements for audit: RESERVE at creation, SETTLE at the end.
+model LocalIntelLedger {
+  id             String        @id @default(cuid())
+  appRef         String
+  subjectRef     String
+  runId          String
+  kind           String
+  amountMicroUsd Int
+  dataSource     String
+  createdAt      DateTime      @default(now())
+  run            LocalIntelRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@index([appRef, subjectRef, createdAt])
+  @@index([runId])
+}
+
+/// A finished base map picture (an SVG) for one heat map view, drawn once and served many times. It holds public map data only:
+/// no business name, id or place id. `key` names the view and the look it was drawn with, so the same grid is never drawn twice.
+model LocalIntelBasemap {
+  id             String   @id @default(cuid())
+  appRef         String
+  key            String
+  svg            String
+  attribution    String
+  attributionUrl String
+  createdAt      DateTime @default(now())
+
+  @@unique([appRef, key])
+}
+
+/// The stand-in Google listing of one reviewer demo workspace (see server/channels/gbp/demo).
+model DemoListing {
+  organizationId String       @id
+  state          Json
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+/// The Stripe subscription of one organization, as Stripe last reported it (test mode only).
+model OrgSubscription {
+  organizationId       String       @id
+  stripeCustomerId     String
+  stripeSubscriptionId String       @unique
+  status               String
+  organization         Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  updatedAt            DateTime     @updatedAt
+}

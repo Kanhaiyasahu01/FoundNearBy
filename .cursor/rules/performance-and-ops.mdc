@@ -1,0 +1,18 @@
+---
+description: Runtime/ops performance — thin sync path, jobs, quotas, degrade, measure what users feel
+alwaysApply: true
+---
+
+# Performance and ops
+
+- **Do** optimize for owner-felt latency: time-to-shell and time-to-useful content on slow mobile networks (HLD target: primary tabs feel fast on 4G India).
+- **Do** keep the interactive HTTP path thin; put heavy, rate-limited, or multi-step work on background jobs/workers.
+- **Do** apply timeouts, retries with backoff, and idempotency keys on external calls; surface poison jobs to a dead-letter/ops view when queues exist.
+- **Do** enforce per-tenant fairness and plan caps for costly AI/probe/API spend so one customer cannot starve others.
+- **Do** degrade gracefully: if a channel/API is down, show honest status and continue the rest of the app — don't fail the whole dashboard.
+- **Don't** couple public customer websites to the owner-app request path; publish to a separate static/CDN path when that feature lands.
+- **Don't** cache tenant-private dashboards or session data at a shared public edge.
+- **Do** keep media and large artefacts in object storage, not the primary OLTP database.
+- **Do** use pooled DB connections for runtime; reserve direct URLs for migrations only.
+- **Default:** measure round-trips, LCP-ish feel on phone, job success after retries — not vanity microbenchmarks.
+- **Legacy exception:** don't mass-migrate sync features unless asked; don't add *more* heavy sync work beside them.

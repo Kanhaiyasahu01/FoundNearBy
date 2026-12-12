@@ -1,0 +1,215 @@
+---
+description: Any rank, heat map, competitor, AI-visibility, search-volume, free-audit, review-request-sending or citations work MUST live in the local-intel module behind its provider ports, so a vendor swaps by env only and the module can be lifted into another app
+alwaysApply: true
+---
+
+# Local Intelligence: one module, provider ports, nothing mixed
+
+Applies to every feature (L1 heat map, L2 competitors,
+L3 AI visibility, L4 search volume, L5 visibility report, L6 free audit, L7 review-request sending, L8 citations).
+Decision: [`ADR 0043`](../../docs/decisions/0043-local-intel-module-and-provider-port.md). Sibling rule for Google:
+[`gbp-provider-adapter.mdc`](./gbp-provider-adapter.mdc) (same pattern, copy its discipline).
+
+**Resuming after lost context? Read, in this order, before editing anything:** the plan, ADR 0043, this rule, then
+`docs/modules/local-intel.md` (once it exists). Do not start a slice you have not read.
+
+## Where code goes (the file map)
+
+| Kind of code | Only here |
+| --- | --- |
+| Pure logic: grid maker, rank metrics, competitor table, diffs, momentum, cost estimates, question builder | `src/server/local-intel/core/` |
+| Contracts: `LocalDataProvider`, `MessageSender`, `ListingsProvider`, `Summarizer`, capabilities, errors, domain types | `src/server/local-intel/ports/` |
+| One folder per vendor: config, transport, zod schemas, mapper, provider class | `src/server/local-intel/providers/<vendor>/` |
+| The only place that reads `LOCAL_INTEL_*` env and picks a backend | `src/server/local-intel/factory.ts` |
+| Vendor-neutral defaults, limits, scan facts, the price-table type | `src/server/local-intel/config/` |
+| A vendor's prices and endpoints (each with source URL and `verifiedOn`) | `src/server/local-intel/providers/<vendor>/` (the estimator is handed the active provider's price table) |
+| Tables access (repositories) | `src/server/local-intel/store/` |
+| Spend ledger | `src/server/local-intel/ledger/` |
+| Job handlers and scheduling | `src/server/local-intel/jobs/` |
+| The module's one public interface | `src/server/local-intel/index.ts` (the only barrel; deliberate) |
+| FoundNearBy mapping (Business to subject, screens' loaders, the `Summarizer` backed by our LLM gateway) | `src/server/local-intel-app/` |
+| UI leaves (client only at the deepest leaf) | `src/components/local-intel/`; pages stay thin |
+| Tests | `__tests__/unit/server/local-intel/`, `__tests__/integration/db/local-intel-*.test.ts`, test double in `__tests__/helpers/local-intel-fake/` |
+
+If a piece of code does not fit a row, stop and ask; do not invent a new home or drop it into `reputation/`, `audit/`,
+`reports/` or `gbp-insights/`. Those folders call the glue layer; they never hold local-intel logic.
+
+## The wall (what keeps the module liftable into another app)
+
+1. **`src/server/local-intel/` imports nothing from the rest of the app.** Allowed: `zod`, `server-only`, generated Prisma
+   types, `@/server/jobs/types` (types only), and a short allowlist named in the lint rule. Never `src/app`,
+   `src/components`, other `src/server/*` folders, or `src/auth`.
+2. **No FoundNearBy nouns inside the module:** no `Business`, `Organization`, `Location`, `Review`, `Action` identifiers. Use
+   `subject`, `owner`, `appRef`, `subjectRef`.
+3. **No foreign keys from `LocalIntel*` tables to our tables.** Tables are keyed by plain text `appRef` + `subjectRef`.
+   FoundNearBy may keep its own table that points at `Business` and holds a `subjectRef`.
+4. **Every repository function takes `appRef` and filters on it.** There is no query without it. A test proves one app
+   cannot read another's rows (like the three-business test for multi-location).
+5. **Dependencies are injected, never imported as singletons.** Build the module with `createLocalIntel({ db, provider,
+   clock, summarizer })`. No module-level mutable state, no global `fetch` calls (use the injected transport), no direct
+   import of the app's Prisma instance or LLM gateway. The lint rule's allowlist is empty today (slice 4 names
+   `@/server/jobs/types`); `__tests__/unit/server/local-intel/boundary.test.ts` backs it with exact relative-path checks.
+6. **The LLM is a port.** The module asks a `Summarizer`; the glue implements it with the existing gateway. The module never
+   imports `src/server/llm`.
+
+## The provider port (copy the GBP pattern exactly)
+
+7. **One contract per capability family** in `ports/`, returning **domain types only**. The port never contains vendor
+   field names (no `rank_group`, `rank_absolute`, `se_domain`, `location_code`, `task_post`). Geography is ISO country,
+   language and a `GeoPoint`; the adapter maps those to the vendor's codes.
+8. **Only `getLocalDataProvider(env)` reads `LOCAL_INTEL_PROVIDER` and the vendor's credentials.** Unset, unknown, partial
+   or invalid config returns `null` and the feature shows "not set up". Never fall back to another credential or to
+   built-in data.
+9. **No provider branching outside the factory and the vendor folder.** Never `if (provider.id === ...)`, a vendor-name
+   string, or `env === "sandbox"` in product, job or UI code. Ask `provider.capabilities()` and `provider.isSandbox`.
+10. **Capabilities are honest.** A new capability extends the port and the `capabilities()` flags first, is implemented once
+    per backend, and answers `LocalIntelUnsupportedError` where a backend lacks it, never a fake success.
+11. **Live and sandbox are one backend with different base addresses** (`LOCAL_INTEL_DATAFORSEO_ENV`). Do not copy the
+    provider class per environment. Credentials for one environment are refused on the other's host (the single exception is the free reference client, rule 41).
+12. **Anti-corruption layer.** Every vendor response is parsed with zod in the vendor folder before mapping. Extra fields are
+    ignored, missing required fields raise `ProviderResponseError`. Raw vendor JSON, headers and credentials never leave the
+    vendor folder, are never stored, and never reach a log.
+13. **Adapters take an injected transport** so tests swap in the replica without touching the network.
+14. **A second vendor must pass the same contract tests unchanged.** If adding it needs an edit to a port, the port was
+    vendor-shaped; fix the port, not the new adapter.
+15. **Messaging and citations are separate ports** (`MessageSender`, `ListingsProvider`) with their own factories and env
+    prefixes (`LOCAL_INTEL_MESSAGING_*`, `LOCAL_INTEL_LISTINGS_*`). Never reuse the data vendor's credentials.
+
+## Data truth
+
+16. **No fake or sample data in `src/`.** With no credentials the module reports "not configured". Fixtures live only in
+    `__tests__/helpers/local-intel-fake/`. The sandbox is allowed (a vendor environment chosen by settings).
+17. **Every stored row carries `dataSource` (`sandbox` or `live`).** Sandbox and live rows are never compared, averaged or
+    diffed together. Sandbox output always shows a visible "Sample data" badge. Computed rows also carry
+    `methodologyVersion` so a formula change never silently rewrites history.
+18. **Match a business by `placeId` only.** Results without a place ID are skipped and counted, never guessed by name.
+19. **Not found is stored as null.** The "counts as 21" rule exists only as one named constant used when averaging.
+20. **AI-assistant answers are samples, never ranks,** in storage names, UI words and report text.
+21. **Competitor names and addresses are stored only after the storage decision (terms check) is accepted.** Until then store
+    place ID and numbers only. Never sell or export vendor data as a standalone dataset.
+22. **No guessed zoom, radius or depth.** Use the recorded values (zoom 13, search area off, 20 results, mobile) from
+    `config/`, change them only with a recorded reason.
+23. **Skip what cannot work and say why:** unverified listing, no coordinates, no place ID, no keywords. Never run a paid
+    scan that is certain to come back empty.
+
+## Money and scale
+
+24. **Money is never a float.** Prices and charges are integer micro-USD (or Prisma `Decimal`) in code and tables; round up
+    when estimating. Every price in `config/` has a source URL and `verifiedOn`; logic never holds a price literal.
+25. **Every paid call goes through the ledger:** estimate, reserve, call, settle with the provider's reported cost, or release
+    on failure. UI, server actions and pages **never call the provider**; they enqueue a job. Only job handlers call
+    the provider, through the module.
+26. **Caps are mandatory:** a monthly cap per subject, a daily cap for the platform, rate limits on every entry point a user
+    can trigger (and a stricter one on anything public). Sandbox spend is 0 and never counts.
+27. **Idempotent submit (no double buying).** Task keys are `runId:keyword:row:col`. Save the vendor task reference before the
+    point counts as submitted; on retry resubmit only points with no reference. Jobs run at least once, so handlers must be
+    safe to run twice.
+28. **Async runs use submit then collect.** A run has an explicit state (`QUEUED`, `SUBMITTING`, `COLLECTING`, `SUCCEEDED`,
+    `PARTIAL`, `FAILED`, `CANCELLED`). Partial results are kept and shown as partial. A stale or never-finished run is
+    failed after the give-up time, never left running.
+29. **Be a good client.** At most 100 tasks per request, bounded concurrency, exponential backoff with jitter for retryable
+    errors, and a hard stop (no retry, alert) for account errors such as bad credentials or an empty balance.
+30. **Stagger schedules.** Derive each subject's run day and hour from a hash of its `subjectRef`; never start every
+    subject at midnight or on the 1st.
+31. **Reuse before you buy.** An identical request inside the configured window returns the stored result at no cost.
+32. **Heavy work only in the heavy lane.** The web request path never waits on a vendor.
+33. **Queries scale.** Lists are paginated, tables have an index for `(appRef, subjectRef, kind, createdAt)`, and no read
+    loads every point of every run.
+
+## Security, privacy, operations
+
+34. **Secrets only in env,** read in one config file per vendor, server-only, never logged or committed. Log `error.name`,
+    never payloads or keys.
+35. **Structured events** per the observability rule: `local_intel.run.started`, `.finished`, `.failed` with `runId`, `kind`,
+    `dataSource`, `costMicroUsd`, `durationMs`, and no personal data.
+36. **Retention:** store mapped fields only (never raw vendor payloads), keep snapshots for the configured window, and support
+    deleting everything for one `subjectRef`.
+37. **Review requests (L7):** record where each contact came from, honour opt-outs, never gate or filter who may review, and
+    send only through `MessageSender`.
+
+## Configurable limits and live testing
+
+38. **Tracking numbers are configuration, never literals in logic:** keywords per subject, grid size, radius, scans per
+    period, competitors shown and tracked, profile refreshes, AI questions and assistants, audit allowance, message volume.
+    Starting defaults (a leading competitor level) live in `config/limits.ts`. A pure `resolveLimits(appDefaults, planOverride,
+    subjectOverride)` in `core/` merges the layers and clamps every value to a hard ceiling; a request above a ceiling is
+    refused with a reason. A bare `13`, `10` or `3` in a function body is a bug.
+39. **Limits belong to the app, a plan or an admin, not to the end user.** The user chooses within them (which keywords).
+    The estimator and ledger read the resolved limits, so a changed number changes the estimate automatically.
+40. **Live testing is guarded, in the test profile only.** Production (`NODE_ENV=production` or `LOCAL_INTEL_TEST_GUARD=off`) must never show an owner a
+    tick, a cost, a limit or a balance; the platform caps and the pause switch protect the money there, quietly. The fences (allowed list, test budget, `LOCAL_INTEL_TEST_MAX_POINTS`, the balance reserve read free
+    before each scan, the pause switch `LOCAL_INTEL_LIVE_PAUSED`, and a spend tick on every real scan) are enforced in the module
+    (`core/spend.ts`, the provider, `requestGridScan`) and shown on the screen; never move one into the UI alone. While testing, `LOCAL_INTEL_DATAFORSEO_ENV=live` also requires
+    `LOCAL_INTEL_LIVE_ALLOWED_SUBJECTS` (an explicit list) and `LOCAL_INTEL_TEST_BUDGET_USD`; a live call outside the list or
+    over the budget is refused before the request is sent. Real calls follow the plan's test ladder (section 5.1), each
+    only after the owner's OK. Use one DataForSEO account; do not create extra accounts to collect free credit unless
+    DataForSEO's terms or support explicitly allow it.
+
+41. **Free reference calls are the one allowed live call.** Balance, locations and languages are read from the live address
+    even in sandbox mode, because the sandbox returns dummy versions of them (it answered India's locations with the UK's
+    code). They go through one reference client: GET only, a fixed allowlist of paths, and a hard stop if any call reports
+    a cost above 0. Nothing else may reach the live address except under rule 40. The location registry fills only from this
+    client and accepts every location type (Delhi is a Union Territory, not a city).
+
+## Global by default (no country is special)
+
+42. **No country, language, time zone, currency or unit is a default in logic.** Every subject carries an ISO country (required),
+    a language code and an IANA time zone, supplied by the glue; a subject missing one is not scanned and the screen says which.
+    Never write `"IN"`, `"en"` or any country code as a fallback. Distances are stored in metres and formatted at the screen;
+    money is USD micro-dollars and display currency belongs to the app. The location registry accepts every location type.
+    Capabilities answer per market: **"unavailable in this market" is never shown as "not found" or as zero.** Messaging is
+    allowed only for countries on a configured list with their own provider and consent wording. Tests include fixtures for at
+    least two countries (one in kilometres, one in miles), and real tests cover at least two markets.
+
+## Owner's standing instructions (2026-11-30)
+
+43. **Do not break existing features.** Local-intel is additive. Do not edit another module to suit it; the glue folder
+    `src/server/local-intel-app/` is where the app connects. Every slice ends with the **full** `npm test`, `npm run lint`
+    and `npm run typecheck` passing, not only the local-intel tests. Any change outside `src/server/local-intel/`,
+    `src/server/local-intel-app/`, `src/components/local-intel/`, its tests and docs is listed and justified in the report.
+44. **Real code, economical real calls.** The adapter is the real DataForSEO code (real endpoints, real response schemas),
+    never a stand-in. But **tests never call the real API**: they use the offline replica. The sandbox contract script is an
+    opt-in free check. Real paid calls happen only in the small test ladder (plan section 5.1), each step after the owner's OK.
+    After a real step, keep what it taught as a shape-only fixture (field names and types, with identifiers and any competitor
+    data removed) so later runs check against reality offline; never commit a raw vendor response (rule 21 and 36).
+
+## The map behind the heat map (2026-12-01, ADR 0045)
+
+45. **The background is a swappable part with one shared view.** Pins and every background are built from `HEAT_MAP_VIEW` through
+    `fitHeatMapView`; never call `fitMapView` with other numbers for a heat map. A background is `tiles` (a paid provider), `image`
+    (our own picture, drawn once per area and stored) or `plain`, chosen by `resolveMapBase` and the loaders. Never fetch map
+    pictures from a free public server, in testing or production, and never give the map data address a default.
+46. **The map-reading libraries stay in one folder.** `pmtiles`, `@mapbox/vector-tile` and `pbf` may be imported only inside
+    `providers/protomaps/`; the boundary test enforces it, and the vendor names stay in `providers/` and `factory.ts`. The painter
+    is pure, escapes every name it writes into the SVG, and draws only open map layers (credit: "© OpenStreetMap" on every map that
+    uses it). Drawing is a job, never part of a page request or a scan step.
+
+## Tests that must exist (the proof)
+
+- **Pure core:** unit tests for every function in `core/`, with no network and no database.
+- **Contract suite:** one flow suite run with `describe.each` over every backend (the replica transport and the sandbox
+  smoke script), unchanged between environments. A new capability adds a case per backend including `unsupported`.
+- **Factory:** proves the swap (same class, only `id` and `isSandbox` differ) and fail-closed on partial env.
+- **Boundary:** a test or lint rule that fails if `local-intel/` imports outside its allowlist, or if a port file contains a
+  vendor field name.
+- **Database:** job flow through the real handlers (`describeWithTestDatabase`): idempotent resubmit, partial run, give-up,
+  ledger reserve and settle, cap refusal, cross-app isolation.
+
+## Before you finish any slice
+
+- `rg -i "dataforseo|sandbox" src --glob '!**/local-intel/providers/**' --glob '!**/local-intel/factory.ts'` may show only
+  `isSandbox`, comments or docs. Any vendor name, vendor env var or vendor field name elsewhere is a violation.
+- `rg -P "from \"@/(app|components|server/(?!jobs/types))" src/server/local-intel` finds nothing.
+- Update `.env.example` (each new `LOCAL_INTEL_*` var, its meaning, that it is server-only), `docs/modules/local-intel.md`,
+  and add an ADR for anything hard to reverse.
+- `npm run lint`, `npm run typecheck`, `npm test` pass. After a schema change: additive migration, apply and generate,
+  then tell the user to restart `next dev`. Do not commit; list the files and ask first.
+
+## Scalability stance (so nobody over- or under-builds)
+
+- Today's queue is Postgres jobs with a sweep. That is right at our size; revisit (pingback, then a workflow engine) only when
+  scans per day approach the heavy lane's capacity or the vendor's rate limit.
+- Extract the module into a shared package or service only when a second app exists. The test: the module's tests pass with
+  no FoundNearBy code present.
+- Never add a second source of truth for the same fact (for example a copy of the business's address inside the module).
+  The glue passes it in when registering the subject.

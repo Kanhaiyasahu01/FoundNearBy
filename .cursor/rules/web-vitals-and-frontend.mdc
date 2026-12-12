@@ -1,0 +1,43 @@
+---
+description: Industry-standard frontend performance — Core Web Vitals, JS budget, images, fonts, CLS, streaming
+globs: "{src/app/**,src/components/**,src/**/*.{css,tsx,ts}}"
+alwaysApply: true
+---
+
+# Web Vitals & frontend performance
+
+Optimize for what users feel on a ~390px phone over 4G: fast shell, stable layout, quick interaction.
+
+## Core Web Vitals (intent)
+
+- **LCP** — largest content paints fast: don't block the hero/primary content on secondary fetches; stream with Suspense.
+- **CLS** — no layout jump: skeletons match final size; reserve space for images/avatars; avoid inserting banners above content after load.
+- **INP / responsiveness** — keep main-thread work light; avoid huge client trees and sync work on click/input.
+
+## Rendering & JS budget
+
+- **Do** keep pages/layouts as Server Components; `"use client"` only on deepest interactive leaves.
+- **Do** paint static chrome immediately; suspend only data leaves with same-shape skeletons (`loading.tsx` + local Suspense).
+- **Do** split optional/secondary panels into their own Suspense boundaries so they can't delay primary content.
+- **Do** dynamic-import heavy client-only widgets (charts, editors, maps) instead of shipping them on every tab.
+- **Don't** import large libraries into shared layout/shell. Avoid mega barrel re-exports that pull unused modules into the client graph.
+- **Don't** add `useMemo`/`useCache` noise by default — fix data/JS size first; follow the repo's React Compiler guidance.
+
+## Assets, fonts, motion
+
+- **Do** use the platform image component with explicit sizes/`sizes` and priority only for true LCP images.
+- **Do** self-host or subset fonts; limit family/weight count; avoid invisible-text flashes where the stack supports it.
+- **Do** compress media; store large files in object storage/CDN when that path exists — not in Postgres.
+- **Do** respect `prefers-reduced-motion`; keep motion intentional and cheap (transform/opacity over layout thrash).
+- **Don't** load third-party scripts (analytics, chat, maps) on every page without consent/need; defer and isolate them.
+
+## Navigation & forms
+
+- **Do** rely on App Router code-splitting and the project's prefetch settings; don't prefetch expensive admin-only routes from owner tabs.
+- **Do** keep forms server-owned with tiny pending client leaves — don't hydrate a whole wizard as one client island.
+- **Do** debounce expensive client-side work (search-as-you-type) and move filtering server-side when datasets grow.
+
+## Done bar (UI)
+
+- Check phone width first: no janky shift, primary action reachable, tab bar never covering content.
+- New UI shouldn't regress TTI by shipping a large new client bundle on the shell.

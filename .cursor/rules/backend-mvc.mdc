@@ -1,0 +1,53 @@
+---
+description: Backend MVC mapping for FoundNearBy — routes thin, domain services, Prisma model
+globs: "{src/app/**,src/server/**,src/lib/**,prisma/**}"
+alwaysApply: false
+---
+
+# Backend MVC (FoundNearBy mapping)
+
+This app is not a classic Express MVC folder tree. Map roles like this and keep them separated.
+
+| MVC role | Lives here | Job |
+| --- | --- | --- |
+| **Controller** | `src/app/**` routes + `src/server/<feature>/actions.ts` | Accept input, authz, validate, call service, return redirect/result |
+| **Service / Domain** | `src/server/<feature>/*.ts` (onboarding, access, run, score, …) | Business rules, orchestration, transactions — **no React** |
+| **Model** | Prisma schema + `src/lib/prisma.ts` | Persistence; tenant-scoped queries; no UI |
+
+## Controller rules
+
+- Pages/layouts: compose UI only; call loaders/actions — **no** business logic inline.
+- Mutations: Server Actions in `actions.ts`, not in `page.tsx`.
+- Every action: `requireUser` / `requireRole` → Zod (or equivalent) → service → safe error / redirect.
+- Never trust client-sent `userId` / org / business id as authority; resolve tenant from session.
+
+## Service rules
+
+- One feature folder per capability (`auth/`, `business/`, `audit/`, `channels/`).
+- Export narrow snapshots/DTOs for UI — don’t leak full Prisma graphs.
+- Multi-step writes → transactions. Heavy / external I/O → enqueue job when workers exist.
+- Mark privileged modules with `import "server-only"`.
+- JSDoc on exported functions (why/constraints).
+
+## Model rules
+
+- All core DB access through Prisma (`src/lib/prisma.ts`). Runtime = `DATABASE_URL`; migrations = `DIRECT_URL`.
+- Scope by organization/business/membership. Prefer `select` over fat `include`.
+- Additive migrations; version methodologies so history stays readable.
+- After schema change: `prisma migrate` + `prisma generate`; restart `next dev` if needed.
+
+## Request flow (do this)
+
+```text
+UI / form
+  → Server Action or Server Component loader  (Controller)
+    → requireRole + validate
+      → src/server/<feature> service           (Service)
+        → prisma                                (Model)
+```
+
+## Don't
+
+- Don’t put Prisma or domain rules in `src/components/**`.
+- Don’t call the same uncached session/tenant query from many components — use one `React.cache()` access module.
+- Don’t add a second write path (vendor SDK) for the same core entities.

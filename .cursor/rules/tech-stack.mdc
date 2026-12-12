@@ -1,0 +1,34 @@
+---
+description: FoundNearBy declared tech stack — use installed majors and repo conventions
+alwaysApply: true
+---
+
+# Tech stack (this repo)
+
+Trust `package.json` / lockfile and current official docs for these majors. Don’t invent older-major habits.
+
+| Layer | Choice in this repo |
+| --- | --- |
+| App | Next.js App Router (`next` in package.json) |
+| UI runtime | React (Server Components default) |
+| Language | TypeScript — no new plain `.js`/`.jsx` app code |
+| Styling | Tailwind + CSS variables; shadcn/ui primitives in `src/components/ui/` |
+| Auth | Auth.js (`next-auth`) + Prisma adapter; entry `src/auth.ts` |
+| Data | PostgreSQL via Prisma (`src/lib/prisma.ts`, `prisma/schema.prisma`) |
+| Validation | Zod at action/API boundaries |
+| Domain | `src/server/<feature>/` — no React |
+| Tests | Jest via `next/jest`, all under root `__tests__/` (`unit`, `integration`, `smoke`, `helpers`); `npm test`, `npm run test:smoke`; Testing Library for UI leaves |
+| Config | Cache Components + partial prefetching enabled in `next.config.ts` |
+
+## Do
+
+- Read `node_modules/next/dist/docs/` (and other installed package docs) before using platform APIs.
+- Match neighboring modules’ imports, error shapes, and folder roles.
+- Run `npm run lint`, `npm run typecheck`, and `npm test` before finishing.
+- After Prisma schema edits: migrate + generate; tell the user to restart `next dev`.
+
+## Don't
+
+- Don’t add a parallel ORM, CSS framework, or auth library for core product paths.
+- Don’t copy patterns from major versions this repo is not on.
+- Don’t put secrets in client bundles or commit `.env`.

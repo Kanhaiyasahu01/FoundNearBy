@@ -1,0 +1,15 @@
+---
+description: Tests for new behavior, lint/type gates on touched work, contracts at adapters
+alwaysApply: true
+---
+
+# Quality gates
+
+- **Do** run the project's declared quality scripts (`npm run lint`, `npm run typecheck`, `npm test`) on touched work before calling a change done. Fix failures you introduced.
+- **Do** add or update Jest tests when introducing behavior that can regress (domain rules, scoring, authz, adapters). Tests live in the root `__tests__/` tree, never next to the source: `__tests__/unit/` mirrors `src/` path for path (`src/server/business/foo.ts` -> `__tests__/unit/server/business/foo.test.ts`), `__tests__/integration/` covers several modules together (database tests only run against a `*_test` database), `__tests__/smoke/` is the post-deploy suite, and `__tests__/helpers/` holds shared fakes (import them as `@tests/helpers/...`). Never delete or skip a test to land a change: move it with `git mv`, or fix it.
+- **Do** keep the test scripts working as the deploy contract: `npm test` (unit + integration), `npm run test:unit`, `npm run test:integration`, `npm run test:smoke` (needs `SMOKE_BASE_URL`, read-only, safe against production) and `npm run test:ci` (lint + typecheck + test). Add a smoke check when you add a guest-reachable route or change guest redirects.
+- **Do** keep types honest: no unjustified escape hatches; narrow props; don't pass whole persistence models into UI.
+- **Do** document why on exported domain/infra functions (short intent/constraints comments) — the linter enforces this on those layers. Skip noise that restates the code.
+- **Do** put contracts at trust edges: validate inbound payloads; for channel/LLM/payment adapters prefer schema-validated outputs and, when risk warrants it, fuzz or golden fixtures.
+- **Don't** weaken lint or skip hooks to land a change. Empty catch and silent auth bypasses are never acceptable shortcuts.
+- **Verify the flow:** lint alone misses redirect loops, 500s, and slow routes — hit affected paths (signed-in and guest where relevant) and note repeated requests / query count.

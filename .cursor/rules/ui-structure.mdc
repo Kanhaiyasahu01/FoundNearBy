@@ -1,0 +1,17 @@
+---
+description: Compact app chrome, thumb-zone actions, design-system reuse, and accessibility
+globs: "{src/app/**,src/components/**,src/**/*.css}"
+alwaysApply: false
+---
+
+# UI structure
+
+- **Default:** design the narrow phone layout first (~390px), then enhance for tablet/desktop. Signed-in product feels like a compact app, not a shrunk marketing site.
+- **Do** use persistent shell chrome: slim top bar + bottom tabs on small screens; collapsible icon sidebar on larger screens. Primary destinations are tabs/sidebar items (max ~5), not buried menus.
+- **Do** hide chrome for focused flows (onboarding, wizards, checkout) and show back + progress instead.
+- **Do** place primary actions in the thumb zone (content bottom or sticky bar above tabs), full-width on mobile. Tap targets ≥ 44×44px; inputs at least 16px text.
+- **Do** reuse the project's design-system primitives and tokens. Don't invent parallel chrome, ad-hoc collapse controls, or one-off color systems.
+- **Do** reserve space for safe areas and the tab bar so content/actions are never covered.
+- **Don't** rely on hover-only affordances; provide pressed/active states; respect reduced motion.
+- **Accessibility:** keyboard operable; focus traps for modal surfaces; obvious active/current nav (`aria-current` or equivalent).
+- **Content:** one idea per section; short copy; skeletons match final shape. Verify at ~390 / ~768 / ~1280 with no horizontal overflow; screenshot the phone viewport before calling UI done.

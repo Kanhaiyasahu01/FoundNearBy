@@ -1,0 +1,14 @@
+---
+description: What may run on trusted vs untrusted surfaces; privileged code stays server-side
+alwaysApply: true
+---
+
+# Trust boundaries
+
+- **Do** keep route pages and layouts on the trusted/server rendering path. Never mark them as client/browser entrypoints.
+- **Do** push browser-only needs (local state, event handlers, DOM APIs) to the deepest interactive leaf under the UI layer.
+- **Don't** import persistence clients, auth secrets, private env, or privileged domain modules into client/browser bundles.
+- **Don't** treat UI visibility as authorization — every loader and mutation re-checks session, role, and tenant membership on the server.
+- **Do** mark privileged modules as server-only so accidental client imports fail loudly.
+- **Default:** serializable props only across the server→client boundary. Identity and tenant scope come from the server session, never from client-supplied ids used as authority.
+- **Do** make role redirects terminate: fallback targets must be allowed for that role; unknown/missing role → least privilege, never a loop.

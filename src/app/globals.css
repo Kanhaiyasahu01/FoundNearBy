@@ -1,0 +1,371 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+  FoundNearBy navy system, styled after 8x Social
+  Deep navy + electric blue, heavy condensed headlines, pill buttons.
+
+  `--brand` / `--brand-soft` never flip — intentional navy surfaces (hero,
+  banners, avatars). `--lime` is the accent used ON those navy surfaces (a light
+  blue now; the token keeps its old name). `--primary` is the electric blue of
+  buttons. `--ink` / `--paper` invert in `.dark`.
+*/
+:root {
+  color-scheme: light;
+
+  --brand: #082058;
+  --brand-soft: #0b2766;
+  --ink: #0b0b0c;
+  --ink-soft: #082058;
+  --paper: #ffffff;
+  --paper-deep: #eef2fc;
+  --mist: #c4d8fe;
+  --lime: #86b4ff;
+  --accent: #c4d8fe;
+  --accent-ink: #082058;
+  --ember: #ff7a45;
+  --brand-muted: #54617f;
+  --line: color-mix(in oklab, var(--ink) 12%, transparent);
+
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: #ffffff;
+  --card-foreground: var(--ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--ink);
+  --primary: #2350ff;
+  --primary-foreground: #ffffff;
+  --secondary: #e4eafb;
+  --secondary-foreground: var(--ink);
+  --muted: #eef1f8;
+  --muted-foreground: var(--brand-muted);
+  --accent-foreground: var(--accent-ink);
+  --destructive: oklch(0.55 0.22 27);
+  --border: color-mix(in oklab, var(--ink) 12%, transparent);
+  --input: color-mix(in oklab, var(--ink) 14%, transparent);
+  --ring: #3d7bff;
+  --chart-1: #2350ff;
+  --chart-2: #3d7bff;
+  --chart-3: #082058;
+  --chart-4: #86b4ff;
+  --chart-5: #ff7a45;
+  --radius: 0.75rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: var(--lime);
+  --sidebar-accent: var(--paper-deep);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
+
+/*
+  Dark mode: deep navy-black canvas. Elevated cards one step above; the blue
+  accents stay the same.
+*/
+.dark {
+  color-scheme: dark;
+
+  --ink: #eef2fc;
+  --ink-soft: #aab6d6;
+  --paper: #050c1e;
+  --paper-deep: #0a1430;
+  --mist: #1b2850;
+  --brand-muted: #8f9bbd;
+  --line: color-mix(in oklab, var(--ink) 12%, transparent);
+
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: #0b1530;
+  --card-foreground: var(--ink);
+  --popover: #0e1a3a;
+  --popover-foreground: var(--ink);
+  --secondary: #121f44;
+  --secondary-foreground: var(--ink);
+  --muted: #101b3b;
+  --muted-foreground: var(--brand-muted);
+  --destructive: oklch(0.68 0.18 25);
+  --border: color-mix(in oklab, var(--ink) 12%, transparent);
+  --input: color-mix(in oklab, var(--ink) 16%, transparent);
+  --ring: color-mix(in oklab, var(--lime) 45%, white);
+  --chart-3: #c4d8fe;
+  --sidebar: #08112a;
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: var(--lime);
+  --sidebar-accent: #101b3b;
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-paper: var(--paper);
+  --color-paper-deep: var(--paper-deep);
+  --color-mist: var(--mist);
+  --color-lime: var(--lime);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-ember: var(--ember);
+  --color-brand-muted: var(--brand-muted);
+  --color-line: var(--line);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-sans);
+  }
+
+  html {
+    @apply font-sans;
+  }
+
+  /* Page headlines: heavy, condensed capitals (Archivo's width axis). */
+  h1.font-display,
+  h2.font-display {
+    font-stretch: 62%;
+    font-weight: 900;
+    text-transform: uppercase;
+  }
+
+  [data-slot="button"] {
+    border-radius: 999px;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+::selection {
+  background: color-mix(in oklab, var(--lime) 70%, white);
+  color: var(--accent-ink);
+}
+
+.dark ::selection {
+  background: color-mix(in oklab, var(--lime) 45%, transparent);
+  color: var(--ink);
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-zoom {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes mark-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* The "running your findings" bar on Home: a segment that slides across forever until the check ends. */
+@keyframes findings-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+.findings-bar {
+  animation: findings-slide 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .findings-bar {
+    animation: none;
+    width: 100%;
+    opacity: 0.55;
+  }
+}
+
+@keyframes leaf-float {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.hero-rise {
+  animation: hero-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-rise-delay-1 {
+  animation-delay: 0.12s;
+}
+
+.hero-rise-delay-2 {
+  animation-delay: 0.24s;
+}
+
+.hero-rise-delay-3 {
+  animation-delay: 0.36s;
+}
+
+.hero-zoom {
+  animation: hero-zoom 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mark-draw {
+  transform-origin: left center;
+  animation: mark-draw 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+}
+
+.leaf-float {
+  animation: leaf-float 1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+
+/*
+ * The hero headline's rotating word (see components/marketing/hero-rotating-word.tsx). The five words
+ * sit stacked in one grid cell, so the box is as wide as the widest and the text around it never
+ * jumps. One cycle is 12 seconds; each word owns a fifth of it (2.4 s): it fades and slides in, holds,
+ * then slides out as the next comes in. Pure CSS, no script. Keep the delays in step with the word
+ * count (cycle / count) if a word is added.
+ */
+.hero-words {
+  display: inline-grid;
+  vertical-align: bottom;
+}
+
+.hero-word {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  opacity: 0;
+  animation: hero-word-swap 12s cubic-bezier(0.22, 1, 0.36, 1) infinite both;
+}
+
+.hero-word:nth-child(2) {
+  animation-delay: 2.4s;
+}
+
+.hero-word:nth-child(3) {
+  animation-delay: 4.8s;
+}
+
+.hero-word:nth-child(4) {
+  animation-delay: 7.2s;
+}
+
+.hero-word:nth-child(5) {
+  animation-delay: 9.6s;
+}
+
+@keyframes hero-word-swap {
+  0% {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
+  3%,
+  17% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  20%,
+  100% {
+    opacity: 0;
+    transform: translateY(-0.35em);
+  }
+}
+
+/* Google's own grey for the plain word after "Google" (lighter in dark mode so it stays readable). */
+.brand-grey {
+  color: #5f6368;
+}
+
+.dark .brand-grey {
+  color: #9aa0a6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise,
+  .hero-zoom,
+  .mark-draw,
+  .leaf-float {
+    animation: none;
+  }
+
+  /* No motion: show the first word and keep it still. */
+  .hero-word {
+    animation: none;
+    opacity: 0;
+  }
+
+  .hero-word:first-child {
+    opacity: 1;
+  }
+}

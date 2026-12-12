@@ -1,0 +1,45 @@
+---
+description: Next.js App Router — server pages, deep client islands only
+globs: src/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# Next.js / React — must follow
+
+## Never client at the top
+
+- Forbidden: `"use client"` in `src/app/**/page.tsx` or `layout.tsx`.
+- Allowed: `"use client"` only in deepest interactive leaves under `src/components/**`.
+
+```tsx
+// ❌ page.tsx as client
+"use client";
+export default function Page() { return <button onClick={...} />; }
+
+// ✅ server page + deep client leaf
+export default function Page() {
+  return <main><SignOutButton /></main>; // SignOutButton.tsx has "use client"
+}
+```
+
+## Defaults
+
+- Server Components everywhere unless browser APIs / hooks / local state are required.
+- Fetch in server components or `src/server/*`. Pass serializable props only.
+- Mutations via Server Actions in `src/server/**/actions.ts`, not inline in pages.
+- Never import Prisma, `auth` secrets, or private env into client files.
+- Wrap `auth()` / `cookies()` / `headers()` in `<Suspense>`. Do not use `export const dynamic`.
+- Before Auth.js `auth()` (or other `crypto` / random / request-bound work), `await connection()` from `next/server` so Cache Components does not prerender it.
+
+## Performance
+
+- Wrap shared per-request reads (session, current user) in `React.cache()` — one DB hit per request, not one per component.
+- Page composes `<Shell><Suspense fallback><DataView/></Suspense></Shell>`; the shell must not itself depend on request data (except its own small `<Suspense>` leaf like the account menu).
+- Do not render a data-reading component inside a Suspense *fallback*.
+- Fetch independent data in parallel (`Promise.all`); authorize first, then load.
+- DB pool: keep idle connections warm (`idleTimeoutMillis`) so requests don't pay a reconnect.
+
+## Forms
+
+- Server Component owns the `<form action={serverAction}>`.
+- Pending UI lives in a tiny client `SubmitButton` leaf (`useFormStatus`).

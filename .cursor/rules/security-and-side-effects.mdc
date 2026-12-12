@@ -1,0 +1,16 @@
+---
+description: Server-owned authority for identity, money, secrets, approvals, and external side effects
+alwaysApply: true
+---
+
+# Security, money, and side effects
+
+- **Do** authorize every mutation on the server (session + role + tenant membership). Never trust client-sent user/org/business ids as proof of access.
+- **Do** validate all external input at the boundary; fail explicitly. Never empty-catch.
+- **Don't** put secrets, tokens, or private keys in source, logs, or client bundles. Encrypt connector tokens at rest when stored.
+- **Don't** trust client-supplied prices, plan entitlements, scores, or "published" claims — server owns financial and status truth.
+- **Do** require owner (or policy) approval before brand-impacting, regulated, or irreversible channel writes. Auto-run only when policy explicitly allows.
+- **Do** make webhooks, jobs, and payment/retry paths idempotent (stable job/idempotency keys).
+- **Do** keep status honest: draft ≠ submitted ≠ published ≠ verified. Never show completed/published without platform confirmation or reliable evidence.
+- **Don't** invent business facts, fabricate reviews, or guarantee rankings/leads in product or agent output. AI drafts stay marked until approved; they are never verified facts.
+- **Default:** canonical internal profile is source of truth; external platforms are channels that mirror it.

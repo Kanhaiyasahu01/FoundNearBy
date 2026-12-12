@@ -1,0 +1,15 @@
+---
+description: Structured events, request correlation, and side channels that never break the path
+globs: "{src/server/**,src/lib/**,src/auth.ts}"
+alwaysApply: false
+---
+
+# Observability
+
+- **Do** log structured events with stable field names (event, outcome, tenant/business ids when safe, duration, error code). Prefer machine-parseable fields over free-form prose.
+- **Do** correlate a request or job across layers with a request/job id when emitting multiple events.
+- **Don't** log secrets, raw tokens, full PII, or entire prompt/response bodies without redaction.
+- **Don't** let logging, metrics, or tracing throw or block the success path — side channels fail soft.
+- **Do** return safe errors to clients; keep detail server-side. Prefer stable error codes over ad-hoc strings.
+- **Don't** leave debug `print`/console noise on production paths; use the project's allowed severity channels.
+- **Default:** important mutations and connector/job outcomes leave an auditable trail (who/what/when/result).

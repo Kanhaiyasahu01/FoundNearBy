@@ -1,0 +1,16 @@
+---
+description: Additive schema discipline, tenant-scoped reads/writes, provenance, idempotent writes
+globs: "{prisma/**,src/server/**,src/lib/**}"
+alwaysApply: false
+---
+
+# Data integrity
+
+- **Do** scope every query and mutation by tenant (organization / business / location as appropriate). Never load by bare id without membership checks.
+- **Do** prefer additive schema changes. Expand carefully; avoid rewrite migrations that destroy history. Version methodologies/scores so old rows stay interpretable.
+- **Don't** encode volatile product registries (long changing enums of marketing labels) as hard DB constraints when a versioned table or config module is healthier — avoid constraint churn for copy.
+- **Do** use transactions for multi-step writes that must not leave half-created tenants or orphan children.
+- **Do** select only needed fields; avoid over-fetch trees. Index the access paths you actually query (tenant + time).
+- **Do** record provenance for important facts (owner-provided vs imported vs verified). AI output is never stored as verified truth.
+- **Do** make retries safe: idempotent writes and job keys; stable unique constraints where duplicates would corrupt money or channel state.
+- **Default:** one system-of-record client for core data; don't introduce a second write path for the same entities.

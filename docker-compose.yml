@@ -1,0 +1,48 @@
+# Local PostgreSQL + Redis for development. Start with: npm run db:up / npm run redis:up
+# Host ports 5435 and 6381 (not 5432 / 5433 / 6379) so they never clash with a Postgres or Redis
+# already on your machine (for example another project's container; another project's Postgres uses 5433).
+#
+# `name` pins the Compose project, so it is the SAME project (and the same data volumes) whichever
+# folder you run it from. Without it Compose names the project after the folder, so running it from
+# a git worktree tried to create a second "foundnearby-postgres" next to the one holding your data.
+name: foundnearby
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: foundnearby-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: foundnearby
+      POSTGRES_PASSWORD: foundnearby # dev-only; never reuse in production
+      POSTGRES_DB: foundnearby
+    ports:
+      - "127.0.0.1:5435:5432" # bind to localhost only
+    volumes:
+      - foundnearby-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U foundnearby -d foundnearby"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Job wake-ups for BullMQ. Postgres stays the source of truth, so losing Redis never
+  # loses a job. `noeviction` + AOF is the setting BullMQ needs: it must never drop keys.
+  redis:
+    image: redis:7-alpine
+    container_name: foundnearby-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "127.0.0.1:6381:6379" # bind to localhost only
+    volumes:
+      - foundnearby-redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  foundnearby-pgdata:
+  foundnearby-redisdata:

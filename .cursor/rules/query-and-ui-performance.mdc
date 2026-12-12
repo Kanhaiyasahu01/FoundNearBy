@@ -1,0 +1,40 @@
+---
+description: Industry-standard data and request performance — N+1, waterfalls, indexes, payloads, timeouts, pooling
+globs: "{src/app/**,src/components/**,src/server/**,src/lib/**,prisma/**}"
+alwaysApply: true
+---
+
+# Data & request performance
+
+Owners are often on slow 4G / remote DB. Extra round-trips and fat payloads are bugs.
+
+## Query shape
+
+- **Do** load parent+children in **one** query (nested `select`). Never query inside `map`/`for` (**N+1**).
+- **Do** `select` only needed fields. Prefer narrow snapshots/DTOs over full models or fat `include` trees.
+- **Do** filter/sort/aggregate in the DB (`where` / `orderBy` / `groupBy`), not in JS after fetching everything.
+- **Do** bound lists: `take` + stable `orderBy`. Prefer cursor/`skip`+`take` pagination when tables grow; never unbounded `findMany`.
+- **Do** use transactions for multi-write consistency — but **don't** hold a transaction open across external HTTP/LLM calls.
+- **Do** add indexes for real access paths (tenant/org/business id, FK filters, `createdAt` ranges). Avoid speculative index spam.
+- **Don't** run `COUNT(*)` over huge tables on every paint when an estimate/snapshot/worker rollup will do.
+
+## Request composition
+
+- **Do** share session/workspace via one `React.cache()` loader per request.
+- **Do** `Promise.all` independent reads **after** authz. No accidental waterfalls.
+- **Do** set timeouts and fail soft on outbound HTTP; never let a slow third party hang the owner tab forever.
+- **Do** make retries/webhooks/jobs **idempotent** so performance fixes don't create duplicate side effects.
+- **Don't** put audits, crawls, connector sync, or LLM work on the interactive request path — enqueue jobs.
+- **Don't** open more DB connections than the pooler allows; reuse the shared client (`src/lib/prisma.ts`).
+
+## Caching honesty
+
+- **Do** cache only what is public or explicitly snapshot-refreshed. Private/tenant/session data stays request-scoped (`React.cache`), not shared edge cache.
+- **Do** short-TTL + validate external API responses; never infinite cache of channel data.
+- **Don't** "optimize" by skipping authz checks or tenant filters.
+
+## Done bar
+
+- Report **DB round-trips** per route/action (fixed count, no loops).
+- Check the dev log for repeated identical queries on one navigation.
+- Prefer fixing the query/composition over adding spinners.

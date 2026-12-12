@@ -1,0 +1,14 @@
+---
+description: Short design and progress notes; done means verified against product trust rules
+alwaysApply: true
+---
+
+# Docs and done-ness
+
+- **Do** read product/architecture context docs before inventing modules, scores, or status vocabulary — match existing language (presence vs accuracy vs visibility vs outcomes).
+- **Do** update `docs/` after every task or phase, following `documentation-upkeep.mdc`. Done includes the doc update.
+- **Do** for non-trivial capabilities: leave a short design note (intent, boundaries, failure modes) and keep progress honest (what works vs planned). Prefer updating the living architecture/context docs over orphan one-offs.
+- **Don't** invent parallel score dimensions, channel statuses, or approval states that fight the product glossary.
+- **Done means verified:** behavior works on the real path; quality scripts pass; UI checked at phone width when UI changed; authz and tenant scope confirmed for mutations.
+- **Do** after schema or generated-client changes: run the project's migrate/generate scripts and call out any required process restart.
+- **Don't** claim "published," "connected," or "complete" in UI or docs without the evidence/status model backing it.

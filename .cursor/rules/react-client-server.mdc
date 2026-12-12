@@ -1,0 +1,53 @@
+---
+description: React Server vs Client Components — when to use each and how they compose
+globs: src/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# React — Server vs Client Components
+
+Follow installed Next.js + React docs for this repo’s majors. Default is **Server Component**.
+
+## Server Components (default)
+
+- **Do** use for: pages, layouts, data fetching, auth guards, composing UI, streaming with `<Suspense>`.
+- **Do** call `src/server/*` loaders and pass **serializable** props down.
+- **Don't** use hooks (`useState`, `useEffect`, `useRef`), event handlers (`onClick`), or browser APIs (`window`, `localStorage`).
+- **Don't** add `"use client"` to `page.tsx` / `layout.tsx`.
+
+## Client Components (deepest leaf only)
+
+- **Do** add `"use client"` only when you need: local state, effects, refs, event handlers, browser APIs, or client-only third-party widgets.
+- **Do** keep the client file small — a button, form pending UI, nav link highlighter, dialog trigger.
+- **Don't** promote a whole page/feature to client just because one child needs a click handler.
+- **Don't** import Prisma, `server-only` modules, private env, or secrets into client files.
+
+## Composition pattern
+
+```tsx
+// page.tsx — Server Component (no "use client")
+import { FeatureView } from "@/components/feature/feature-view";
+
+export default function Page() {
+  return <FeatureView />; // server view may import a tiny client leaf inside
+}
+```
+
+```tsx
+// submit-button.tsx — Client leaf
+"use client";
+import { useFormStatus } from "react-dom";
+export function SubmitButton() { /* pending UI only */ }
+```
+
+## Forms & mutations
+
+- Server Component owns `<form action={serverAction}>`.
+- Server Action lives in `src/server/<feature>/actions.ts` (`"use server"`).
+- Pending / optimistic UI = tiny client leaf (`useFormStatus` / local state).
+
+## Data & cache
+
+- Shared per-request reads → one `React.cache()` loader in `src/server/`.
+- Request-bound work (`auth()`, cookies, headers) → wrap consumers in `<Suspense>`; `await connection()` before non-deterministic auth/crypto when Cache Components is on.
+- Independent fetches → `Promise.all` after authorize.

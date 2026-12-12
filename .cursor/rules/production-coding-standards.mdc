@@ -1,0 +1,44 @@
+---
+description: Must-have production coding standards for FoundNearBy
+alwaysApply: true
+---
+
+# Must-have production standards
+
+Ship production-ready code. No exceptions for “MVP shortcuts” that break boundaries.
+
+## Hard rules
+
+1. **`page.tsx` / `layout.tsx` are Server Components only.** Never add `"use client"` there.
+2. **Client components only at the deepest leaf** that needs hooks, events, or browser APIs.
+3. **Pages are thin.** Compose UI + call server modules. No business logic in routes.
+4. **Domain logic in `src/server/`.** Infra in `src/lib/`. UI in `src/components/`.
+5. **Authorize on the server** for every mutation. Never trust client-sent identity.
+6. **Validate external input** at the boundary. Fail explicitly; never empty `catch`.
+7. **No secrets** in code, logs, or client bundles.
+8. **Prisma only** for DB access (`DATABASE_URL` / `DIRECT_URL`). No vendor SDK for core data.
+9. **Honest TypeScript** — no unjustified `any`. Narrow props; don’t pass whole models.
+10. **Finish clean:** `npm run lint`, `npm run typecheck`, and `npm test` must pass.
+11. **One lookup per request.** Any per-request data used in more than one component (session, current user, tenant) is read through a single `React.cache()`-wrapped function in `src/server/`. Never call `auth()` / the same Prisma query from several components.
+12. **Performance bar.** No waterfalls / N+1; lean `select`; fast shell + Suspense leaves; tiny client JS; respect Web Vitals (LCP/CLS/INP). See `query-and-ui-performance.mdc` + `web-vitals-and-frontend.mdc`. Count DB round-trips per route.
+13. **Redirects must terminate.** Every role guard's fallback target must be a route that role is allowed on. Unknown/missing values default to the least-privileged role (`parseRole`), never to a route that re-triggers the guard.
+14. **Verify the flow, not just the linter.** Lint + typecheck do not catch loops, 500s or slow routes. After touching auth, routing or data loading: hit the affected routes (signed-in AND guest where possible), read the dev-server log for errors/repeated requests, and report per-request DB calls.
+15. **Edit safely under a live dev server.** Add the import and its usage in one edit (or imports first). After schema changes run `prisma migrate` + `prisma generate` and tell the user to restart `next dev`.
+16. **Comment the why.** Every exported function/const in `src/server/` and `src/lib/` (and `src/auth.ts`) needs a short JSDoc describing intent or constraints — ESLint enforces this. In UI code, comment non-obvious behaviour (redirect loops, Suspense fallbacks, Cache Components quirks). Never narrate obvious code ("increment i").
+
+17. **Mobile-first, app-like UI.** Design the 390px phone layout first: top bar + bottom tab bar; desktop gets a collapsible sidebar. Thumb-zone actions, ≥44px targets, 16px inputs, safe areas. Full checklist in `.cursor/rules/mobile-first-app-ux.mdc`. Screenshot the phone viewport before calling UI work done.
+
+## SOLID (short)
+
+- One job per module/function.
+- Depend on narrow contracts, not Prisma/HTTP shapes in UI.
+- Extend with new modules; don’t bloat shared helpers for one cases.
+
+## Layout
+
+```text
+src/app/          # routes only (server)
+src/components/   # UI — server default; "use client" only on leaves
+src/server/       # domain + actions (no React)
+src/lib/          # prisma, auth wiring
+```

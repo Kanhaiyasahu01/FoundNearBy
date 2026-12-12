@@ -1,0 +1,16 @@
+---
+description: Safe default composition, deliberate caching, stream and isolate request-specific work
+globs: "{src/app/**,src/components/**}"
+alwaysApply: false
+---
+
+# Rendering and data freshness
+
+- **Default:** render on the trusted server path; opt into client islands only when interaction requires it.
+- **Do** keep static chrome (shell, nav frame) outside suspense boundaries; suspend only the data-dependent leaf with a same-shape fallback.
+- **Don't** put a data-reading component inside a suspense fallback. Don't force whole-route dynamic flags when request isolation of a leaf is enough.
+- **Do** dedupe per-request shared reads (session, current user, tenant/workspace) through one cache-wrapped loader — one lookup, many consumers.
+- **Do** await connection/request binding before non-deterministic or request-bound work (session, cookies, headers, randomness) so static/prerender paths stay honest.
+- **Do** fetch independent data in parallel after authorize. Count remote DB round-trips per route; avoid waterfalls.
+- **Don't** cache private, tenant-scoped, or session data as if it were public. Opt into shared/public cache deliberately with explicit lifetime and invalidation.
+- **Forms:** server owns the form + action; pending UI lives in a tiny client leaf.

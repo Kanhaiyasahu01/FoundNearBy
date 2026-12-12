@@ -1,0 +1,13 @@
+---
+description: Trust this project's declared stack and current official docs; do not invent older-major habits
+alwaysApply: true
+---
+
+# Stack currency
+
+- **Do** treat dependency manifests and lockfiles as the source of truth for which APIs exist.
+- **Do** read this repo's agent docs and the current official docs for the installed majors before writing code that touches platform APIs (routing, rendering, data access, auth, validation).
+- **Don't** invent patterns from older majors, blog folklore, or training defaults when they disagree with installed docs.
+- **Don't** add "compatibility shims" for APIs the project does not use, or pin advice to a version slogan ("avoid old X").
+- **Default:** match neighboring modules' imports, error shapes, and folder roles. Prefer the project's existing helper over a new parallel helper.
+- **Legacy exception:** if you find mixed old/new patterns, follow the newer local convention for new work; do not mass-migrate old files unless asked.

@@ -1,0 +1,37 @@
+---
+description: Keep docs/ current after every task or phase so new teammates can onboard from it
+alwaysApply: true
+---
+
+# Documentation upkeep
+
+The engineering docs in `docs/` describe the system **as built**. They are how a
+new teammate learns the project, so a finished task without its doc update is
+not finished.
+
+## When
+
+- After **every** task that changes behaviour, structure, schema, env, commands or a boundary.
+- After **every phase** (for example onboarding, audit, action spine): re-read the module doc end to end.
+- Skip only for pure typo or style changes with no behaviour change.
+
+## What to update (match the change)
+
+| Change | Update |
+| --- | --- |
+| New or changed feature or module | `docs/modules/<module>.md` (purpose, how it works, failure modes, tests); add a new file plus a row in `docs/README.md` for a new module |
+| Schema change | `docs/data-model.md` (tables, migrations list, ERD) |
+| New route, layer, or cross-cutting rule | `docs/architecture.md` |
+| Env var, script or setup step | `docs/getting-started.md`, `.env.example`, and `docs/operations.md` if production needs it |
+| Hard-to-reverse or debated choice | A new `docs/decisions/NNNN-*.md` (copy the template in `decisions/README.md`); never rewrite an accepted one, supersede it |
+| Tests added, moved, or a gap found | `docs/testing.md` |
+| Deploy, process, or runbook change | `docs/operations.md` |
+
+## How
+
+- Write for someone who has never seen the code: purpose first, then how, then failure modes, then where the tests are.
+- State facts you verified in the code. Do not document intent as if it were behaviour; put unbuilt things under "planned" or "known gap".
+- Keep wording honest and consistent with the product vocabulary (draft, submitted, verified; never "published" without evidence).
+- Prefer a small diagram (Mermaid) where flow is the point.
+- Link to files and other docs instead of copying them. Do not duplicate the HLD; the HLD is the plan, `docs/` is the reality.
+- Mention the doc changes in the final message of the task.

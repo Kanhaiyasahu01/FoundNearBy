@@ -1,0 +1,50 @@
+---
+description: Any Google Business Profile (GBP) or GBP Sandbox work MUST go through the Provider Adapter in src/server/channels/gbp/ so real Google replaces it by env only
+alwaysApply: true
+---
+
+# GBP: Provider Adapter, swappable by env only
+
+Applies whenever you touch GBP, the GBP Sandbox, or any Google-shaped channel API (profile, reviews, replies, performance, posts, media). The sandbox is a **backend of the adapter**, never a special case in product code.
+
+## The pattern (already built, extend it, do not bypass it)
+
+```text
+product code (actions, views, audit)        knows only: GbpProvider + domain types (GbpLocation…)
+        │  getGbpProvider()                  the ONLY place that reads GBP_PROVIDER
+        ▼
+GbpProvider (provider.ts)                    the contract: beginConnect / completeConnect / listLocations…
+        ▼
+OAuthGbpProvider (oauth/provider.ts)         one class for every Google-shaped OAuth backend
+        ▼
+backend = identity + env config              sandbox/oauth-config.ts, google/config.ts (hosts, creds, scope)
+        ▼
+wire/ client + schemas + mapper              shared REST client; zod-validates every response
+```
+
+## Hard rules
+
+1. **No provider branching outside `src/server/channels/gbp/`.** Never `if (provider.id === "sandbox")` or compare display names. UI asks the provider's flags (`isSandbox`, `capabilities()`).
+2. **Product code never sees wire JSON, tokens, hosts or Prisma shapes** from a provider. Return domain types; map in `wire/map.ts`.
+3. **Swap = env only.** Moving sandbox to real Google must need only `GBP_PROVIDER` + that backend's `GBP_*` values. If a change would need an edit outside `gbp/` to switch, the design is wrong; fix the design.
+4. **New capability = extend the contract first** (`GbpProvider` method + `GbpCapabilities` entry), implement it once in the shared client/provider, then give each backend its own `capabilities()` truth. Unsupported = `GbpUnsupportedError`, never a silent fake success.
+5. **A new backend = a config reader + identity** (hosts, credentials, scope), reusing `OAuthGbpProvider` and `wire/`. Do not copy the provider class per backend.
+6. **Fail closed.** Missing/partial/unknown config → `getGbpProvider()` returns null → GBP is off. Never fall back to another credential (for example static token when OAuth is half-set).
+7. **Credentials never cross backends.** Sandbox tokens are refused for Google hosts; Google hosts are constants in code (no env override); `AUTH_GOOGLE_*` sign-in credentials are never reused for Business Profile access; refresh tokens are stored per provider id.
+8. **Honest status.** Test backends carry `isSandbox: true`, store `externalId` as `<provider>:<resource>`, never count as real Google evidence, and are never shown as published/verified on Google.
+9. **Secrets.** Only in env, server-only, never logged or committed. Log `error.name`, not payloads.
+10. **Tenant scope.** A workspace sees only listings its own grant can reach, never listings already linked to another workspace (`findLocationsLinkedElsewhere`); the shared static sandbox token is dev-only. Server actions re-check; a client-sent resource name is never authority.
+11. **Writes** need owner approval and an idempotency key. The only write today is `GbpProvider.updateLocation` (description, website, phone), gated by `capabilities().writeProfile` and called only by the approved-action runner (`src/server/actions/gbp-jobs.ts`) with the owner's frozen `approvedPayload`; success is `SUBMITTED`, and `VERIFIED` only after a fresh read-back. Any new write extends the contract first and goes through the same approval spine (`docs/FOUNDNEARBY_COMPLETE_HLD.md` 1.6.2).
+
+## Tests that must exist (the proof of rule 3)
+
+- Flow/contract tests run against **every** backend via `describe.each` (see `__tests__/unit/server/channels/gbp/oauth/provider.test.ts`), unchanged between sandbox and Google.
+- `__tests__/unit/server/channels/gbp/factory.test.ts` proves the swap: same provider class, only `id`/`isSandbox` differ, fail-closed on partial env.
+- A new capability adds a case for each backend, including its `unsupported` answer.
+
+## Before you finish
+
+- `rg -i "sandbox|\"google\"" src --glob '!**/channels/gbp/**'` may only show the `isSandbox` flag, comments, or unrelated code (Auth.js sign-in, audit dimensions). Any `provider.id ===`, provider-name string, or sandbox-specific env var in product code is a violation.
+- Update `.env.example` (every new `GBP_*` var, what it is, that it is server-only) and the HLD section 1.6.1.
+- `npm run lint`, `npm run typecheck`, `npm test` pass. After a schema change: migrate + generate, then tell the user to restart `next dev`.
+
