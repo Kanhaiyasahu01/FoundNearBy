@@ -1,8 +1,6 @@
-import { ArrowRightIcon, CheckIcon } from "lucide-react";
-import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
+import { CheckIcon } from "lucide-react";
+import { PillLink } from "@/components/marketing/pill-link";
 import { Container } from "@/components/layout/container";
-import { cn } from "@/lib/utils";
 
 const checks = [
   "How complete your business profile is",
@@ -15,53 +13,38 @@ const checks = [
 /** The free audit: what it checks today, and what connecting Google adds. */
 export function SectionAudit() {
   return (
-    <section id="audit" className="border-b border-line bg-paper py-24 md:py-28">
-      <Container className="grid gap-12 md:grid-cols-[1.05fr_0.95fr] md:items-center md:gap-16">
-        <div>
-          <p className="text-sm font-medium tracking-[0.18em] text-brand-muted uppercase">
-            Free, and takes a few minutes
-          </p>
-          <h2 className="mt-3 font-display text-4xl leading-[1.05] font-semibold tracking-tight text-ink md:text-5xl">
-            See how your profile looks today.
-          </h2>
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-brand-muted md:text-lg">
-            Start with a free audit of your business. When you connect your Google profile,
-            FoundNearBy goes further: a Local Visibility Score from your live Google profile and a weekly
-            plan of what to fix.
-          </p>
+    <section id="audit" className="bg-paper px-3 md:px-6">
+      <div className="rounded-[2.5rem] bg-lime py-16 text-brand md:py-24">
+        <Container className="grid gap-12 md:grid-cols-[1.05fr_0.95fr] md:items-center md:gap-16">
+          <div>
+            <p className="text-sm font-semibold">Free, and takes a few minutes</p>
+            <h2 className="poster mt-3 text-6xl md:text-8xl">See how you look today.</h2>
+            <p className="mt-6 max-w-xl text-base leading-relaxed md:text-lg">
+              Start with a free audit of your business. When you connect your Google profile, FoundNearBy goes further: a Local
+              Visibility Score from your live Google profile and a weekly plan of what to fix.
+            </p>
+            <PillLink href="/login" tone="forest" className="mt-8">
+              Get my free audit
+            </PillLink>
+            <p className="mt-3 text-sm">No SEO knowledge needed. Nothing changes on Google without your approval.</p>
+          </div>
 
-          <Link
-            href="/login"
-            className={cn(
-              buttonVariants({ size: "lg" }),
-              "mt-8 inline-flex h-12 rounded-full px-6 text-sm font-semibold"
-            )}
-          >
-            Get my free audit
-            <ArrowRightIcon data-icon="inline-end" />
-          </Link>
-          <p className="mt-3 text-sm text-brand-muted">
-            No SEO knowledge needed. Nothing changes on Google without your approval.
-          </p>
-        </div>
-
-        <div className="rounded-[1.5rem] border border-line bg-card p-6 md:p-8">
-          <p className="text-xs font-medium tracking-[0.16em] text-brand-muted uppercase">
-            What the free audit looks at
-          </p>
-          <ul className="mt-5 flex flex-col gap-3">
-            {checks.map((item) => (
-              <li key={item} className="flex items-start gap-3 text-sm text-ink">
-                <CheckIcon className="mt-0.5 size-4 shrink-0 text-ink" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-5 text-xs text-brand-muted">
-            Where the audit cannot measure something yet, it says so instead of guessing.
-          </p>
-        </div>
-      </Container>
+          <div className="rounded-[2rem] bg-white p-6 text-[#0b1f17] md:p-8">
+            <p className="text-sm font-semibold">What the free audit looks at</p>
+            <ul className="mt-5 flex flex-col">
+              {checks.map((item) => (
+                <li key={item} className="flex items-start gap-3 border-t border-black/10 py-4 text-base">
+                  <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand text-lime">
+                    <CheckIcon className="size-3.5" aria-hidden />
+                  </span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <p className="text-xs text-[#4b6157]">Where the audit cannot measure something yet, it says so instead of guessing.</p>
+          </div>
+        </Container>
+      </div>
     </section>
   );
 }

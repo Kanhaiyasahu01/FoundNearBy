@@ -45,18 +45,16 @@ const faqs = [
 /** Questions a business owner asks before starting, answered plainly. */
 export function SectionFaq() {
   return (
-    <section id="faq" className="border-b border-line bg-paper-deep py-24 md:py-28">
-      <Container className="grid gap-12 md:grid-cols-[0.85fr_1.15fr] md:gap-20">
+    <section id="faq" className="bg-paper py-20 md:py-28">
+      <Container className="grid gap-10 md:grid-cols-[0.85fr_1.15fr] md:gap-16">
         <div>
-          <p className="text-sm font-medium tracking-[0.18em] text-brand-muted uppercase">FAQ</p>
-          <h2 className="mt-3 font-display text-4xl leading-[1.05] font-semibold tracking-tight text-ink md:text-5xl">
-            Straight answers before you start.
-          </h2>
+          <p className="text-sm font-semibold text-accent-ink dark:text-lime">FAQ</p>
+          <h2 className="poster mt-3 text-6xl text-ink md:text-7xl">Straight answers.</h2>
         </div>
 
-        <Accordion className="w-full">
+        <Accordion className="flex w-full flex-col gap-3">
           {faqs.map((item) => (
-            <AccordionItem key={item.q} value={item.q} className="border-line py-1">
+            <AccordionItem key={item.q} value={item.q} className="rounded-3xl border border-line bg-card px-5 py-1 not-last:border-b">
               <AccordionTrigger className="py-4 font-display text-base font-semibold text-ink hover:no-underline md:text-lg">
                 {item.q}
               </AccordionTrigger>

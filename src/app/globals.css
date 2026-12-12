@@ -188,11 +188,9 @@
 
 @keyframes hero-rise {
   from {
-    opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(14px);
   }
   to {
-    opacity: 1;
     transform: translateY(0);
   }
 }
@@ -357,33 +355,33 @@
   }
 }
 
-/* The moving strip of sample review posters on the landing page. */
-.marquee {
-  overflow: hidden;
+/* Marketing headlines: tall, heavy, condensed capitals. */
+.poster {
+  font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  font-stretch: 64%;
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.93;
+  letter-spacing: 0;
 }
 
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee 40s linear infinite;
-}
-
-.marquee:hover .marquee-track {
-  animation-play-state: paused;
-}
-
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
+/* The example notifications beside the hero drift a little. */
+@keyframes drift {
+  0%,
+  100% {
+    transform: translateY(0);
   }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+.drift {
+  animation: drift 6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee {
-    overflow-x: auto;
-  }
-
-  .marquee-track {
+  .drift {
     animation: none;
   }
 }

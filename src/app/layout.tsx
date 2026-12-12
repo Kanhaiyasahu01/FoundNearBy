@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Figtree } from "next/font/google";
+import { Archivo, Bricolage_Grotesque, Figtree } from "next/font/google";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import "./globals.css";
 
@@ -11,6 +11,14 @@ const figtree = Figtree({
 
 const bricolage = Bricolage_Grotesque({
   variable: "--font-bricolage",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+// Tall condensed capitals, for marketing headlines only (see `.poster`).
+const archivo = Archivo({
+  axes: ["wdth"],
+  variable: "--font-archivo",
   subsets: ["latin"],
   display: "swap",
 });
@@ -42,7 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${figtree.variable} ${bricolage.variable} h-full`}
+      className={`${figtree.variable} ${bricolage.variable} ${archivo.variable} h-full`}
     >
       <body className="flex min-h-full flex-col">
         <ThemeProvider>{children}</ThemeProvider>

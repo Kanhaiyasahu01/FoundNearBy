@@ -11,11 +11,9 @@ export function SectionPricing() {
   return (
     <section id="pricing" className="border-b border-line bg-paper py-24 md:py-28">
       <Container>
-        <p className="text-sm font-medium tracking-[0.18em] text-accent-ink uppercase">Pricing</p>
-        <h2 className="mt-3 max-w-3xl font-display text-4xl leading-[1.05] font-semibold tracking-tight text-ink md:text-5xl">
-          Let FoundNearBy grow your Google profile every week.
-        </h2>
-        <p className="mt-5 max-w-2xl text-base leading-relaxed text-brand-muted md:text-lg">
+        <p className="text-sm font-semibold text-accent-ink dark:text-lime">Pricing</p>
+        <h2 className="poster mt-3 text-6xl text-ink md:text-8xl">Pick your plan. Keep growing.</h2>
+        <p className="mt-6 max-w-2xl text-base leading-relaxed text-brand-muted md:text-lg">
           Two monthly plans that keep you growing. You approve every change before it reaches Google.
         </p>
 

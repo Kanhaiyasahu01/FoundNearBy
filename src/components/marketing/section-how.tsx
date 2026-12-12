@@ -23,33 +23,26 @@ const steps = [
   },
 ] as const;
 
-/** The four steps from first visit to work done, in plain words. */
+/** The four steps, as cards that stack as the page scrolls. */
 export function SectionHow() {
   return (
-    <section id="how-it-works" className="border-b border-line bg-paper-deep py-24 md:py-28">
+    <section id="how-it-works" className="bg-brand py-20 text-white md:py-28">
       <Container>
-        <p className="text-sm font-medium tracking-[0.18em] text-brand-muted uppercase">
-          How it works
-        </p>
-        <h2 className="mt-3 max-w-3xl font-display text-4xl leading-[1.05] font-semibold tracking-tight text-ink md:text-5xl">
-          You approve. FoundNearBy does the work.
+        <p className="text-sm font-semibold text-lime">How it works</p>
+        <h2 className="poster mt-3 text-6xl md:text-8xl">
+          You approve. <span className="block text-lime">We do the work.</span>
         </h2>
 
-        <ol className="mt-14 flex flex-col">
-          {steps.map((step) => (
+        <ol className="mt-12 flex flex-col gap-5">
+          {steps.map((step, index) => (
             <li
               key={step.number}
-              className="grid gap-3 border-t border-line py-8 md:grid-cols-[6rem_1fr_1.3fr] md:gap-10 md:py-10"
+              style={{ top: `${6 + index * 1.25}rem` }}
+              className="sticky grid gap-4 rounded-[2rem] border border-white/10 bg-brand-soft p-6 shadow-[0_-20px_40px_-30px_rgba(0,0,0,0.8)] md:grid-cols-[10rem_1fr_1.2fr] md:items-center md:gap-10 md:p-10"
             >
-              <span className="font-display text-3xl font-semibold text-ink/20 md:text-4xl">
-                {step.number}
-              </span>
-              <h3 className="font-display text-2xl font-semibold tracking-tight text-ink md:text-3xl">
-                {step.title}
-              </h3>
-              <p className="max-w-xl text-base leading-relaxed text-brand-muted md:text-lg">
-                {step.copy}
-              </p>
+              <span className="poster text-7xl text-lime md:text-9xl">{step.number}</span>
+              <h3 className="font-display text-2xl font-semibold tracking-tight md:text-4xl">{step.title}</h3>
+              <p className="max-w-xl text-base leading-relaxed text-white/75">{step.copy}</p>
             </li>
           ))}
         </ol>

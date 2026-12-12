@@ -19,22 +19,25 @@ export default function PricingPage() {
     <>
       <SiteHeader />
       <main>
-        <section className="relative overflow-hidden border-b border-line bg-paper">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(214,242,106,0.35),transparent_50%)]" />
-          <Container className="relative pt-28 pb-16 md:pt-36 md:pb-20">
-            <p className="text-sm font-medium tracking-[0.18em] text-accent-ink uppercase">
-              Pricing
-            </p>
-            <h1 className="mt-3 max-w-3xl font-display text-4xl leading-[1.05] font-semibold tracking-tight text-ink sm:text-5xl md:text-6xl">
-              Simple plans for getting found and staying trusted.
+        <section className="bg-brand text-white">
+          <Container className="pt-32 pb-28 text-center md:pt-44 md:pb-36">
+            <h1 className="poster mx-auto max-w-5xl text-[clamp(3.5rem,11vw,8rem)]">
+              <span className="block">Simple plans.</span> <span className="block text-lime">Real work done.</span>
             </h1>
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-brand-muted md:text-lg">
-              Keep your Google profile growing every month. You approve every change before it
-              reaches Google. All prices are in US dollars.
+            <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-white/80 md:text-lg">
+              Keep your Google profile growing every month. You approve every change before it reaches Google. All prices are in US
+              dollars.
             </p>
+            <p className="mx-auto mt-6 w-fit rounded-full border border-white/15 px-4 py-1.5 text-xs font-semibold text-lime">
+              Pay yearly and get two months free
+            </p>
+          </Container>
+        </section>
 
-            <p className="mt-10 text-sm text-brand-muted">Pay yearly and get two months free.</p>
-            <div className="mt-6 grid gap-5 md:grid-cols-2">
+        {/* The plan cards overlap the dark header, so the price is the first thing under the promise. */}
+        <section className="bg-paper pb-10">
+          <Container>
+            <div className="relative -mt-16 grid gap-5 md:grid-cols-2">
               {PLANS.map((plan) => (
                 <PlanCard key={plan.id} plan={plan} />
               ))}
@@ -44,7 +47,7 @@ export default function PricingPage() {
 
         <section className="border-b border-line bg-paper py-20 md:py-24">
           <Container>
-            <h2 className="font-display text-3xl font-semibold tracking-tight text-ink md:text-4xl">
+            <h2 className="poster text-5xl text-ink md:text-7xl">
               Compare every feature
             </h2>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-brand-muted md:text-base">

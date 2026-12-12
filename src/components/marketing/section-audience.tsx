@@ -1,3 +1,4 @@
+import { CheckIcon } from "lucide-react";
 import { Container } from "@/components/layout/container";
 
 const audiences = [
@@ -18,45 +19,28 @@ const signs = [
   "You want to see and approve what is done in your name",
 ] as const;
 
-/** Who FoundNearBy is for: the kinds of business, and the signs that it fits. */
+/** Who FoundNearBy is for: the kinds of business in large type, and the signs that it fits. */
 export function SectionAudience() {
   return (
-    <section className="border-b border-line bg-paper py-24 md:py-28">
-      <Container className="grid gap-14 md:grid-cols-2 md:gap-20">
-        <div>
-          <p className="text-sm font-medium tracking-[0.18em] text-brand-muted uppercase">
-            Who it is for
-          </p>
-          <h2 className="mt-3 font-display text-4xl leading-[1.05] font-semibold tracking-tight text-ink md:text-5xl">
-            Local businesses that win customers through Google.
-          </h2>
-          <p className="mt-5 text-base leading-relaxed text-brand-muted md:text-lg">
-            If people find you by searching on Google or Maps, and then call, visit or message you,
-            your Google profile is your shop window. FoundNearBy keeps it open and tidy.
-          </p>
-          <ul className="mt-8 flex flex-col gap-3">
-            {audiences.map((item) => (
-              <li key={item} className="border-t border-line pt-3 text-sm text-ink md:text-base">
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
+    <section className="bg-paper py-20 md:py-28">
+      <Container>
+        <p className="text-sm font-semibold text-accent-ink dark:text-lime">Who it is for</p>
+        <h2 className="poster mt-3 max-w-4xl text-6xl text-ink md:text-8xl">Local businesses that win on Google.</h2>
 
-        <div>
-          <p className="text-sm font-medium tracking-[0.18em] text-brand-muted uppercase">
-            Is this you?
-          </p>
-          <h2 className="mt-3 font-display text-3xl leading-tight font-semibold tracking-tight text-ink md:text-4xl">
-            Busy running the business, with a profile that needs weekly care.
-          </h2>
-          <ul className="mt-8 flex flex-col gap-3">
+        <ul className="mt-10 flex flex-wrap gap-3">
+          {audiences.map((item) => (
+            <li key={item} className="rounded-full border border-line bg-card px-5 py-3 text-sm font-semibold text-ink md:text-base">
+              {item}
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-12 rounded-[2rem] bg-lime p-6 text-brand md:p-10">
+          <h3 className="poster text-4xl md:text-6xl">Is this you?</h3>
+          <ul className="mt-6 grid gap-x-10 gap-y-4 md:grid-cols-2">
             {signs.map((item) => (
-              <li
-                key={item}
-                className="flex gap-3 border-t border-line pt-3 text-sm text-brand-muted md:text-base"
-              >
-                <span className="mt-2 size-1.5 shrink-0 rounded-full bg-lime" />
+              <li key={item} className="flex gap-3 border-t border-brand/20 pt-4 text-base font-medium">
+                <CheckIcon className="mt-1 size-4 shrink-0" aria-hidden />
                 <span>{item}</span>
               </li>
             ))}

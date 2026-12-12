@@ -1,54 +1,56 @@
-import { StarIcon } from "lucide-react";
+import { PlayIcon, StarIcon } from "lucide-react";
 import { Container } from "@/components/layout/container";
+import { cn } from "@/lib/utils";
 
 /** Sample posters in the styles the studio makes. The words are invented and the section says so. */
 const posters = [
-  { line: "The cake was fresh and on time.", business: "Sample bakery", tone: "from-[#163528] to-[#0b1f17]" },
-  { line: "So gentle with my daughter.", business: "Sample clinic", tone: "from-[#0f4c3a] to-[#04211a]" },
-  { line: "Best filter coffee in the lane.", business: "Sample café", tone: "from-[#8a3b12] to-[#2b0f06]" },
-  { line: "Fixed my phone the same day.", business: "Sample repair shop", tone: "from-[#4338ca] to-[#14103f]" },
-  { line: "Stitched perfectly, first time.", business: "Sample tailor", tone: "from-[#9d174d] to-[#2d0616]" },
+  { line: "Cake was fresh and on time.", business: "Sample bakery", skin: "bg-brand text-white", video: false },
+  { line: "So gentle with my daughter.", business: "Sample clinic", skin: "bg-lime text-brand", video: true },
+  { line: "Best filter coffee in the lane.", business: "Sample café", skin: "bg-[#8a3b12] text-white", video: false },
+  { line: "Fixed my phone the same day.", business: "Sample repair shop", skin: "bg-white text-[#0b1f17] border border-black/10", video: true },
+  { line: "Stitched perfectly, first time.", business: "Sample tailor", skin: "bg-[#0f4c3a] text-white", video: false },
+  { line: "Friendly staff, fair price.", business: "Sample salon", skin: "bg-[#163528] text-lime", video: true },
 ] as const;
 
-function Posters({ hidden }: { hidden: boolean }) {
-  return (
-    <ul className="flex gap-4 pr-4" aria-hidden={hidden || undefined}>
-      {posters.map((poster) => (
-        <li
-          key={poster.business}
-          className={`flex aspect-[9/14] w-56 shrink-0 flex-col justify-between rounded-3xl bg-gradient-to-b ${poster.tone} p-5 text-center text-white md:w-64`}
-        >
-          <span className="flex justify-center gap-1 pt-6 text-amber-300">
-            {[0, 1, 2, 3, 4].map((i) => (
-              <StarIcon key={i} className="size-5 fill-current" aria-hidden />
-            ))}
-          </span>
-          <span className="font-display text-3xl font-semibold">“{poster.line}”</span>
-          <span className="text-xs font-semibold tracking-[0.14em] text-white/70 uppercase">{poster.business}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** A moving strip of review posters, straight after the hero. */
+/** One big statement that stays put while the wall of posters scrolls past it. */
 export function SectionShowcase() {
   return (
-    <section className="border-b border-line bg-paper py-20 md:py-24">
-      <Container className="text-center">
-        <h2 className="mx-auto max-w-3xl font-display text-4xl leading-[1.05] font-semibold tracking-tight text-ink md:text-5xl">
-          One review. A poster and a video.
-        </h2>
-        <p className="mx-auto mt-4 max-w-xl text-base text-brand-muted">
-          Turn a happy customer&apos;s words into something to share on WhatsApp and Instagram. Sample posters below.
-        </p>
-      </Container>
-      <div className="marquee mt-12">
-        <div className="marquee-track">
-          <Posters hidden={false} />
-          <Posters hidden />
+    <section className="bg-paper py-20 md:py-28">
+      <Container className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+        <div className="lg:sticky lg:top-32 lg:self-start">
+          <h2 className="poster text-6xl text-ink md:text-8xl">
+            One review. <span className="block">A poster.</span>
+            <span className="block w-fit rounded-2xl bg-lime px-3 text-brand">A video.</span>
+          </h2>
+          <p className="mt-6 max-w-md text-base leading-relaxed text-brand-muted md:text-lg">
+            Turn a happy customer&apos;s words into something to share on WhatsApp and Instagram. Sample posters shown.
+          </p>
         </div>
-      </div>
+
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+          {posters.map((poster, index) => (
+            <li
+              key={poster.business}
+              className={cn("relative flex aspect-[9/15] flex-col justify-between rounded-3xl p-4", poster.skin, index % 3 === 1 && "sm:translate-y-8")}
+            >
+              <span className="flex gap-0.5 text-amber-400">
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <StarIcon key={i} className="size-4 fill-current" aria-hidden />
+                ))}
+              </span>
+              <span className="poster text-2xl md:text-3xl">“{poster.line}”</span>
+              <span className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold uppercase opacity-70">{poster.business}</span>
+                {poster.video ? (
+                  <span aria-label="Video" className="grid size-8 shrink-0 place-items-center rounded-full bg-black/55 text-white">
+                    <PlayIcon className="size-3.5 fill-current" />
+                  </span>
+                ) : null}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Container>
     </section>
   );
 }

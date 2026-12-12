@@ -12,7 +12,7 @@ export function HeaderAuthPlaceholder() {
   return (
     <div
       aria-hidden
-      className="h-10 w-24 animate-pulse rounded-full bg-card/70 ring-1 ring-black/[0.04] sm:w-40"
+      className="h-10 w-24 animate-pulse rounded-full bg-white/10 sm:w-40"
     />
   );
 }
@@ -22,7 +22,7 @@ function HeaderGuestActions() {
     <>
       <Link
         href="/login"
-        className="hidden rounded-full px-3 py-2 text-sm font-semibold text-ink/80 transition hover:bg-card/70 hover:text-ink md:inline"
+        className="hidden rounded-full px-3 py-2 text-sm font-semibold text-white/85 transition hover:text-white lg:inline"
       >
         Sign in
       </Link>
@@ -30,7 +30,7 @@ function HeaderGuestActions() {
         href="/login"
         className={cn(
           buttonVariants({ size: "sm" }),
-          "hidden h-10 rounded-full bg-brand px-4 font-semibold text-lime hover:bg-brand-soft sm:inline-flex"
+          "hidden h-10 rounded-full bg-lime px-4 font-semibold text-brand hover:bg-lime/90 sm:inline-flex"
         )}
       >
         Get free audit

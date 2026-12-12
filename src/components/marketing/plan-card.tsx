@@ -43,7 +43,7 @@ export function PlanCard({ plan, variant = "full" }: PlanCardProps) {
   return (
     <article
       className={cn(
-        "relative flex h-full flex-col rounded-3xl border p-6 md:p-7",
+        "relative flex h-full flex-col rounded-[2rem] border p-6 md:p-9",
         dark
           ? "border-brand bg-brand text-white shadow-[0_24px_60px_-28px_rgba(11,31,23,0.7)]"
           : "border-line bg-card text-ink"
@@ -69,7 +69,7 @@ export function PlanCard({ plan, variant = "full" }: PlanCardProps) {
 
       <div className="mt-6">
         <p className="flex items-baseline gap-1.5">
-          <span className="font-display text-4xl font-semibold tracking-tight">
+          <span className="poster text-6xl">
             {formatUsd(plan.priceUsd)}
           </span>
           <span className={cn("text-sm", dark ? "text-white/70" : "text-brand-muted")}>

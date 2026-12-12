@@ -82,7 +82,7 @@ export function NavPill({ className }: NavPillProps) {
   return (
     <nav
       className={cn(
-        "flex items-center gap-1 rounded-full bg-card p-1.5 shadow-[0_10px_30px_-12px_rgba(11,31,23,0.35)] ring-1 ring-black/[0.04]",
+        "flex items-center gap-1",
         className
       )}
       aria-label="Primary"
@@ -95,10 +95,10 @@ export function NavPill({ className }: NavPillProps) {
             key={link.href}
             href={link.href}
             className={cn(
-              "rounded-full px-4 py-2 text-sm font-semibold tracking-tight transition-colors",
+              "rounded-full px-3 py-2 text-sm lg:px-4 font-semibold tracking-tight transition-colors",
               isActive
-                ? "bg-lime text-accent-ink"
-                : "text-ink hover:bg-paper-deep"
+                ? "bg-white/15 text-lime"
+                : "text-white/85 hover:bg-white/10 hover:text-white"
             )}
           >
             {link.label}

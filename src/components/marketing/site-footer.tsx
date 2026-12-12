@@ -40,6 +40,9 @@ export function SiteFooter() {
         <Separator className="my-8 bg-white/10" />
 
         <p className="text-sm">© 2026 FoundNearBy</p>
+        <p aria-hidden="true" className="poster mt-8 overflow-hidden text-center text-[clamp(2.75rem,15vw,13rem)] text-lime">
+          FoundNearBy
+        </p>
       </Container>
     </footer>
   );
