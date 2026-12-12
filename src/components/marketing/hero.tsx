@@ -1,7 +1,7 @@
 import { ArrowRightIcon, CheckIcon, MessageSquareTextIcon, PhoneCallIcon, StarIcon } from "lucide-react";
 import Link from "next/link";
 import { DemoButton } from "@/components/auth/demo-button";
-import { GoogleWord } from "@/components/marketing/google-word";
+import { HeroVideo } from "@/components/marketing/hero-video";
 import { Container } from "@/components/layout/container";
 import { cn } from "@/lib/utils";
 
@@ -54,27 +54,18 @@ export function Hero() {
       <Container className="relative flex flex-col items-center pt-28 pb-24 text-center md:pt-36">
         <div className="hero-rise flex flex-col items-center">
           <p className="glass rounded-full px-4 py-1.5 text-xs font-semibold tracking-wide text-white">
-            Google Business Profile management
+            For local businesses that are great offline
           </p>
 
           <h1 className="poster mt-6 max-w-4xl text-[clamp(2.75rem,12vw,6.75rem)] text-white">
-            {/* Screen readers get the whole sentence once; the large lines below are decoration. */}
-            <span className="sr-only">
-              More calls and visits from Google Search and Google Maps, without doing the work
-            </span>
-            <span aria-hidden="true">
-              <span className="block whitespace-nowrap">More calls</span>
-              <span className="block whitespace-nowrap">and visits from</span>
-              <span className="block whitespace-nowrap">
-                <GoogleWord />,
-              </span>
-              <span className="text-gradient-on-blue block whitespace-nowrap">without the work</span>
-            </span>
+            <span className="block">Customers ask AI.</span>{" "}
+            <span className="text-gradient-on-blue block">Will they find you?</span>
           </h1>
 
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-white/85 md:text-lg">
-            FoundNearBy looks after your Google Business Profile every week. It replies to your reviews, writes posts, adds photos
-            and keeps your profile complete. You approve each change in one tap.
+            People now ask Google and AI tools like ChatGPT where to go. Great local businesses with a quiet online profile get
+            skipped. FoundNearBy keeps your Google profile complete, active and well reviewed, so you are easier to find and
+            choose. You approve each change in one tap.
           </p>
 
           <div className="mt-8 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
@@ -97,6 +88,8 @@ export function Hero() {
             ))}
           </ul>
         </div>
+
+        <HeroVideo />
 
         <aside
           className="hero-rise hero-rise-delay-1 mt-14 w-full max-w-xl rounded-[1.75rem] border border-line bg-card p-5 text-left shadow-[0_40px_100px_-40px_rgba(2,12,48,0.8)] md:p-7"

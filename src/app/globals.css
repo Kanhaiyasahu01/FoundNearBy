@@ -341,11 +341,6 @@ html:not(.dark) header.dark button.bg-brand {
   color: #1b55cc;
 }
 
-/* The other companies' colours are unreadable on solid blue, so the rotating word is plain white there. */
-html:not(.dark) section.dark.bg-brand .google-word * {
-  color: #bcd8ff !important;
-}
-
 html.dark section.dark.bg-brand,
 html.dark header.dark {
   --brand-muted: #9aa3b2;
