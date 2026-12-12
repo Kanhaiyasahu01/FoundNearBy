@@ -28,10 +28,20 @@ function playTune(audio: AudioContext, out: AudioNode): void {
   }
 }
 
-/** Plays the whole video once onto `canvas` and returns the file. Takes as long as the video. */
+/**
+ * Returns the video file. Some browsers say they can write MP4 and then produce an empty file, so an
+ * empty result is recorded again in the next format. Each try takes as long as the video.
+ */
 export async function recordPromo(canvas: HTMLCanvasElement, art: PromoArt): Promise<Blob> {
-  const type = TYPES.find((candidate) => window.MediaRecorder?.isTypeSupported(candidate));
-  if (!type) throw new Error("This browser cannot record video.");
+  for (const type of TYPES.filter((candidate) => window.MediaRecorder?.isTypeSupported(candidate))) {
+    const file = await recordAs(type, canvas, art);
+    if (file.size > 0) return file;
+  }
+  throw new Error("This browser cannot record video. Try Chrome or Safari.");
+}
+
+/** Plays the whole video once onto `canvas` and records it as `type`. */
+async function recordAs(type: string, canvas: HTMLCanvasElement, art: PromoArt): Promise<Blob> {
   canvas.width = VIDEO.width;
   canvas.height = VIDEO.height;
   const ctx = canvas.getContext("2d");

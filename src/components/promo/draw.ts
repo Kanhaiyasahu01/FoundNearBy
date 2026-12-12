@@ -16,10 +16,9 @@ export type PromoArt = {
 export type Theme = { id: string; label: string; from: string; to: string; ink: string; accent: string };
 
 export const THEMES: readonly Theme[] = [
-  { id: "blue", label: "Blue", from: "#2970f6", to: "#123a8f", ink: "#ffffff", accent: "#dce9ff" },
+  { id: "green", label: "Green", from: "#163528", to: "#0b1f17", ink: "#f3f6f1", accent: "#d6f26a" },
   { id: "warm", label: "Warm", from: "#7a2e12", to: "#2b0f06", ink: "#fff7ed", accent: "#fdba74" },
-  { id: "green", label: "Green", from: "#0f4c3a", to: "#04211a", ink: "#f0fdf4", accent: "#86efac" },
-  { id: "light", label: "Light", from: "#ffffff", to: "#e8edf8", ink: "#0b1a3a", accent: "#2970f6" },
+  { id: "light", label: "Light", from: "#ffffff", to: "#e7eee6", ink: "#0b1f17", accent: "#163528" },
 ];
 
 export const POSTER = { width: 1080, height: 1350 } as const;

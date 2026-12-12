@@ -112,8 +112,8 @@ export async function createDemoWorkspace(now = new Date()): Promise<{ userId: s
   const organizationId = `${DEMO_ORGANIZATION_PREFIX}${token}`;
   const user = await prisma.user.create({
     data: {
-      name: "Amit Sahu",
-      email: `amit.${token.slice(0, 8)}@sahudental.example`,
+      name: "Kanhaiya Lal Sahu",
+      email: `kanhaiya.${token.slice(0, 8)}@sahudental.example`,
       role: "OWNER",
       memberships: { create: { role: "OWNER", organization: { create: { id: organizationId, name: "Sahu Dental Clinic" } } } },
     },

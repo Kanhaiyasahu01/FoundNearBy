@@ -3,6 +3,7 @@
 
 - 2026-12-12: AI drafts failed with HTTP 402 (no credit, and no answer length limit). Calls now ask for at most 4,000 tokens and try a free model once on 402; a failed draft gets a card reply by name and rating.
 - 2026-12-12: "Enable automation" is now the first task in "To do now" after onboarding. It lists review replies, weekly posts and profile improvements, each with its own switch, plus "Enable all"; it stays until the owner taps Done or Not now (remembered in a cookie). 4-5 star replies send by themselves when on, everything else waits for approval.
+- 2026-12-12: the sample owner is Kanhaiya Lal Sahu. Review posters default to the green theme, and an empty video recording is retried in the next format.
 - 2026-12-12: new structure in the same green colours, taking cues from 8x.social: tall condensed headlines, a forest hero showing an AI answer, a poster wall, bento features, stacking steps; split sign-in. Public pages only; the signed-in app keeps its plain layout.
 - 2026-12-12: Home shows only the business card and "To do now"; the rest is in three folded rows. The competitor card and demo banner are off Home, the sample business is Sahu Dental Clinic, and only Account says "Demo plan".
 - 2026-12-12: the look is now LocalPilot's green design (forest ink and lime, Figtree and Bricolage), which replaces the blue theme and app skin noted below. Features are unchanged.
