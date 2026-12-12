@@ -215,7 +215,7 @@ export async function ReportsView({ searchParams }: ReportsViewProps = {}) {
             href={`/tools/reports?range=${r}`}
             aria-current={r === range ? "page" : undefined}
             className={cn(
-              "inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold transition active:scale-95",
+              "inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold transition active:scale-95",
               r === range
                 ? "bg-brand text-lime"
                 : "border border-line bg-card text-ink"

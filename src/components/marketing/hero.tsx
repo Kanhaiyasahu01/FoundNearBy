@@ -1,16 +1,17 @@
-import { ArrowRightIcon, CheckIcon } from "lucide-react";
+import { ArrowRightIcon, CheckIcon, MessageSquareTextIcon, PhoneCallIcon, StarIcon } from "lucide-react";
 import Link from "next/link";
 import { DemoButton } from "@/components/auth/demo-button";
 import { HeroRotatingWord } from "@/components/marketing/hero-rotating-word";
-import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
 import { Container } from "@/components/layout/container";
 import { cn } from "@/lib/utils";
 
-const trustPoints = [
-  "You approve every change before it reaches Google",
-  "Replies in your voice, in English, Hindi or Hinglish",
-  "Starts with a free audit of your profile",
+const trustPoints = ["You approve every change", "Replies in English, Hindi or Hinglish", "Free audit to start"] as const;
+
+/** Example notifications an owner might get. Decoration, and marked as examples. */
+const toasts = [
+  { icon: StarIcon, app: "New 5★ review", text: "Reply drafted, ready for your OK.", place: "top-28 left-[2%]", delay: "0s" },
+  { icon: PhoneCallIcon, app: "Your week", text: "More people asked for directions.", place: "top-44 right-[2%]", delay: "1.5s" },
+  { icon: MessageSquareTextIcon, app: "Post ready", text: "Weekend offer, waiting for you.", place: "bottom-40 left-[5%]", delay: "3s" },
 ] as const;
 
 /** An illustrative week: what FoundNearBy tracks and what is waiting for the owner. */
@@ -27,135 +28,121 @@ const readyForOk = [
 ] as const;
 
 /**
- * The first screen: what FoundNearBy is, what it does for the owner, and two ways forward (a free
- * audit, or the prices). The card beside it is an illustration of a week with the product, labelled
- * as a sample so it is never read as a real score or a ranking promise.
+ * The first screen: one tall promise, two ways in (the live demo or a free audit), and a sample of a week with
+ * the product, labelled so it is never read as a real score or a ranking promise.
  */
 export function Hero() {
   return (
-    <section className="dark relative overflow-hidden border-b border-line bg-brand text-ink">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(61,123,255,0.35),transparent_50%),radial-gradient(ellipse_at_bottom_left,rgba(8,32,88,0.08),transparent_45%)]" />
+    <section className="hero-sky dark relative overflow-hidden bg-brand text-ink">
+      {toasts.map((toast) => (
+        <div
+          key={toast.app}
+          aria-hidden="true"
+          className={cn("toast-float glass absolute hidden w-64 items-center gap-3 rounded-2xl p-3 text-left text-white xl:flex", toast.place)}
+          style={{ animationDelay: toast.delay }}
+        >
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-[#1b55cc]">
+            <toast.icon className="size-5" />
+          </span>
+          <span>
+            <span className="block text-xs font-semibold">{toast.app} · example</span>
+            <span className="block text-xs text-white/75">{toast.text}</span>
+          </span>
+        </div>
+      ))}
 
-      <Container className="relative grid gap-12 pt-24 pb-16 md:grid-cols-[1.05fr_0.95fr] md:items-center md:gap-16 md:pt-32 md:pb-24">
-        <div className="hero-rise">
-          <Badge className="border-0 bg-white/10 px-3 py-1 text-lime">
+      <Container className="relative flex flex-col items-center pt-28 pb-24 text-center md:pt-36">
+        <div className="hero-rise flex flex-col items-center">
+          <p className="glass rounded-full px-4 py-1.5 text-xs font-semibold tracking-wide text-white">
             Google Business Profile management
-          </Badge>
+          </p>
 
-          <h1 className="mt-6 font-display text-4xl leading-[1.05] font-semibold tracking-tight text-ink sm:text-5xl md:text-6xl">
+          <h1 className="poster mt-6 max-w-4xl text-[clamp(2.75rem,12vw,6.75rem)] text-white">
             {/* Screen readers get the whole sentence once; the moving words below are decoration. */}
             <span className="sr-only">
-              More calls and visits from Google Search, Google Maps, ChatGPT, Claude and Google AI
-              Mode, without doing the work
+              More calls and visits from Google Search, Google Maps, ChatGPT, Claude and Google AI Mode, without doing the work
             </span>
+            {/* The moving word has a line to itself, so the lines around it never shift as it changes. */}
             <span aria-hidden="true">
-              More calls and visits from <HeroRotatingWord /> without doing the work
+              <span className="block whitespace-nowrap">More calls</span>
+              <span className="block whitespace-nowrap">and visits from</span>
+              <span className="block">
+                <HeroRotatingWord />
+              </span>
+              <span className="text-gradient-on-blue block whitespace-nowrap">without the work</span>
             </span>
           </h1>
 
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-brand-muted md:text-lg">
-            FoundNearBy looks after your Google Business Profile every week. It replies to your
-            reviews, writes posts, adds photos and keeps your profile complete. You approve each
-            change in one tap.
-          </p>
-          <p className="mt-3 max-w-xl text-xs leading-relaxed text-brand-muted">
-            Today FoundNearBy manages your Google Business Profile, which customers see on Google
-            Search and Maps. Work to help AI assistants find and quote your business is coming soon.
+          <p className="mt-6 max-w-2xl text-base leading-relaxed text-white/85 md:text-lg">
+            FoundNearBy looks after your Google Business Profile every week. It replies to your reviews, writes posts, adds photos
+            and keeps your profile complete. You approve each change in one tap.
           </p>
 
-          <DemoButton className="mt-8 sm:w-auto" />
-
-          <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="mt-8 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
+            <DemoButton className="w-full sm:w-auto" />
             <Link
               href="/login"
-              className={cn(
-                buttonVariants({ size: "lg" }),
-                "h-12 rounded-full px-6 text-sm font-semibold"
-              )}
+              className="glass inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full px-7 text-sm font-semibold text-white transition hover:bg-white/20 sm:w-auto"
             >
               Get my free audit
-              <ArrowRightIcon data-icon="inline-end" />
-            </Link>
-            <Link
-              href="/pricing"
-              className={cn(
-                buttonVariants({ variant: "outline", size: "lg" }),
-                "h-12 rounded-full border-ink/15 bg-card/70 px-6 text-sm font-semibold text-ink hover:bg-card"
-              )}
-            >
-              See pricing
+              <ArrowRightIcon className="size-4" />
             </Link>
           </div>
 
-          <ul className="mt-8 flex flex-col gap-2.5">
+          <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
             {trustPoints.map((point) => (
-              <li key={point} className="flex items-start gap-2 text-sm text-brand-muted">
-                <CheckIcon className="mt-0.5 size-4 shrink-0 text-ink" />
-                <span>{point}</span>
+              <li key={point} className="flex items-center gap-1.5 text-sm text-white/85">
+                <CheckIcon className="size-4" />
+                {point}
               </li>
             ))}
           </ul>
         </div>
 
         <aside
-          className="hero-rise hero-rise-delay-1 rounded-[1.5rem] border border-line bg-card p-5 shadow-[0_24px_80px_-40px_rgba(8,32,88,0.45)] md:p-6"
+          className="hero-rise hero-rise-delay-1 mt-14 w-full max-w-xl rounded-[1.75rem] border border-line bg-card p-5 text-left shadow-[0_40px_100px_-40px_rgba(2,12,48,0.8)] md:p-7"
           aria-label="Example of a week with FoundNearBy"
         >
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-medium tracking-[0.16em] text-brand-muted uppercase">
-                Your week with FoundNearBy
-              </p>
-              <p className="mt-1 font-display text-lg font-semibold text-ink">
-                Local Visibility Score
-              </p>
+              <p className="text-xs font-medium tracking-[0.16em] text-brand-muted uppercase">Your week with FoundNearBy</p>
+              <p className="mt-1 font-display text-lg font-semibold text-ink">Local Visibility Score</p>
             </div>
-            <div className="rounded-2xl bg-brand px-3 py-2 text-center">
-              <p className="font-display text-2xl font-semibold text-lime">82</p>
-              <p className="text-[10px] tracking-wide text-white/60 uppercase">/ 100</p>
+            <div className="rounded-2xl bg-brand px-4 py-2 text-center">
+              <p className="poster text-4xl text-white">82</p>
+              <p className="text-[10px] tracking-wide text-white/70 uppercase">/ 100</p>
             </div>
           </div>
 
-          <ul className="mt-5 flex flex-col gap-2.5">
+          <ul className="mt-5 grid gap-2.5 sm:grid-cols-2">
             {weeklyHabits.map((habit) => (
               <li key={habit.label} className="flex items-center gap-3 text-sm text-ink">
                 <span
                   className={cn(
                     "flex size-5 shrink-0 items-center justify-center rounded-full border",
-                    habit.done ? "border-transparent bg-lime text-accent-ink" : "border-line bg-paper"
+                    habit.done ? "border-transparent bg-lime text-accent-ink" : "border-line bg-paper-deep"
                   )}
                   aria-hidden="true"
                 >
                   {habit.done ? <CheckIcon className="size-3" /> : null}
                 </span>
-                <span className={habit.done ? "text-brand-muted line-through" : "font-medium"}>
-                  {habit.label}
-                </span>
+                <span className={habit.done ? "text-brand-muted line-through" : "font-medium"}>{habit.label}</span>
                 <span className="sr-only">{habit.done ? "done" : "to do"}</span>
               </li>
             ))}
           </ul>
 
-          <div className="mt-6 border-t border-line pt-5">
-            <p className="text-xs font-medium tracking-[0.16em] text-brand-muted uppercase">
-              Ready for your OK
-            </p>
+          <div className="mt-5 border-t border-line pt-5">
+            <p className="text-xs font-medium tracking-[0.16em] text-brand-muted uppercase">Ready for your OK</p>
             <ul className="mt-3 flex flex-col gap-3">
               {readyForOk.map((item) => (
-                <li
-                  key={item.text}
-                  className="flex items-start gap-3 rounded-xl bg-paper-deep px-3.5 py-3 text-sm text-ink"
-                >
-                  <span className="mt-0.5 rounded-full bg-brand px-2 py-0.5 text-[11px] font-semibold text-lime">
-                    {item.kind}
-                  </span>
+                <li key={item.text} className="flex items-start gap-3 rounded-2xl bg-paper-deep px-3.5 py-3 text-sm text-ink">
+                  <span className="mt-0.5 rounded-full bg-brand px-2 py-0.5 text-[11px] font-semibold text-white">{item.kind}</span>
                   <span>{item.text}</span>
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-xs text-brand-muted">
-              Illustrative sample, not a live score or a ranking promise.
-            </p>
+            <p className="mt-4 text-xs text-brand-muted">Illustrative sample, not a live score or a ranking promise.</p>
           </div>
         </aside>
       </Container>

@@ -133,15 +133,15 @@ export function PostImagePicker({
       {url ? (
         <div className="flex flex-wrap gap-2">
           {showChoices ? (
-            <button type="button" onClick={() => setChangingFrom(null)} className="min-h-11 rounded-full border border-line bg-card px-4 text-sm font-semibold text-ink active:scale-95">
+            <button type="button" onClick={() => setChangingFrom(null)} className="min-h-11 rounded-xl border border-line bg-card px-4 text-sm font-semibold text-ink active:scale-95">
               Keep this photo
             </button>
           ) : (
-            <button type="button" onClick={() => setChangingFrom(url)} className="min-h-11 rounded-full border border-line bg-card px-4 text-sm font-semibold text-ink active:scale-95">
+            <button type="button" onClick={() => setChangingFrom(url)} className="min-h-11 rounded-xl border border-line bg-card px-4 text-sm font-semibold text-ink active:scale-95">
               Change photo
             </button>
           )}
-          <button type="button" onClick={() => setUrl("")} className="min-h-11 rounded-full px-4 text-sm font-semibold text-brand-muted underline active:text-ink">
+          <button type="button" onClick={() => setUrl("")} className="min-h-11 rounded-xl px-4 text-sm font-semibold text-brand-muted underline active:text-ink">
             Remove photo
           </button>
         </div>

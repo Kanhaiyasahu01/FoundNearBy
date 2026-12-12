@@ -21,9 +21,9 @@ import { GUARD_FIELD_LABEL, GUARD_FIELDS } from "@/server/guard/snapshot";
 import { loadIgnoredFields } from "@/server/guard/watch";
 
 const quietButton =
-  "inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-card px-4 text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center rounded-xl border border-line bg-card px-4 text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60";
 const linkButton =
-  "inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-5 text-sm font-semibold text-lime transition active:scale-[0.98]";
+  "inline-flex min-h-11 items-center justify-center rounded-xl bg-brand px-5 text-sm font-semibold text-lime transition active:scale-[0.98]";
 
 /** India first: show times in IST whatever the server's clock zone is. */
 const WHEN = new Intl.DateTimeFormat("en-IN", {

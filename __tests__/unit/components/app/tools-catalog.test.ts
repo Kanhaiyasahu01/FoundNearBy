@@ -35,6 +35,7 @@ describe("tools catalog (the Tools tab)", () => {
       "reviewsAsk",
       "calendar",
       "enquiries",
+      "site",
     ]);
     expect(grow?.items[0]).toMatchObject({ href: "/reviews", badge: "reviews" });
   });

@@ -64,7 +64,7 @@ async function AppShellReady({ children }: { children: ReactNode }) {
         </Suspense>
       }
       businessSwitcher={
-        <Suspense fallback={<div className="hidden h-11 w-40 rounded-full bg-paper-deep md:block" />}>
+        <Suspense fallback={<div className="hidden h-11 w-40 rounded-xl bg-paper-deep md:block" />}>
           <BusinessSwitcher />
         </Suspense>
       }
@@ -97,7 +97,7 @@ async function AppShellReady({ children }: { children: ReactNode }) {
 /** Same shape as the ready shell so content does not jump while cookies resolve. */
 function AppShellFallback({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-dvh overflow-x-clip bg-paper">
+    <div data-app className="flex min-h-dvh overflow-x-clip bg-paper">
       <SidebarPlaceholder />
       <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
         <header className="sticky top-0 z-30 flex h-14 items-center justify-end gap-2 border-b border-line bg-card/80 px-4 backdrop-blur md:h-16 md:px-8">
@@ -115,7 +115,7 @@ function AppShellFallback({ children }: { children: ReactNode }) {
 /** Onboarding / focused flows: no sidebar, no bottom tabs. */
 function FocusedShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col bg-paper">
+    <div data-app className="flex min-h-dvh flex-col bg-paper">
       <header className="sticky top-0 z-30 border-b border-line bg-card/80 pt-[env(safe-area-inset-top)] backdrop-blur">
         <Container className="flex h-14 items-center justify-between gap-4 px-4 sm:px-6 md:h-16 md:px-8">
           <Link

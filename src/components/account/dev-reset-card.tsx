@@ -38,11 +38,11 @@ export function DevResetCard({ businessName, needsConfirm }: { businessName: str
           autoCapitalize="characters"
           placeholder={`Type ${RESET_CONFIRM_WORD}`}
           aria-label={`Type ${RESET_CONFIRM_WORD} to confirm`}
-          className="h-12 min-h-11 flex-1 rounded-full border border-line bg-paper px-5 text-sm text-ink"
+          className="h-12 min-h-11 flex-1 rounded-xl border border-line bg-paper px-5 text-sm text-ink"
         />
         <SubmitButton
           pendingLabel="Resetting…"
-          className="inline-flex h-12 min-h-11 items-center justify-center rounded-full bg-red-600 px-5 text-sm font-semibold text-white transition active:scale-[0.98] disabled:opacity-60"
+          className="inline-flex h-12 min-h-11 items-center justify-center rounded-xl bg-red-600 px-5 text-sm font-semibold text-white transition active:scale-[0.98] disabled:opacity-60"
         >
           Disconnect and start over
         </SubmitButton>

@@ -26,7 +26,7 @@ const faqs = [
   },
   {
     q: "What does it cost?",
-    a: `Monthly plans start at ${formatUsd(planById("essentials").priceUsd)} a month, with no setup fee. Website plans are one-time. See the pricing page for every plan and what is included.`,
+    a: `Monthly plans start at ${formatUsd(planById("essentials").priceUsd)} a month, with no setup fee. See the pricing page for every plan and what is included.`,
   },
   {
     q: "Which languages does it write in?",
@@ -45,18 +45,18 @@ const faqs = [
 /** Questions a business owner asks before starting, answered plainly. */
 export function SectionFaq() {
   return (
-    <section id="faq" className="border-b border-line bg-paper-deep py-24 md:py-28">
+    <section id="faq" className="bg-paper-deep py-20 md:py-28">
       <Container className="grid gap-12 md:grid-cols-[0.85fr_1.15fr] md:gap-20">
         <div>
-          <p className="text-sm font-medium tracking-[0.18em] text-brand-muted uppercase">FAQ</p>
-          <h2 className="mt-3 font-display text-4xl leading-[1.05] font-semibold tracking-tight text-ink md:text-5xl">
-            Straight answers before you start.
+          <p className="text-sm font-semibold tracking-[0.18em] text-primary uppercase">FAQ</p>
+          <h2 className="poster mt-3 text-5xl text-ink md:text-7xl">
+            Straight <span className="text-gradient">answers.</span>
           </h2>
         </div>
 
-        <Accordion className="w-full">
+        <Accordion className="flex w-full flex-col gap-3">
           {faqs.map((item) => (
-            <AccordionItem key={item.q} value={item.q} className="border-line py-1">
+            <AccordionItem key={item.q} value={item.q} className="rounded-3xl border border-line bg-card px-5 not-last:border-b">
               <AccordionTrigger className="py-4 font-display text-base font-semibold text-ink hover:no-underline md:text-lg">
                 {item.q}
               </AccordionTrigger>

@@ -6,10 +6,10 @@ import type { UpdateRow, UpdateSection, UpdateView } from "@/server/updates/mode
  * names and search phrases come from people. Pure.
  */
 
-const INK = "#082058";
+const INK = "#1b55cc";
 const MUTED = "#54617f";
 const LINE = "#dde3f3";
-const LIME = "#86b4ff";
+const LIME = "#dce9ff";
 const PAPER = "#f5f7fd";
 const GOOD = "#1d7a3e";
 const BAD = "#b3261e";

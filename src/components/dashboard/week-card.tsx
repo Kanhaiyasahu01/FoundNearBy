@@ -9,7 +9,7 @@ import type { WeeklyItem, WeeklyPlan } from "@/server/optimization/weekly-plan";
 const OTHER_FIXES_SHOWN = 3;
 
 const buttonClass =
-  "inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full border border-line px-3 text-xs font-semibold text-ink transition active:scale-[0.97]";
+  "inline-flex min-h-9 shrink-0 items-center gap-1 rounded-xl border border-line px-3 text-xs font-semibold text-ink transition active:scale-[0.97]";
 
 function FixLink({ task }: { task: HomeTask }) {
   const content = (

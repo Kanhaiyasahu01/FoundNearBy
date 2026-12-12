@@ -57,14 +57,14 @@ export async function ReviewsView() {
       {/* The main thing that grows a business: more recent reviews. One clear card, not a thin bar. */}
       <Link
         href="/tools/reviews"
-        className="mt-5 flex min-h-20 items-center gap-4 rounded-3xl bg-brand p-4 text-lime transition active:scale-[0.99]"
+        className="mt-5 flex min-h-20 items-center gap-4 rounded-3xl border border-line bg-card p-4 text-ink shadow-sm transition active:scale-[0.99]"
       >
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-lime/20">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-paper-deep text-primary">
           <StarIcon className="size-6" aria-hidden />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-base font-semibold">Ask customers for reviews</span>
-          <span className="mt-0.5 block text-xs text-lime/80">Send a ready WhatsApp message or share your QR poster</span>
+          <span className="mt-0.5 block text-xs text-brand-muted">Send a ready WhatsApp message or share your QR poster</span>
         </span>
         <ChevronRightIcon className="size-5 shrink-0" aria-hidden />
       </Link>
@@ -72,12 +72,23 @@ export async function ReviewsView() {
       <form action={checkReviewsAction} className="mt-3">
         <SubmitButton
           pendingLabel="Checking…"
-          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-line bg-card px-7 text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60"
+          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-line bg-card px-7 text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60"
         >
           <RefreshCwIcon className="size-4" />
           Check for new reviews
         </SubmitButton>
       </form>
+
+      <Link
+        href="/reviews/promo"
+        className="mt-3 flex min-h-16 items-center gap-3 rounded-3xl border border-line bg-card px-4 py-3 active:scale-[0.99]"
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-semibold text-ink">Make a poster or video</span>
+          <span className="mt-0.5 block text-xs text-brand-muted">Turn a good review into something to share</span>
+        </span>
+        <ChevronRightIcon className="size-5 shrink-0 text-brand-muted" aria-hidden />
+      </Link>
 
       {waiting.length > 0 ? (
         <section className="mt-8">

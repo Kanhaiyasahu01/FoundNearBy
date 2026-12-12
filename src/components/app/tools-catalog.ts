@@ -122,6 +122,14 @@ const FEATURES: readonly ToolFeature[] = [
     group: "grow",
   },
   {
+    id: "site",
+    href: "/tools/site",
+    title: "My website",
+    detail: "Pick a template, AI writes it",
+    icon: "websiteBuilder",
+    group: "grow",
+  },
+  {
     id: "ready",
     href: "/tools/ready",
     title: "Ready for your OK",

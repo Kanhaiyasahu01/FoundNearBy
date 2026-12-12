@@ -37,7 +37,7 @@ export function TemplateAiButton() {
         type="button"
         onClick={write}
         disabled={pending}
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-card px-4 text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-card px-4 text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60"
       >
         <SparklesIcon className="size-4" aria-hidden />
         {pending ? "Writing…" : "Write with AI"}

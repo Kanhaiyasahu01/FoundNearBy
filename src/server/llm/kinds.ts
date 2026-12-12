@@ -19,6 +19,9 @@ export const AGENT_KIND = {
   GBP_HOURS_PARSE: "gbp.hours_parse",
   /** Draft a reply template body or an enquiry reply for the owner to edit and use (never sent by itself). */
   OWNER_TEXT_DRAFT: "owner.text_draft",
+  /** Words for a poster and video made from one review. */
+  PROMO_SCRIPT: "promo.script",
+  SITE_CONTENT: "site.content",
 } as const;
 
 export type AgentKind = (typeof AGENT_KIND)[keyof typeof AGENT_KIND];

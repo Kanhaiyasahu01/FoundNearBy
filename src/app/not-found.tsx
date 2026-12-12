@@ -17,7 +17,7 @@ export default function NotFound() {
       </p>
       <Link
         href="/"
-        className="mt-8 inline-flex h-12 min-h-11 items-center justify-center rounded-full bg-brand px-7 text-sm font-semibold text-lime transition active:scale-[0.98]"
+        className="mt-8 inline-flex h-12 min-h-11 items-center justify-center rounded-xl bg-brand px-7 text-sm font-semibold text-lime transition active:scale-[0.98]"
       >
         Back to FoundNearBy
       </Link>

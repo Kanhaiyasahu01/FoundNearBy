@@ -28,10 +28,10 @@ describe("ThemeToggle", () => {
     expect(setTheme).toHaveBeenCalledWith("dark");
   });
 
-  it("cycles themes from the compact header control", () => {
+  it("swaps to the other of light and dark from the compact header control, so every tap is visible", () => {
     render(<ThemeToggle />);
 
     fireEvent.click(screen.getByRole("button", { name: "Change appearance" }));
-    expect(setTheme).toHaveBeenCalledWith("light");
+    expect(setTheme).toHaveBeenCalledWith("dark");
   });
 });

@@ -1,21 +1,21 @@
 /**
- * The four FoundNearBy plans and what each includes: the single source for the pricing page, the home
+ * The two FoundNearBy plans and what each includes: the single source for the pricing page, the home
  * teaser and the pricing docs, so the numbers and the "built or coming soon" labels never drift apart.
  * Prices are proposals; they are US dollars.
  * Pure data and helpers, no I/O.
  */
 
-/** The four plans, in the order they are shown. */
-export const PLAN_IDS = ["website", "website-profile", "essentials", "growth"] as const;
-/** One of the four plans. */
+/** The two plans, in the order they are shown. */
+export const PLAN_IDS = ["essentials", "growth"] as const;
+/** One of the plans. */
 export type PlanId = (typeof PLAN_IDS)[number];
 
 /** How a plan is paid for. */
-export type Billing = "one_time" | "monthly";
+export type Billing = "monthly";
 
 /**
  * Whether a plan can be started today. Only Essentials has a finished product behind it, and it opens to
- * early customers through the free audit; the plans that need the website or the analytics are not built yet.
+ * early customers through the free audit; Growth needs the website analytics, which are not built yet.
  */
 export type PlanStatus = "early_access" | "coming_soon";
 
@@ -27,10 +27,10 @@ export type Plan = {
   id: PlanId;
   name: string;
   billing: Billing;
-  /** US dollars: the one-time price, or the price per month. */
+  /** US dollars per month. */
   priceUsd: number;
-  /** US dollars per year for a monthly plan paid yearly; null for a one-time plan. */
-  yearlyUsd: number | null;
+  /** US dollars per year when paid yearly. */
+  yearlyUsd: number;
   status: PlanStatus;
   /** One line on what the plan is for. */
   tagline: string;
@@ -58,42 +58,6 @@ export function yearlyPriceUsd(monthlyUsd: number): number {
 /** The plans, in display order. */
 export const PLANS: readonly Plan[] = [
   {
-    id: "website",
-    name: "Website",
-    billing: "one_time",
-    priceUsd: 699,
-    yearlyUsd: null,
-    status: "coming_soon",
-    tagline: "A fast website that brings customers to your door.",
-    audience: "For a business with no website, or one that is out of date.",
-    highlights: [
-      "A mobile-first website of up to 5 pages",
-      "Your services, hours, map and WhatsApp button",
-      "Basic search set-up: titles, descriptions and structured data",
-      "Hosting and your domain for the first year",
-    ],
-    note: "Hosting and domain renew at $59 a year after the first year.",
-    popular: false,
-  },
-  {
-    id: "website-profile",
-    name: "Website + Google profile",
-    billing: "one_time",
-    priceUsd: 999,
-    yearlyUsd: null,
-    status: "coming_soon",
-    tagline: "Get fully online: a website and a strong Google profile, set up once.",
-    audience: "For a new business, or one that wants it all done for it.",
-    highlights: [
-      "Everything in Website",
-      "Your Google profile set up, completed and optimised once",
-      "Description, services, categories and photos in place",
-      "Your first month of Essentials included",
-    ],
-    note: "Then keep it growing with a monthly plan.",
-    popular: false,
-  },
-  {
     id: "essentials",
     name: "Essentials",
     billing: "monthly",
@@ -119,16 +83,16 @@ export const PLANS: readonly Plan[] = [
     priceUsd: 99,
     yearlyUsd: yearlyPriceUsd(99),
     status: "coming_soon",
-    tagline: "Everything in Essentials, plus advanced profile tools and a website that keeps improving.",
+    tagline: "Everything in Essentials, plus social media, a website and advanced profile tools.",
     audience: "For a business that wants to be found on Google, on the web and by AI assistants.",
     highlights: [
       "Everything in Essentials",
+      "Post reviews, posters and videos to Facebook and Instagram",
+      "A website from ready templates, written by AI",
       "Festival and season posts, post buttons and search keywords",
-      "Website analytics, monthly reports and keyword tracking",
-      "SEO, AEO and GEO work on your website",
-      "Your website improved every month from the traffic and reports",
+      "Website analytics, SEO, AEO and GEO work",
     ],
-    note: "Needs a website: ours or your own.",
+    note: null,
     popular: false,
   },
 ];
@@ -150,7 +114,6 @@ export type FeatureGroup = {
 };
 
 const BOTH_MONTHLY: readonly PlanId[] = ["essentials", "growth"];
-const BOTH_ONE_TIME: readonly PlanId[] = ["website", "website-profile"];
 
 /**
  * Every feature by plan. A feature is "ready" only when it is built and working; everything else is
@@ -158,18 +121,9 @@ const BOTH_ONE_TIME: readonly PlanId[] = ["website", "website-profile"];
  */
 export const FEATURE_GROUPS: readonly FeatureGroup[] = [
   {
-    title: "Website",
-    features: [
-      { label: "Mobile-first website, up to 5 pages", hint: null, status: "coming_soon", plans: BOTH_ONE_TIME },
-      { label: "Hosting and domain, first year", hint: null, status: "coming_soon", plans: BOTH_ONE_TIME },
-      { label: "Basic search set-up", hint: "Titles, descriptions and structured data", status: "coming_soon", plans: BOTH_ONE_TIME },
-    ],
-  },
-  {
     title: "Google profile set-up",
     features: [
-      { label: "Profile set up and optimised", hint: "Completed once, then improved every week on the monthly plans", status: "ready", plans: ["website-profile", "essentials", "growth"] },
-      { label: "First month of Essentials included", hint: null, status: "ready", plans: ["website-profile"] },
+      { label: "Profile set up and optimised", hint: "Completed once, then improved every week on the monthly plans", status: "ready", plans: ["essentials", "growth"] },
     ],
   },
   {
@@ -197,8 +151,15 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
     ],
   },
   {
+    title: "Social media",
+    features: [
+      { label: "Facebook and Instagram posting", hint: "Share reviews, posters and videos from FoundNearBy", status: "coming_soon", plans: ["growth"] },
+    ],
+  },
+  {
     title: "Website growth",
     features: [
+      { label: "Website from ready templates", hint: "Words written by AI, checked by you", status: "ready", plans: ["growth"] },
       { label: "Website analytics", hint: "Visitors, where they came from, which pages they read", status: "coming_soon", plans: ["growth"] },
       { label: "Monthly report in plain language", hint: null, status: "coming_soon", plans: ["growth"] },
       { label: "Keyword tracking", hint: null, status: "coming_soon", plans: ["growth"] },
@@ -217,17 +178,9 @@ export function planById(id: PlanId): Plan {
   return plan;
 }
 
-/** The monthly plans, then the one-time plans: the order the pricing page shows them in. */
-export function plansByBilling(): { monthly: Plan[]; oneTime: Plan[] } {
-  return {
-    monthly: PLANS.filter((plan) => plan.billing === "monthly"),
-    oneTime: PLANS.filter((plan) => plan.billing === "one_time"),
-  };
-}
-
-/** Dollars the yearly price saves against twelve months, for a monthly plan; 0 for a one-time plan. */
+/** Dollars the yearly price saves against twelve months. */
 export function yearlySavingUsd(plan: Plan): number {
-  return plan.yearlyUsd === null ? 0 : plan.priceUsd * 12 - plan.yearlyUsd;
+  return plan.priceUsd * 12 - plan.yearlyUsd;
 }
 
 /** An amount in US dollars, for example 1990 becomes "$1,990". */

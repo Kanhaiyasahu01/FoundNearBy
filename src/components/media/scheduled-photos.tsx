@@ -51,7 +51,7 @@ export function ScheduledPhotos({ photos }: { photos: readonly ScheduledPhoto[] 
             <form action={dismissActionAction}>
               <input type="hidden" name="actionId" value={photo.actionId} />
               <input type="hidden" name="next" value="/tools/photos" />
-              <SubmitButton pendingLabel="…" className="min-h-11 rounded-full px-3 text-sm font-semibold text-brand-muted underline">
+              <SubmitButton pendingLabel="…" className="min-h-11 rounded-xl px-3 text-sm font-semibold text-brand-muted underline">
                 Remove
               </SubmitButton>
             </form>

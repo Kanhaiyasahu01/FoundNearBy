@@ -49,10 +49,10 @@ type ActionDetailViewProps = {
 };
 
 const secondaryButtonClass =
-  "inline-flex h-12 w-full items-center justify-center rounded-full border border-line bg-card px-7 text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60";
+  "inline-flex h-12 w-full items-center justify-center rounded-xl border border-line bg-card px-7 text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60";
 
 const dangerButtonClass =
-  "inline-flex h-12 w-full items-center justify-center rounded-full border border-red-200 dark:border-red-900/50 bg-card px-7 text-sm font-semibold text-red-700 dark:text-red-300 transition active:scale-[0.98] disabled:opacity-60";
+  "inline-flex h-12 w-full items-center justify-center rounded-xl border border-red-200 dark:border-red-900/50 bg-card px-7 text-sm font-semibold text-red-700 dark:text-red-300 transition active:scale-[0.98] disabled:opacity-60";
 
 /** What the owner should understand about where this change is. Never says "published" before a read-back. */
 function progressNote(action: ActionView): string | null {

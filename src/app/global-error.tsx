@@ -1,19 +1,12 @@
 "use client";
 
-import { Archivo, Hanken_Grotesk } from "next/font/google";
+import { Inter } from "next/font/google";
 import { useEffect } from "react";
 import { logUnexpectedFailure } from "@/lib/safe-log";
 import "./globals.css";
 
-const hanken = Hanken_Grotesk({
-  variable: "--font-hanken",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const archivo = Archivo({
-  axes: ["wdth"],
-  variable: "--font-archivo",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
   display: "swap",
 });
@@ -36,7 +29,7 @@ export default function GlobalError({
   return (
     <html
       lang="en"
-      className={`${hanken.variable} ${archivo.variable} h-full`}
+      className={`${inter.variable} h-full`}
     >
       <body className="flex min-h-full flex-col bg-paper text-ink">
         <div
@@ -52,7 +45,7 @@ export default function GlobalError({
           <button
             type="button"
             onClick={() => retry()}
-            className="mt-8 inline-flex h-12 min-h-11 items-center justify-center rounded-full bg-brand px-7 text-sm font-semibold text-lime"
+            className="mt-8 inline-flex h-12 min-h-11 items-center justify-center rounded-xl bg-brand px-7 text-sm font-semibold text-lime"
           >
             Try again
           </button>

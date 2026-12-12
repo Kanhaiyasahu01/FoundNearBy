@@ -88,7 +88,7 @@ export async function JobsView() {
                 <input type="hidden" name="jobId" value={job.id} />
                 <SubmitButton
                   pendingLabel="Retrying…"
-                  className="inline-flex h-11 w-full items-center justify-center rounded-full border border-line bg-card px-6 text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60 md:w-auto"
+                  className="inline-flex h-11 w-full items-center justify-center rounded-xl border border-line bg-card px-6 text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60 md:w-auto"
                 >
                   Retry this job
                 </SubmitButton>

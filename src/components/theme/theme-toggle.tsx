@@ -80,26 +80,16 @@ export function ThemeToggle({
     );
   }
 
-  const CompactIcon = !mounted
-    ? MonitorIcon
-    : current === "system"
-      ? MonitorIcon
-      : resolvedTheme === "dark"
-        ? MoonIcon
-        : SunIcon;
-
-  function cycleTheme() {
-    const order: ThemeMode[] = ["system", "light", "dark"];
-    const index = order.indexOf(current);
-    setTheme(order[(index + 1) % order.length] ?? "system");
-  }
+  // One tap, one visible change: the small button only swaps light and dark. "System" lives in the full control.
+  const dark = mounted && resolvedTheme === "dark";
+  const CompactIcon = dark ? MoonIcon : SunIcon;
 
   return (
     <button
       type="button"
-      onClick={cycleTheme}
+      onClick={() => setTheme(dark ? "light" : "dark")}
       aria-label="Change appearance"
-      title={mounted ? `Theme: ${current}` : "Change appearance"}
+      title={dark ? "Switch to light" : "Switch to dark"}
       className={cn(
         "inline-flex size-10 items-center justify-center rounded-full border border-line bg-card text-ink shadow-sm transition active:scale-95",
         className

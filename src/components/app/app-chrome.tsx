@@ -43,7 +43,7 @@ export function AppChrome({
 }: AppChromeProps) {
   return (
     <TooltipProvider>
-      <SidebarProvider defaultOpen={defaultOpen} className="bg-paper">
+      <SidebarProvider data-app defaultOpen={defaultOpen} className="bg-paper">
         {sidebar}
         {/* min-w-0 + overflow-x-clip: flex insets default to min-width:auto, which
             lets Home’s edge-bleed insight rail widen the page on phones. */}

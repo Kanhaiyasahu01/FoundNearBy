@@ -25,7 +25,7 @@ export function ReportsNav({ active }: { active: ReportKindId }) {
               href={kind.href}
               aria-current={kind.id === active ? "page" : undefined}
               className={cn(
-                "inline-flex min-h-11 items-center whitespace-nowrap rounded-full border px-4 text-sm font-semibold transition active:scale-95",
+                "inline-flex min-h-11 items-center whitespace-nowrap rounded-xl border px-4 text-sm font-semibold transition active:scale-95",
                 kind.id === active
                   ? "border-transparent bg-lime text-accent-ink"
                   : "border-line bg-card text-ink"

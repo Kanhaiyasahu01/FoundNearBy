@@ -55,7 +55,7 @@ export async function ReadyView() {
           ) : (
             <Link
               href={`/actions/${first.id}?queue=1`}
-              className="mt-3 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-brand px-5 text-sm font-semibold text-white transition active:scale-[0.97]"
+              className="mt-3 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand px-5 text-sm font-semibold text-white transition active:scale-[0.97]"
             >
               Review one by one
               <ArrowRightIcon className="size-4" aria-hidden />

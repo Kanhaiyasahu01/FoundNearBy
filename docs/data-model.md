@@ -145,3 +145,7 @@ The stand-in Google listing of one reviewer demo workspace, as JSON. Deleted wit
 ## OrgSubscription
 
 One paid subscription per organization and the gateway that sold it, as last reported. See [modules/billing.md](./modules/billing.md).
+
+## Promo
+
+The words of one review poster and video. See [modules/promo.md](./modules/promo.md).

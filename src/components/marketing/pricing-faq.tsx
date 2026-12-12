@@ -9,7 +9,7 @@ import { Container } from "@/components/layout/container";
 const faqs = [
   {
     q: "Which plan should I start with?",
-    a: "If you already have a website and want more calls and visits from Google, start with Essentials. If you have no website, start with Website + Google profile and move to a monthly plan after. Growth is for a business that also wants its website measured and improved every month.",
+    a: "If you want more calls and visits from Google, start with Essentials. Growth is for a business that also wants its website measured and improved every month.",
   },
   {
     q: "Do I have to approve everything?",
@@ -17,7 +17,7 @@ const faqs = [
   },
   {
     q: "What does “Coming soon” mean?",
-    a: "The feature or plan is not built yet. Essentials is open to early customers today, starting with the free audit. The website plans and the Growth plan open as each part is finished, and we show them now so you can see where FoundNearBy is going.",
+    a: "The feature or plan is not built yet. Essentials is open to early customers today, starting with the free audit. The Growth plan opens as each part is finished, and we show them now so you can see where FoundNearBy is going.",
   },
   {
     q: "What are AEO and GEO?",
@@ -33,26 +33,26 @@ const faqs = [
   },
   {
     q: "Do I need a website for Growth?",
-    a: "Yes. Growth measures and improves your website, so it needs one: the one we build in the Website plans, or your own.",
+    a: "No. Growth includes a website you can make from our templates. You can also keep your own.",
   },
 ] as const;
 
 /** Questions people ask about the plans, answered plainly. Static text only. */
 export function PricingFaq() {
   return (
-    <section className="border-b border-line bg-paper-deep py-20 md:py-24">
+    <section className="bg-paper-deep py-20 md:py-28">
       <Container className="grid gap-10 md:grid-cols-[0.85fr_1.15fr] md:gap-20">
         <div>
-          <p className="text-sm font-medium tracking-[0.18em] text-brand-muted uppercase">
+          <p className="text-sm font-semibold tracking-[0.18em] text-primary uppercase">
             Questions
           </p>
-          <h2 className="mt-3 font-display text-4xl leading-[1.05] font-semibold tracking-tight text-ink md:text-5xl">
+          <h2 className="poster mt-3 text-5xl text-ink md:text-7xl">
             About the plans.
           </h2>
         </div>
-        <Accordion className="w-full">
+        <Accordion className="flex w-full flex-col gap-3">
           {faqs.map((item) => (
-            <AccordionItem key={item.q} value={item.q} className="border-line py-1">
+            <AccordionItem key={item.q} value={item.q} className="rounded-3xl border border-line bg-card px-5 not-last:border-b">
               <AccordionTrigger className="py-4 font-display text-base font-semibold text-ink hover:no-underline md:text-lg">
                 {item.q}
               </AccordionTrigger>

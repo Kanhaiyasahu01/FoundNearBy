@@ -49,7 +49,7 @@ export function VerifyListingBanner({
             <form action={startGoogleImportAction} className="mt-4">
               <SubmitButton
                 pendingLabel="Opening Google…"
-                className="inline-flex h-12 min-h-11 w-full items-center justify-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-lime transition active:scale-[0.98] disabled:opacity-60 sm:w-auto"
+                className="inline-flex h-12 min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand px-5 text-sm font-semibold text-lime transition active:scale-[0.98] disabled:opacity-60 sm:w-auto"
               >
                 Reconnect Google
               </SubmitButton>
@@ -133,7 +133,7 @@ export function VerifyListingBanner({
               href={href}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-12 min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-lime transition active:scale-[0.98]"
+              className="inline-flex h-12 min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-brand px-5 text-sm font-semibold text-lime transition active:scale-[0.98]"
             >
               {action}
               <ExternalLinkIcon className="size-4" aria-hidden />
@@ -141,7 +141,7 @@ export function VerifyListingBanner({
             <form action={refreshListingVerificationAction} className="flex-1">
               <SubmitButton
                 pendingLabel="Checking…"
-                className="inline-flex h-12 min-h-11 w-full items-center justify-center gap-2 rounded-full border border-line bg-paper px-5 text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60"
+                className="inline-flex h-12 min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-line bg-paper px-5 text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60"
               >
                 <RefreshCwIcon className="size-4" aria-hidden />
                 Check again

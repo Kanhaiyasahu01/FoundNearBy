@@ -18,7 +18,7 @@ import { getWebsiteBuilder } from "@/server/website/provider/factory";
 import { canUseWebsiteTool } from "@/server/website/tool-policy";
 
 const secondaryButtonClass =
-  "inline-flex h-12 w-full items-center justify-center rounded-full border border-line bg-card px-7 text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60";
+  "inline-flex h-12 w-full items-center justify-center rounded-xl border border-line bg-card px-7 text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60";
 
 const RECENT_RUNS = 8;
 

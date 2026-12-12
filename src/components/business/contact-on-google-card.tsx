@@ -20,7 +20,7 @@ type Props = {
 };
 
 const sendButton =
-  "inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-5 text-sm font-semibold text-paper transition active:scale-[0.98] disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center rounded-xl bg-ink px-5 text-sm font-semibold text-paper transition active:scale-[0.98] disabled:opacity-60";
 
 /** One detail: what Google shows, and a small form to change it. The form only prepares a change for approval. */
 function EditableRow({

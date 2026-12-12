@@ -6,29 +6,23 @@ import {
   formatUsd,
   includes,
   planById,
-  plansByBilling,
   yearlyPriceUsd,
   yearlySavingUsd,
 } from "@/server/pricing/plans";
 
 describe("the plan catalogue", () => {
-  it("has the four plans in order, each once", () => {
+  it("has the two plans in order, each once", () => {
     expect(PLANS.map((plan) => plan.id)).toEqual([...PLAN_IDS]);
-    expect(new Set(PLANS.map((plan) => plan.id)).size).toBe(4);
+    expect(new Set(PLANS.map((plan) => plan.id)).size).toBe(2);
   });
 
-  it("splits into two monthly and two one-time plans, with exactly one recommended", () => {
-    const { monthly, oneTime } = plansByBilling();
-    expect(monthly.map((plan) => plan.id)).toEqual(["essentials", "growth"]);
-    expect(oneTime.map((plan) => plan.id)).toEqual(["website", "website-profile"]);
-    expect(PLANS.filter((plan) => plan.popular)).toHaveLength(1);
-  });
-
-  it("prices every plan, and only monthly plans have a yearly price", () => {
+  it("bills every plan monthly with a yearly price, with exactly one recommended", () => {
     for (const plan of PLANS) {
+      expect(plan.billing).toBe("monthly");
       expect(plan.priceUsd).toBeGreaterThan(0);
-      expect(plan.yearlyUsd === null).toBe(plan.billing === "one_time");
+      expect(plan.yearlyUsd).toBe(yearlyPriceUsd(plan.priceUsd));
     }
+    expect(PLANS.filter((plan) => plan.popular)).toHaveLength(1);
   });
 
   it("charges ten months for a year, so two months are free", () => {
@@ -36,11 +30,10 @@ describe("the plan catalogue", () => {
     const essentials = planById("essentials");
     expect(essentials.yearlyUsd).toBe(690);
     expect(yearlySavingUsd(essentials)).toBe(69 * 2);
-    expect(yearlySavingUsd(planById("website"))).toBe(0);
   });
 
   it("has the proposed dollar prices", () => {
-    expect(PLANS.map((plan) => plan.priceUsd)).toEqual([699, 999, 69, 99]);
+    expect(PLANS.map((plan) => plan.priceUsd)).toEqual([69, 99]);
   });
 
   it("formats dollars", () => {
@@ -69,22 +62,18 @@ describe("honest labelling: a plan is only open if everything in it is built", (
     }
   });
 
-  it("only Essentials is open today; the website and analytics plans are coming soon", () => {
+  it("only Essentials is open today; Growth is coming soon", () => {
     expect(planById("essentials").status).toBe("early_access");
-    for (const id of ["website", "website-profile", "growth"] as const) {
-      expect(planById(id).status).toBe("coming_soon");
-    }
+    expect(planById("growth").status).toBe("coming_soon");
   });
 
   it("every coming-soon plan has something not yet built behind it", () => {
-    for (const id of ["website", "website-profile", "growth"] as const) {
-      const counts = featureCounts(id);
-      expect(counts.ready).toBeLessThan(counts.total);
-    }
+    const counts = featureCounts("growth");
+    expect(counts.ready).toBeLessThan(counts.total);
   });
 
-  it("the website, analytics, SEO, AEO and GEO features are all marked coming soon", () => {
-    const labels = ["Website analytics", "Keyword tracking", "SEO fixes", "AEO: answer engine optimisation", "GEO: generative engine optimisation", "Mobile-first website, up to 5 pages"];
+  it("the analytics, SEO, AEO and GEO features are all marked coming soon", () => {
+    const labels = ["Website analytics", "Keyword tracking", "SEO fixes", "AEO: answer engine optimisation", "GEO: generative engine optimisation"];
     const all = FEATURE_GROUPS.flatMap((group) => group.features);
     for (const label of labels) {
       const feature = all.find((f) => f.label === label);
@@ -118,13 +107,6 @@ describe("what each plan includes", () => {
       const feature = find(label);
       expect(feature.plans).toEqual(["growth"]);
     }
-  });
-
-  it("the two website plans share the website features, and only the second sets up the profile", () => {
-    expect(includes(find("Mobile-first website, up to 5 pages"), "website")).toBe(true);
-    expect(includes(find("Mobile-first website, up to 5 pages"), "website-profile")).toBe(true);
-    expect(includes(find("Profile set up and optimised"), "website")).toBe(false);
-    expect(includes(find("Profile set up and optimised"), "website-profile")).toBe(true);
   });
 
   it("counts a plan's features and how many are ready", () => {

@@ -175,6 +175,8 @@ model OrganizationMember {
 
 model Business {
   id               String           @id @default(cuid())
+  promos           Promo[]
+  miniSite         MiniSite?
   organizationId   String
   name             String
   category         String
@@ -345,6 +347,7 @@ model Review {
 
   @@unique([businessId, reviewId])
   @@index([businessId, reviewedAt])
+  promo             Promo?
 }
 
 /// A photo the owner uploaded through the ImageStore adapter (Cloudinary now,
@@ -939,4 +942,36 @@ model OrgSubscription {
   status         String
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   updatedAt      DateTime     @updatedAt
+}
+
+/// The words of a poster and video made from one review. The pictures are drawn in the owner's browser and not stored.
+model Promo {
+  id         String   @id @default(cuid())
+  businessId String
+  reviewId   String   @unique
+  headline   String
+  quote      String
+  caption    String
+  byAi       Boolean  @default(false)
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  review     Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@index([businessId])
+}
+
+/// A one-page website made from a template and the business's own facts. AI writes only the marketing words
+/// (`content`); name, address, phone and hours are always read live from the business, never stored here.
+model MiniSite {
+  id          String   @id @default(cuid())
+  businessId  String   @unique
+  slug        String   @unique
+  template    String
+  content     Json
+  byAi        Boolean  @default(false)
+  published   Boolean  @default(false)
+  showReviews Boolean  @default(false)
+  business    Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }

@@ -143,7 +143,7 @@ export async function ReviewRulesCard() {
         </p>
         <SubmitButton
           pendingLabel="Saving…"
-          className="inline-flex h-11 w-full items-center justify-center rounded-full border border-line bg-card px-7 text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60"
+          className="inline-flex h-11 w-full items-center justify-center rounded-xl border border-line bg-card px-7 text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60"
         >
           Save my voice
         </SubmitButton>
@@ -226,7 +226,7 @@ export async function ReviewRulesCard() {
 
         <SubmitButton
           pendingLabel="Saving…"
-          className="inline-flex h-12 w-full items-center justify-center rounded-full bg-brand px-7 text-sm font-semibold text-lime transition active:scale-[0.98] disabled:opacity-60"
+          className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-brand px-7 text-sm font-semibold text-lime transition active:scale-[0.98] disabled:opacity-60"
         >
           Save reply rules
         </SubmitButton>

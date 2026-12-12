@@ -36,7 +36,7 @@ function InsightSegmentErrorUi({
       <button
         type="button"
         onClick={() => retry()}
-        className="mt-3 inline-flex h-11 min-h-11 w-full items-center justify-center gap-2 rounded-full border border-line bg-paper px-4 text-sm font-semibold text-ink transition active:scale-[0.98]"
+        className="mt-3 inline-flex h-11 min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-line bg-paper px-4 text-sm font-semibold text-ink transition active:scale-[0.98]"
       >
         <RefreshCwIcon className="size-4" aria-hidden />
         Try again

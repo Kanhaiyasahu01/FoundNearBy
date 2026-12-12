@@ -165,7 +165,7 @@ export async function DashboardView({ searchParams }: DashboardViewProps) {
           </h1>
           <Link
             href="/tools/reports"
-            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-line bg-card px-4 text-sm font-semibold text-ink transition active:scale-95"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-line bg-card px-4 text-sm font-semibold text-ink transition active:scale-95"
           >
             <ChartColumnIcon aria-hidden className="size-4" />
             Reports

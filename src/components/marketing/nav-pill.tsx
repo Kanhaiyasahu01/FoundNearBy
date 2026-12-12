@@ -82,7 +82,7 @@ export function NavPill({ className }: NavPillProps) {
   return (
     <nav
       className={cn(
-        "flex items-center gap-1 rounded-full bg-card p-1.5 shadow-[0_10px_30px_-12px_rgba(8,32,88,0.35)] ring-1 ring-black/[0.04]",
+        "flex items-center gap-1 rounded-full bg-card p-1.5 shadow-[0_10px_30px_-12px_rgba(41,112,246,0.35)] ring-1 ring-black/[0.04]",
         className
       )}
       aria-label="Primary"
