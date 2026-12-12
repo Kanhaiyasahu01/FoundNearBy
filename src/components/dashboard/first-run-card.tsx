@@ -1,53 +1,73 @@
-import { SparklesIcon } from "lucide-react";
-import { SubmitButton } from "@/components/ui/submit-button";
+import { GlobeIcon, MessageSquareReplyIcon, PencilLineIcon, RadarIcon, SendIcon, SparklesIcon } from "lucide-react";
 import { primaryButtonClass } from "@/components/forms/field";
-import { skipWeeklyWorkAction, startWeeklyWorkAction } from "@/server/improvements/first-run-actions";
+import { SubmitButton } from "@/components/ui/submit-button";
+import { SwitchButton } from "@/components/ui/switch-button";
+import { cn } from "@/lib/utils";
+import {
+  closeAutomationCardAction,
+  enableAllAutomationsAction,
+  setAutomationAction,
+} from "@/server/improvements/first-run-actions";
+import type { AutomationSwitch } from "@/server/improvements/first-run-model";
 
-/**
- * Shown once, on Home, until the owner chooses: should FoundNearBy do the weekly Google work? One tap
- * turns on Auto posts and Profile improvements; the other turns both off. Either way the card goes
- * away for good. The wording says plainly what runs and that nothing reaches Google without the
- * owner's approval.
- */
-export function FirstRunCard({ started }: { started: boolean }) {
-  if (started) {
-    return (
-      <section aria-label="FoundNearBy is getting started" className="rounded-3xl border border-line bg-lime/30 p-4 sm:p-5">
-        <h2 className="font-display text-lg font-semibold text-ink">FoundNearBy is getting started</h2>
-        <p className="mt-1 text-sm text-brand-muted">
-          Your first posts and improvements appear under &ldquo;Ready for your OK&rdquo; in about a minute. You can change this any time on the
-          Automation page.
-        </p>
-      </section>
-    );
-  }
+const ICONS = {
+  replies: MessageSquareReplyIcon,
+  posts: SendIcon,
+  improvements: PencilLineIcon,
+  website: GlobeIcon,
+  check: RadarIcon,
+} as const;
+
+/** The first task after onboarding: every automation with its own switch, and one button for all. */
+export function FirstRunCard({ switches }: { switches: readonly AutomationSwitch[] }) {
+  const allOn = switches.every((item) => item.on);
+  // "Not now" while the owner has switched nothing on. The website suggestion and daily check start on.
+  const chosen = switches.some((item) => item.on && item.key !== "check" && item.key !== "website");
   return (
-    <section aria-label="Let FoundNearBy do your weekly Google work" className="rounded-3xl border border-line bg-card p-4 sm:p-5">
+    <section aria-label="Your first task: enable automation" className="rounded-3xl border-2 border-lime bg-card p-4 sm:p-5">
       <div className="flex items-start gap-3">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-lime/50 text-accent-ink">
           <SparklesIcon className="size-5" aria-hidden />
         </span>
         <div className="min-w-0">
-          <h2 className="font-display text-lg font-semibold text-ink">Let FoundNearBy do your weekly Google work?</h2>
-          <p className="mt-1 text-sm text-brand-muted">
-            Every week it writes a Google post for you and suggests a clearer description and the attributes that fit your business. You see
-            each one first. <span className="font-semibold text-ink">Nothing goes to Google until you approve it.</span> You can turn any of it off
-            on the Automation page.
-          </p>
+          <p className="text-xs font-semibold text-brand-muted">Your first task</p>
+          <h3 className="font-display text-lg font-semibold text-ink">Enable automation</h3>
         </div>
       </div>
-      <div className="mt-3 flex flex-wrap items-center gap-3">
-        <form action={startWeeklyWorkAction}>
-          <SubmitButton pendingLabel="Turning on…" className={primaryButtonClass}>
-            Turn on
-          </SubmitButton>
-        </form>
-        <form action={skipWeeklyWorkAction}>
-          <SubmitButton pendingLabel="Saving…" className="min-h-11 rounded-full px-4 text-sm font-semibold text-ink underline">
-            Not now
+      <ul className="mt-3 divide-y divide-line">
+        {switches.map(({ key, title, text, on }) => {
+          const Icon = ICONS[key];
+          return (
+            <li key={key} className="flex items-start gap-3 py-2.5">
+              <Icon className="mt-0.5 size-5 shrink-0 text-brand-muted" aria-hidden />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold text-ink">{title}</p>
+                <p className="text-sm text-brand-muted">{text}</p>
+              </div>
+              <form action={setAutomationAction}>
+                <input type="hidden" name="key" value={key} />
+                <input type="hidden" name="on" value={String(!on)} />
+                <SwitchButton on={on} label={title} disabled={key === "check"} />
+              </form>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="mt-2 flex flex-wrap items-center gap-3">
+        {allOn ? null : (
+          <form action={enableAllAutomationsAction}>
+            <SubmitButton pendingLabel="Turning on…" className={cn(primaryButtonClass, "bg-lime text-brand hover:bg-lime/90")}>
+              Enable all
+            </SubmitButton>
+          </form>
+        )}
+        <form action={closeAutomationCardAction}>
+          <SubmitButton pendingLabel="Closing…" className="min-h-11 rounded-full px-4 text-sm font-semibold text-ink underline">
+            {chosen ? "Done" : "Not now"}
           </SubmitButton>
         </form>
       </div>
+      <p className="mt-2 text-xs text-brand-muted">You can change each one later on the Automation page.</p>
     </section>
   );
 }

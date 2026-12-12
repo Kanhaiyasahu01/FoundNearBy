@@ -63,7 +63,7 @@ export function groupFindings(tasks: readonly HomeTask[], context: FindingContex
     prepare: { title: "FoundNearBy prepares these", hint: "You approve each one first. Nothing reaches Google without you." },
     turn_on: {
       title: "Turn on weekly work and FoundNearBy prepares these",
-      hint: context.firstRunOpen ? "Tap Turn on below. You still approve each one." : "Switch it on from the Automation page. You still approve each one.",
+      hint: context.firstRunOpen ? "Tap Enable all below. You still approve posts and profile changes." : "Switch it on from the Automation page. You still approve each one.",
     },
     quick: { title: "Quick fixes you can do now", hint: "About a minute each, right here in FoundNearBy." },
     google: {

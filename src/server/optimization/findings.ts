@@ -4,7 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { GBP_DETECT_JOB } from "@/server/actions/gbp-jobs";
 import { getLatestAudit } from "@/server/audit/access";
 import { getGbpProvider } from "@/server/channels/gbp/factory";
-import { loadShowFirstRun } from "@/server/improvements/first-run";
+import type { AutomationSwitch } from "@/server/improvements/first-run-model";
+import { loadFirstRun } from "@/server/improvements/first-run";
 import { loadOpenDescriptionActionId } from "@/server/improvements/weekly";
 import { loadProfileImprovements } from "@/server/improvements/settings-store";
 import { isLlmConfigured } from "@/server/llm/config";
@@ -38,8 +39,8 @@ export type Findings = {
   progress: SinceProgress | null;
   /** What each "I've done this" fix shows (waiting for its re-check, or Google still shows it). */
   fixStates: Record<string, FixCheckState>;
-  /** The one-tap "Turn on weekly work" choice is still open. */
-  showFirstRun: boolean;
+  /** The switches of the automation card; null once the owner closed it. */
+  firstRun: AutomationSwitch[] | null;
   /** Weekly work really runs for this business (improvements or posts), so the page can say so. */
   weeklyRuns: boolean;
   /** The free audit, shown while the listing is unverified (it needs no Google data). */
@@ -69,12 +70,12 @@ export async function isFirstCheckRunning(businessId: string): Promise<boolean> 
  */
 export async function loadFindings(businessId: string, googleUrl?: string | null): Promise<Findings> {
   const now = new Date();
-  const [scan, improvements, autopilot, showFirstRun, repliesWaiting, reviews, openDescription, latestAudit] =
+  const [scan, improvements, autopilot, firstRun, repliesWaiting, reviews, openDescription, latestAudit] =
     await Promise.all([
       loadStoredScan(businessId),
       loadProfileImprovements(businessId),
       loadPostAutopilot(businessId),
-      loadShowFirstRun(businessId),
+      loadFirstRun(businessId),
       prisma.action.count({ where: { businessId, type: "GBP_REVIEW_REPLY", status: "AWAITING_APPROVAL" } }),
       readReviewStats(businessId, now),
       loadOpenDescriptionActionId(businessId),
@@ -94,7 +95,7 @@ export async function loadFindings(businessId: string, googleUrl?: string | null
           improvementsRun,
           postsRun,
           canTurnOn: aiOn,
-          firstRunOpen: showFirstRun,
+          firstRunOpen: firstRun !== null,
           repliesWaiting,
         })
       : [];
@@ -109,7 +110,7 @@ export async function loadFindings(businessId: string, googleUrl?: string | null
     facts: model.state === "scored" ? buildFacts({ customerActions: scan?.stats.customerActions ?? null, reviews }) : [],
     progress: progressSince(scan),
     fixStates,
-    showFirstRun,
+    firstRun,
     weeklyRuns: improvementsRun || postsRun,
     audit:
       latestAudit?.status === "COMPLETE" ? { id: latestAudit.id, score: latestAudit.overallScore } : null,

@@ -1,19 +1,33 @@
-import { shouldShowFirstRun } from "@/server/improvements/first-run-model";
+import { buildAutomationSwitches, shouldShowFirstRun } from "@/server/improvements/first-run-model";
 
-const open = { postsSaved: false, improvementsSaved: false, googleAllowed: true, aiOn: true };
+const open = { dismissed: false, googleAllowed: true, aiOn: true };
 
-describe("shouldShowFirstRun: the one-time choice on Home", () => {
-  it("shows while nothing was ever chosen, on a verified listing, with the AI on", () => {
+describe("shouldShowFirstRun: the automation card on Home", () => {
+  it("shows until the owner closes it", () => {
     expect(shouldShowFirstRun(open)).toBe(true);
+    expect(shouldShowFirstRun({ ...open, dismissed: true })).toBe(false);
   });
 
-  it("is gone once either automation was saved, by the card or on the Automation page", () => {
-    expect(shouldShowFirstRun({ ...open, postsSaved: true })).toBe(false);
-    expect(shouldShowFirstRun({ ...open, improvementsSaved: true })).toBe(false);
-  });
-
-  it("does not show when a tap could not start anything: unverified listing, or the AI off", () => {
+  it("stays away when a switch could not start anything", () => {
     expect(shouldShowFirstRun({ ...open, googleAllowed: false })).toBe(false);
     expect(shouldShowFirstRun({ ...open, aiOn: false })).toBe(false);
+  });
+});
+
+describe("buildAutomationSwitches", () => {
+  const state = { repliesOn: false, postsOn: false, improvementsOn: true, websiteOn: true };
+
+  it("lists every automation with its real state; the daily check is always on", () => {
+    expect(buildAutomationSwitches(state).map((s) => [s.key, s.on])).toEqual([
+      ["replies", false],
+      ["posts", false],
+      ["improvements", true],
+      ["website", true],
+      ["check", true],
+    ]);
+  });
+
+  it("leaves posts out when the connection cannot post", () => {
+    expect(buildAutomationSwitches({ ...state, postsOn: null }).map((s) => s.key)).not.toContain("posts");
   });
 });

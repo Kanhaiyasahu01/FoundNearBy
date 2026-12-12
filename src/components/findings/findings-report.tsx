@@ -91,7 +91,7 @@ function EveryWeek({ weeklyRuns }: { weeklyRuns: boolean }) {
 
 /** The report itself: score, what we found, who fixes what, what runs weekly, then Home. */
 export function FindingsReport({ findings }: { findings: Findings & { state: "ready" } }) {
-  const { score, issueCount, potentialGain, groups, facts, progress, showFirstRun, weeklyRuns } = findings;
+  const { score, issueCount, potentialGain, groups, facts, progress, firstRun, weeklyRuns } = findings;
   return (
     <div className="space-y-4">
       <section aria-label="Your Google profile score" className="rounded-3xl border border-line bg-brand p-5 text-lime">
@@ -126,7 +126,7 @@ export function FindingsReport({ findings }: { findings: Findings & { state: "re
 
       <EveryWeek weeklyRuns={weeklyRuns} />
 
-      {showFirstRun ? <FirstRunCard started={false} /> : null}
+      {firstRun ? <FirstRunCard switches={firstRun} /> : null}
 
       <Link href="/dashboard" className={primaryButtonClass}>
         Go to Home

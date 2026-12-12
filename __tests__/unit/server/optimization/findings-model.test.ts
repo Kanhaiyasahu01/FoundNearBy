@@ -99,7 +99,7 @@ describe("groupFindings", () => {
   it("says where to switch it on depending on whether the Turn on card is still open", () => {
     const open = groupFindings(tasks, ctx({ firstRunOpen: true })).find((g) => g.key === "turn_on");
     const closed = groupFindings(tasks, ctx({ firstRunOpen: false })).find((g) => g.key === "turn_on");
-    expect(open?.hint).toContain("Turn on below");
+    expect(open?.hint).toContain("Enable all below");
     expect(closed?.hint).toContain("Automation");
   });
 

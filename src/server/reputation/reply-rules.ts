@@ -119,6 +119,19 @@ export function buildStoredRules(
   return { updatedAt: now.toISOString(), stars };
 }
 
+/**
+ * Home's "Review replies" switch: on means 4 and 5 star replies are sent without a tap, off means the
+ * owner approves them. Lower ratings and tone notes stay as they are; a template that already sends is kept.
+ */
+export function withHighStarsAuto(rules: ReviewReplyRules, on: boolean, now: Date): ReturnType<typeof buildStoredRules> {
+  const next = (star: 4 | 5): StarRule => {
+    const rule = rules.stars[star];
+    if (!on) return { ...rule, mode: "AI_APPROVAL" };
+    return sendsWithoutTap(rule, star) ? rule : { ...rule, mode: "AI_AUTO" };
+  };
+  return buildStoredRules({ ...rules.stars, 4: next(4), 5: next(5) }, now);
+}
+
 /** The rule for a rating. An unrated or odd rating gets the safe default (owner approves). */
 export function ruleForStars(
   rules: ReviewReplyRules,

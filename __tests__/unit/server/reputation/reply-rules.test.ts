@@ -9,6 +9,7 @@ import {
   STARS,
   TONE_MAX,
   type StarRule,
+  withHighStarsAuto,
 } from "@/server/reputation/reply-rules";
 
 const NOW = new Date("2026-11-19T10:00:00.000Z");
@@ -151,5 +152,19 @@ describe("where the reply text came from", () => {
     expect(sourceMatchesRule(rule("TEMPLATE", { templateId: "t" }), "template")).toBe(true);
     expect(sourceMatchesRule(rule("TEMPLATE", { templateId: "t" }), "ai")).toBe(false);
     expect(sourceMatchesRule(rule("AI_APPROVAL"), "ai")).toBe(false);
+  });
+});
+
+describe("withHighStarsAuto: the review replies switch", () => {
+  const now = new Date("2026-12-12T00:00:00Z");
+  const modes = (stored: ReturnType<typeof withHighStarsAuto>) => [1, 2, 3, 4, 5].map((s) => stored.stars[s].mode);
+
+  it("moves only 4 and 5 stars and keeps tone notes", () => {
+    const rules = parseReviewReplyRules(null, false);
+    rules.stars[5] = { ...rules.stars[5], tone: "warm" };
+    const on = withHighStarsAuto(rules, true, now);
+    expect(modes(on)).toEqual(["AI_APPROVAL", "AI_APPROVAL", "AI_APPROVAL", "AI_AUTO", "AI_AUTO"]);
+    expect(on.stars[5].tone).toBe("warm");
+    expect(modes(withHighStarsAuto(parseReviewReplyRules(on, false), false, now))).toEqual(Array(5).fill("AI_APPROVAL"));
   });
 });

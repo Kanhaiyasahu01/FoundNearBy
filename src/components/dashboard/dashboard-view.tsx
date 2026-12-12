@@ -36,7 +36,7 @@ import { loadVerificationState } from "@/server/channels/gbp/verification-state"
 import { verifyCue } from "@/server/channels/gbp/verify-cue";
 import { listRecentAutomations } from "@/server/dashboard/recent-automations";
 import { evaluateProfileHealth } from "@/server/health/profile-health";
-import { loadShowFirstRun } from "@/server/improvements/first-run";
+import { loadFirstRun } from "@/server/improvements/first-run";
 import { googleSearchUrl } from "@/server/optimization/home-model";
 import { loadHomeScore } from "@/server/optimization/home";
 import { loadReadyList } from "@/server/ready/ready";
@@ -87,7 +87,7 @@ export async function DashboardView({ searchParams }: DashboardViewProps) {
 
   const { firstName } = presentUser(user);
 
-  const [latestAudit, home, recent, attention, health, listingGate, ready, showFirstRun] = await Promise.all([
+  const [latestAudit, home, recent, attention, health, listingGate, ready, firstRun] = await Promise.all([
     getLatestAudit(business.id),
     loadHomeScore(business.id, googleSearchUrl({ name: business.name, city: business.location?.city })),
     listRecentAutomations(business.id, RECENT_LIMIT),
@@ -95,7 +95,7 @@ export async function DashboardView({ searchParams }: DashboardViewProps) {
     evaluateProfileHealth(business),
     loadListingVerificationGate(business.id),
     loadReadyList(business.id),
-    loadShowFirstRun(business.id),
+    loadFirstRun(business.id),
   ]);
   // The profile's own photo request (too few or no recent photos) joins the feed unless a waiting post already
   // asks for one: at most ONE photo request is ever shown. The count says what the two lists below it show.
@@ -117,7 +117,7 @@ export async function DashboardView({ searchParams }: DashboardViewProps) {
   // The hero's "this week" tile moved here so the banner stays short: how much went to Google this week.
   const weekTile = home.tiles.find((tile) => tile.key === "week");
   const sentThisWeekHint = weekTile ? (weekTile.value === "0" ? "Nothing sent to Google yet." : `${weekTile.value} sent to Google.`) : "";
-  const justStarted = params.started === "1";
+  const toEnable = firstRun?.some((item) => !item.on) ?? false;
   // Right after connecting Google there is no stored check yet: show the running bar, but only while
   // a check is really queued or running (one cheap read, and only in this state).
   const firstCheckRunning = home.model.state === "pending" ? await isFirstCheckRunning(business.id) : false;
@@ -195,7 +195,12 @@ export async function DashboardView({ searchParams }: DashboardViewProps) {
           else that needs a person (failed sends, verification, changes on Google, enquiries, a photo, a review
           to ask for). The count is the sum of the two lists below it. */}
       <HomeSection title="To do now">
-        <NeedsYouHeadline count={needsCount} locked={listingGate.blocked} />
+        {/* The first task after onboarding: every automation with its switch. */}
+        {firstRun ? <FirstRunCard switches={firstRun} /> : null}
+        {/* "All caught up" would contradict the automation task above it. */}
+        {toEnable && needsCount === 0 ? null : (
+          <NeedsYouHeadline count={needsCount + (toEnable ? 1 : 0)} locked={listingGate.blocked} />
+        )}
         <ReadyCard list={ready} locked={listingGate.blocked} />
         <AttentionFeed
           items={attentionItems}
@@ -204,9 +209,6 @@ export async function DashboardView({ searchParams }: DashboardViewProps) {
           listingChangeCount={attention.listingChangeCount}
         />
       </HomeSection>
-
-      {/* The one-time choice to let FoundNearBy do the weekly work (or the note right after the tap). */}
-      {showFirstRun || justStarted ? <FirstRunCard started={!showFirstRun && justStarted} /> : null}
 
       {/* Everything below is for looking, not for doing today: folded, so Home stays short. */}
       {/* 2. Why to come back: this week's four habits and the other fixes, then the services Google lists for the
