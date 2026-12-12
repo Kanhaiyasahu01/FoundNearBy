@@ -26,6 +26,7 @@ import { loadAttentionFeed } from "@/server/attention/feed";
 import { countNeedsYou } from "@/server/attention/needs-count";
 import { PHOTO_TASK_IDS, withProfilePhotoRequest } from "@/server/attention/photo-request";
 import { PlanStrip } from "@/components/billing/plan-strip";
+import { CompetitorStrip } from "@/components/dashboard/competitor-strip";
 import { getLatestAudit } from "@/server/audit/access";
 import { requireRole } from "@/server/auth/guards";
 import { presentUser } from "@/server/auth/present-user";
@@ -180,6 +181,13 @@ export async function DashboardView({ searchParams }: DashboardViewProps) {
       {/* The first step: shown (in red) above everything while Google reports the listing not
           verified, with the exact reason read live from Google. */}
       <VerifyListingBanner gate={listingGate} flash={verifyFlash} cue={cue} />
+
+      {/* The hook, first: who ranks above this business and what to do. Absent until a finished scan shows one. */}
+      <InsightSegmentBoundary title="Who ranks above you">
+        <Suspense fallback={null}>
+          <CompetitorStrip businessId={business.id} category={business.category} />
+        </Suspense>
+      </InsightSegmentBoundary>
 
       <HomeHero
         businessName={business.name}
