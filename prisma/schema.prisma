@@ -930,12 +930,13 @@ model DemoListing {
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 }
 
-/// The Stripe subscription of one organization, as Stripe last reported it (test mode only).
+/// The paid subscription of one organization, as its payment gateway last reported it (test mode only).
 model OrgSubscription {
-  organizationId       String       @id
-  stripeCustomerId     String
-  stripeSubscriptionId String       @unique
-  status               String
-  organization         Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  updatedAt            DateTime     @updatedAt
+  organizationId String       @id
+  provider       String
+  customerId     String?
+  subscriptionId String       @unique
+  status         String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  updatedAt      DateTime     @updatedAt
 }

@@ -3,11 +3,12 @@ import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/server/auth/guards";
 import { UserRole } from "@/server/auth/roles";
-import { openBillingPortalAction, startCheckoutAction } from "@/server/billing/actions";
+import { manageSubscriptionAction, startCheckoutAction } from "@/server/billing/actions";
 import { FREE_APPROVALS } from "@/server/billing/config";
 import { loadBillingState } from "@/server/billing/entitlement";
+import { getPaymentProvider } from "@/server/billing/providers";
 import { getWorkspace } from "@/server/business/access";
-import { formatUsd, planById, yearlyPriceUsd } from "@/server/pricing/plans";
+import { planById } from "@/server/pricing/plans";
 
 type UpgradeViewProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -15,7 +16,7 @@ type UpgradeViewProps = {
 
 const ERRORS: Record<string, string> = {
   checkout: "Checkout did not finish, so nothing was charged. Please try again.",
-  portal: "The billing page could not be opened. Please try again later.",
+  manage: "The subscription could not be changed. Please try again later.",
 };
 
 /** The paywall and the plan page in one: what was used, what Essentials adds, and the Stripe checkout. */
@@ -26,6 +27,11 @@ export async function UpgradeView({ searchParams }: UpgradeViewProps) {
   const [state, params] = await Promise.all([loadBillingState(workspace.organizationId), searchParams]);
   const plan = planById("essentials");
   const error = ERRORS[String(params.error)];
+  const provider = getPaymentProvider();
+  const money = (interval: "month" | "year") => {
+    const { amount, currency } = provider?.price(interval) ?? { amount: 0, currency: "USD" };
+    return new Intl.NumberFormat(currency === "INR" ? "en-IN" : "en-US", { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
+  };
 
   return (
     <div className="mx-auto w-full max-w-2xl">
@@ -51,12 +57,18 @@ export async function UpgradeView({ searchParams }: UpgradeViewProps) {
         </p>
       ) : null}
 
-      {state.enabled ? (
+      {params.cancelled ? (
+        <p role="status" className="mt-4 rounded-2xl bg-lime/40 px-4 py-3 text-sm font-medium text-ink">
+          Cancelled. Your plan stays open until the end of the period you paid for.
+        </p>
+      ) : null}
+
+      {provider ? (
         <section className="mt-6 rounded-3xl border border-line bg-card p-6">
           <h2 className="font-display text-xl text-ink">{plan.name}</h2>
           <p className="mt-1 text-sm text-brand-muted">{plan.tagline}</p>
           <p className="mt-4 text-3xl font-semibold text-ink">
-            {formatUsd(plan.priceUsd)} <span className="text-sm font-normal text-brand-muted">/ month</span>
+            {money("month")} <span className="text-sm font-normal text-brand-muted">/ month</span>
           </p>
           <ul className="mt-4 flex flex-col gap-2">
             {plan.highlights.map((item) => (
@@ -67,9 +79,9 @@ export async function UpgradeView({ searchParams }: UpgradeViewProps) {
             ))}
           </ul>
           {state.subscribed ? (
-            <form action={openBillingPortalAction} className="mt-6">
+            <form action={manageSubscriptionAction} className="mt-6">
               <Button type="submit" variant="outline" size="lg" className="h-12 w-full">
-                Manage or cancel
+                {provider.manageLabel}
               </Button>
             </form>
           ) : (
@@ -78,10 +90,10 @@ export async function UpgradeView({ searchParams }: UpgradeViewProps) {
                 Subscribe monthly
               </Button>
               <Button type="submit" name="interval" value="year" variant="outline" size="lg" className="h-12 w-full">
-                Pay {formatUsd(yearlyPriceUsd(plan.priceUsd))} a year, two months free
+                Pay {money("year")} a year, two months free
               </Button>
               <p className="mt-1 text-center text-xs text-brand-muted">
-                Test mode: use card 4242 4242 4242 4242, any future date and any CVC. No money moves.
+                {provider.testHint}
               </p>
             </form>
           )}

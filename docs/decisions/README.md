@@ -75,3 +75,4 @@ What gets easier, what gets harder, what we must remember.
 Never edit an accepted record to change history. Add a new one that supersedes it.
 | [0046](./0046-demo-workspaces.md) | Reviewer demos are private workspaces with a stand-in Google | Accepted |
 | [0047](./0047-stripe-test-mode-billing.md) | Stripe Checkout in test mode, paywall on approvals | Accepted |
+| [0048](./0048-payment-provider-port.md) | One payment port, Razorpay by default | Accepted |

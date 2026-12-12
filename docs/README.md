@@ -23,7 +23,7 @@ These files describe what is **actually in the code today**.
 | --- | --- | --- |
 | Auth and roles | [modules/auth-and-roles.md](./modules/auth-and-roles.md) | Google sign-in, database sessions, OWNER / AGENCY / ADMIN, guards |
 | Reviewer demo | [modules/demo.md](./modules/demo.md) | One-click sample business that never reaches Google |
-| Billing | [modules/billing.md](./modules/billing.md) | Stripe test-mode paywall and checkout |
+| Billing | [modules/billing.md](./modules/billing.md) | Paywall and checkout (Razorpay or Stripe, test mode) |
 | Onboarding and profile | [modules/onboarding-and-profile.md](./modules/onboarding-and-profile.md) | The canonical business profile, the manual wizard and Google import |
 | Google Business Profile channel | [modules/gbp-channel.md](./modules/gbp-channel.md) | The Provider Adapter: local replica, sandbox, real Google, swap by env |
 | Visibility audit | [modules/audit.md](./modules/audit.md) | The free, review-only score and its methodology |

@@ -1,12 +1,11 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/server/auth/guards";
 import { UserRole } from "@/server/auth/roles";
-import { stripeRequest, type CheckoutSession } from "@/server/billing/stripe";
+import { getPaymentProvider, paymentProviderById } from "@/server/billing/providers";
 import { getWorkspace } from "@/server/business/access";
-import { prisma } from "@/lib/prisma";
-import { planById, yearlyPriceUsd } from "@/server/pricing/plans";
 
 function appUrl(): string {
   return (process.env.NEXT_PUBLIC_APP_URL?.trim() || "http://localhost:3000").replace(/\/$/, "");
@@ -19,47 +18,35 @@ async function requireOrganization(): Promise<string> {
   return workspace.organizationId;
 }
 
-/** Start Stripe Checkout for Essentials, monthly or yearly. The price comes from the plan catalogue, never the form. */
+function logFailure(what: string, error: unknown): void {
+  console.error(`billing: ${what} failed`, { message: error instanceof Error ? error.message : "unknown" });
+}
+
+/** Start checkout for Essentials, monthly or yearly. The price comes from the plan catalogue, never the form. */
 export async function startCheckoutAction(formData: FormData): Promise<void> {
   const organizationId = await requireOrganization();
-  const yearly = formData.get("interval") === "year";
-  const plan = planById("essentials");
+  const interval = formData.get("interval") === "year" ? "year" : "month";
   let url: string | null = null;
   try {
-    const session = await stripeRequest<CheckoutSession>("POST", "checkout/sessions", {
-      mode: "subscription",
-      client_reference_id: organizationId,
-      "subscription_data[metadata][organizationId]": organizationId,
-      "line_items[0][quantity]": "1",
-      "line_items[0][price_data][currency]": "usd",
-      "line_items[0][price_data][unit_amount]": String((yearly ? yearlyPriceUsd(plan.priceUsd) : plan.priceUsd) * 100),
-      "line_items[0][price_data][recurring][interval]": yearly ? "year" : "month",
-      "line_items[0][price_data][product_data][name]": `FoundNearBy ${plan.name}`,
-      success_url: `${appUrl()}/api/stripe/return?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${appUrl()}/upgrade`,
-    });
-    url = session.url;
+    url = (await getPaymentProvider()?.startCheckout({ organizationId, interval, appUrl: appUrl() })) ?? null;
   } catch (error) {
-    console.error("billing: checkout failed", { message: error instanceof Error ? error.message : "unknown" });
+    logFailure("checkout", error);
   }
   redirect(url ?? "/upgrade?error=checkout");
 }
 
-/** Open Stripe's own page to change the card or cancel. */
-export async function openBillingPortalAction(): Promise<void> {
+/** Change or cancel, through whichever gateway the subscription was bought with. */
+export async function manageSubscriptionAction(): Promise<void> {
   const organizationId = await requireOrganization();
-  const row = await prisma.orgSubscription.findUnique({ where: { organizationId }, select: { stripeCustomerId: true } });
-  let url: string | null = null;
-  if (row) {
+  const row = await prisma.orgSubscription.findUnique({ where: { organizationId } });
+  const provider = row ? paymentProviderById(row.provider) : null;
+  let destination = "/upgrade?error=manage";
+  if (row && provider) {
     try {
-      const session = await stripeRequest<{ url: string }>("POST", "billing_portal/sessions", {
-        customer: row.stripeCustomerId,
-        return_url: `${appUrl()}/upgrade`,
-      });
-      url = session.url;
+      destination = (await provider.manage(row, `${appUrl()}/upgrade`)) ?? "/upgrade?cancelled=1";
     } catch (error) {
-      console.error("billing: portal failed", { message: error instanceof Error ? error.message : "unknown" });
+      logFailure("manage", error);
     }
   }
-  redirect(url ?? "/upgrade?error=portal");
+  redirect(destination);
 }

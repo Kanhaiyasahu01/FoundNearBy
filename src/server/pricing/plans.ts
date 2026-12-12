@@ -44,6 +44,9 @@ export type Plan = {
   popular: boolean;
 };
 
+/** Essentials per month in rupees, for gateways that bill in INR. A proposal, like the dollar prices. */
+export const ESSENTIALS_PRICE_INR = 5999;
+
 /** Months charged when a monthly plan is paid for a year: two months are free. */
 export const YEARLY_MONTHS_CHARGED = 10;
 

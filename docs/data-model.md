@@ -144,4 +144,4 @@ The stand-in Google listing of one reviewer demo workspace, as JSON. Deleted wit
 
 ## OrgSubscription
 
-One Stripe subscription per organization, as Stripe last reported it. See [modules/billing.md](./modules/billing.md).
+One paid subscription per organization and the gateway that sold it, as last reported. See [modules/billing.md](./modules/billing.md).
