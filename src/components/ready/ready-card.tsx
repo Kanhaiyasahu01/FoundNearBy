@@ -39,7 +39,7 @@ export function ReadyCard({ list, locked }: { list: ReadyList; locked: boolean }
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <Link
             href={`/actions/${first.id}?queue=1`}
-            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand px-5 text-sm font-semibold text-white transition active:scale-[0.97]"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-brand px-5 text-sm font-semibold text-white transition active:scale-[0.97]"
           >
             Review one by one
             <ArrowRightIcon className="size-4" aria-hidden />

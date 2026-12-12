@@ -42,9 +42,9 @@ type Props = {
 };
 
 const quietButton =
-  "inline-flex min-h-11 items-center justify-center rounded-xl border border-line bg-card px-4 text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-card px-4 text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60";
 const primaryButton =
-  "inline-flex min-h-11 items-center justify-center rounded-xl bg-ink px-5 text-sm font-semibold text-card transition active:scale-[0.98] disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-5 text-sm font-semibold text-card transition active:scale-[0.98] disabled:opacity-60";
 
 function CardShell({ children }: { children: React.ReactNode }) {
   return (

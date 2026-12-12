@@ -43,7 +43,7 @@ export function buildDemoState(locationResourceName: string, now: Date): DemoSta
     location: {
       resourceName: locationResourceName,
       accountName: "accounts/demo",
-      title: "Bright Smile Dental Studio",
+      title: "Sahu Dental Clinic",
       primaryCategory: "Dentist",
       categories: { primary: { id: "categories/gcid:dentist", displayName: "Dentist" }, additional: [] },
       address: { lines: ["2nd Floor, Skyline Plaza, Baner Road"], locality: "Pune", region: "Maharashtra", postalCode: "411045" },

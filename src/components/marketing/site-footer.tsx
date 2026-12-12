@@ -4,7 +4,7 @@ import { Separator } from "@/components/ui/separator";
 
 export function SiteFooter() {
   return (
-    <footer className="overflow-hidden bg-[#06102e] py-12 text-white/60">
+    <footer className="bg-brand py-10 text-white/55">
       <Container>
         <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
           <div>
@@ -40,9 +40,6 @@ export function SiteFooter() {
         <Separator className="my-8 bg-white/10" />
 
         <p className="text-sm">© 2026 FoundNearBy</p>
-        <p className="poster mt-8 text-center text-[16vw] leading-[0.85] text-white/10 select-none xl:text-[15rem]" aria-hidden="true">
-          FoundNearBy
-        </p>
       </Container>
     </footer>
   );

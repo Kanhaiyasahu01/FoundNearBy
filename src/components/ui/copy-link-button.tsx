@@ -10,7 +10,7 @@ export function CopyLinkButton({ url, label }: { url: string; label: string }) {
     <button
       type="button"
       aria-label={`Copy link: ${label}`}
-      className="inline-flex min-h-11 items-center justify-center rounded-xl bg-brand px-5 text-sm font-semibold text-lime transition active:scale-95"
+      className="inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-5 text-sm font-semibold text-lime transition active:scale-95"
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(url);

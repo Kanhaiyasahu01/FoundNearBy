@@ -10,7 +10,7 @@ import type { Findings } from "@/server/optimization/findings";
 import type { FindingGroup } from "@/server/optimization/findings-model";
 
 const linkClass =
-  "inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-line bg-paper px-4 text-sm font-semibold text-ink transition active:scale-95";
+  "inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full border border-line bg-paper px-4 text-sm font-semibold text-ink transition active:scale-95";
 
 /** The button on one finding: in the app or out to Google. */
 function FixLink({ task }: { task: HomeTask }) {

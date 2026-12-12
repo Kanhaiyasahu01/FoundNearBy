@@ -54,7 +54,7 @@ export function ScanPanel({ data, pointParam }: { data: Ready; pointParam: strin
               href={`/tools/maps?keyword=${encodeURIComponent(k)}`}
               aria-current={k === keyword ? "page" : undefined}
               className={cn(
-                "inline-flex min-h-11 items-center whitespace-nowrap rounded-xl border px-4 text-sm font-semibold transition active:scale-95",
+                "inline-flex min-h-11 items-center whitespace-nowrap rounded-full border px-4 text-sm font-semibold transition active:scale-95",
                 k === keyword ? "border-transparent bg-brand text-lime" : "border-line bg-card text-ink",
               )}
             >

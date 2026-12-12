@@ -1,6 +1,9 @@
 
 ## 2026-12-12: visual refresh
 
+- 2026-12-12: AI drafts failed with HTTP 402 (no credit, and no answer length limit). Calls now ask for at most 4,000 tokens and try a free model once on 402; a failed draft gets a card reply by name and rating.
+- 2026-12-12: Home shows only the business card and "To do now"; the rest is in three folded rows. The competitor card and demo banner are off Home, the sample business is Sahu Dental Clinic, and only Account says "Demo plan".
+- 2026-12-12: the look is now LocalPilot's green design (forest ink and lime, Figtree and Bricolage), which replaces the blue theme and app skin noted below. Features are unchanged.
 - Theme: bright blue and white (light, default), black and blue (dark). The header button swaps between the two; "System" stays under Account.
 - Home page restyled, taking cues from 8x.social: tall condensed headlines (Archivo), gradient hero with example notifications, a moving strip of sample review posters (`section-showcase.tsx`), bento feature cards, stacking steps, gradient closing panel.
 - Signed-in screens: gradient primary buttons and softer lifted cards (`[data-app]` rules in `globals.css`).

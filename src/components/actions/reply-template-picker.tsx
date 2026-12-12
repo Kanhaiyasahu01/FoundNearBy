@@ -41,7 +41,7 @@ export function ReplyTemplatePicker({
             <button
               type="button"
               onClick={() => applyTemplate(t.body)}
-              className="flex min-h-11 max-w-[11rem] items-center gap-2 rounded-xl border border-line bg-card px-3 text-left text-xs font-semibold text-ink active:bg-lime/40"
+              className="flex min-h-11 max-w-[11rem] items-center gap-2 rounded-full border border-line bg-card px-3 text-left text-xs font-semibold text-ink active:bg-lime/40"
             >
               <FileTextIcon className="size-3.5 shrink-0 text-brand-muted" />
               <span className="truncate">{t.title}</span>

@@ -231,7 +231,7 @@ export async function ActionsView({ searchParams }: ActionsViewProps) {
         <form action={checkGoogleAction}>
           <SubmitButton
             pendingLabel="Checking…"
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-line bg-card px-7 text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60 sm:w-auto"
+            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-line bg-card px-7 text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60 sm:w-auto"
           >
             <RefreshCwIcon className="size-4" />
             Check my Google profile
@@ -240,7 +240,7 @@ export async function ActionsView({ searchParams }: ActionsViewProps) {
         <form action={checkReviewsAction}>
           <SubmitButton
             pendingLabel="Checking reviews…"
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-line bg-card px-7 text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60 sm:w-auto"
+            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-line bg-card px-7 text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60 sm:w-auto"
           >
             <RefreshCwIcon className="size-4" />
             Check reviews

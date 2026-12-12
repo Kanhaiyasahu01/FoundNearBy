@@ -13,7 +13,7 @@ export function HeroVideo() {
   if (!inPublic(VIDEO)) return null;
   return (
     <video
-      className="hero-rise hero-rise-delay-1 mt-12 aspect-video w-full max-w-3xl rounded-[1.75rem] border border-white/20 bg-black/20 object-cover shadow-[0_40px_100px_-40px_rgba(2,12,48,0.8)]"
+      className="hero-rise hero-rise-delay-1 mt-12 aspect-video w-full max-w-3xl rounded-[1.75rem] border border-line bg-paper-deep object-cover shadow-[0_24px_80px_-40px_rgba(11,31,23,0.45)]"
       src={VIDEO}
       poster={inPublic(POSTER) ? POSTER : undefined}
       autoPlay

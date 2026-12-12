@@ -36,7 +36,7 @@ function PickerLink({ href, current, children }: { href: string; current: boolea
       href={href}
       aria-current={current ? "page" : undefined}
       className={cn(
-        "inline-flex min-h-11 items-center whitespace-nowrap rounded-xl border px-4 text-sm font-semibold transition active:scale-95",
+        "inline-flex min-h-11 items-center whitespace-nowrap rounded-full border px-4 text-sm font-semibold transition active:scale-95",
         current ? "border-transparent bg-brand text-lime" : "border-line bg-card text-ink",
       )}
     >

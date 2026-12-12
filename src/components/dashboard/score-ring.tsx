@@ -9,7 +9,7 @@ type ScoreRingProps = {
 };
 
 /**
- * The Local Visibility Score ring for the home card. Presentational (server-rendered SVG,
+ * The Local Visibility Score ring for the dark hero card. Presentational (server-rendered SVG,
  * no JS). With no score it shows an empty ring and a dash, never 0.
  */
 export function ScoreRing({ value }: ScoreRingProps) {
@@ -26,7 +26,7 @@ export function ScoreRing({ value }: ScoreRingProps) {
       style={{ width: SIZE, height: SIZE }}
     >
       <svg width={SIZE} height={SIZE} className="-rotate-90" aria-hidden>
-        <circle cx={SIZE / 2} cy={SIZE / 2} r={RADIUS} fill="none" strokeWidth={STROKE} className="stroke-paper-deep" />
+        <circle cx={SIZE / 2} cy={SIZE / 2} r={RADIUS} fill="none" strokeWidth={STROKE} className="stroke-white/15" />
         {value === null ? null : (
           <circle
             cx={SIZE / 2}
@@ -37,13 +37,13 @@ export function ScoreRing({ value }: ScoreRingProps) {
             strokeLinecap="round"
             strokeDasharray={CIRCUMFERENCE}
             strokeDashoffset={offset}
-            className="stroke-primary"
+            className="stroke-lime"
           />
         )}
       </svg>
       <span className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-        <span className="font-display text-2xl font-semibold text-ink">{value ?? "—"}</span>
-        <span className="mt-0.5 text-[10px] font-medium text-brand-muted">of 100</span>
+        <span className="font-display text-2xl font-semibold text-white">{value ?? "—"}</span>
+        <span className="mt-0.5 text-[10px] font-medium text-white/60">of 100</span>
       </span>
     </div>
   );

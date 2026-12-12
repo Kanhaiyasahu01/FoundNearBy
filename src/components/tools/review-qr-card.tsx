@@ -56,7 +56,7 @@ async function buildPoster(url: string, businessName: string): Promise<Blob> {
 }
 
 const buttonClass =
-  "inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold transition active:scale-[0.98] disabled:opacity-60";
+  "inline-flex h-12 w-full items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition active:scale-[0.98] disabled:opacity-60";
 
 /**
  * The QR and the three ways to use it: share a ready poster (the phone's share sheet when it has

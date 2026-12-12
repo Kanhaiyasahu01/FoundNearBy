@@ -57,38 +57,28 @@ const features = [
 /** What the product does, in plain words, straight after the hero. */
 export function SectionFeatures() {
   return (
-    <section id="what-it-does" className="bg-paper-deep py-20 md:py-28">
+    <section id="what-it-does" className="border-b border-line bg-brand py-20 text-white md:py-24">
       <Container>
-        <div className="reveal max-w-3xl">
-          <p className="text-sm font-semibold tracking-[0.18em] text-primary uppercase">What FoundNearBy does</p>
-          <h2 className="poster mt-3 text-5xl text-ink md:text-7xl">
-            The weekly work, <span className="text-gradient">done for you.</span>
-          </h2>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-brand-muted md:text-lg">
-            A Google Business Profile that is complete, active and well looked after is what customers see first when they search
-            for what you do. FoundNearBy does that work and shows you every step.
-          </p>
-        </div>
+        <p className="text-sm font-medium tracking-[0.18em] text-lime/80 uppercase">
+          What FoundNearBy does
+        </p>
+        <h2 className="mt-3 max-w-3xl font-display text-4xl leading-[1.05] font-semibold tracking-tight md:text-5xl">
+          The weekly work on your Google profile, done for you.
+        </h2>
+        <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/70 md:text-lg">
+          A Google Business Profile that is complete, active and well looked after is what
+          customers see first when they search for what you do. FoundNearBy does that work and
+          shows you every step.
+        </p>
 
-        {/* A bento grid: the first and last cards are wide, so the eye has somewhere to start and stop. */}
-        <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map((item, index) => {
-            const wide = index === 0 || index === features.length - 1;
-            return (
-              <li
-                key={item.title}
-                className={`reveal flex flex-col gap-3 rounded-[1.75rem] border p-6 transition-shadow hover:shadow-[0_24px_60px_-30px_rgba(41,112,246,0.6)] md:p-7 ${
-                  wide ? "border-transparent bg-gradient-to-br from-[#1d4ed8] via-[#2970f6] to-[#6ea8ff] text-white lg:col-span-2" : "border-line bg-card text-ink"
-                }`}
-              >
-                <span className={`grid size-12 place-items-center rounded-2xl ${wide ? "bg-white text-[#1b55cc]" : "bg-lime text-accent-ink"}`}>
-                  <item.icon className="size-5" aria-hidden />
-                </span>
-                <h3 className="mt-2 text-xl font-semibold tracking-tight">{item.title}</h3>
-                <p className={`text-sm leading-relaxed ${wide ? "text-white/85" : "text-brand-muted"}`}>{item.copy}</p>
-              </li>
-            );
-          })}
+        <ul className="mt-14 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          {features.map((item) => (
+            <li key={item.title} className="flex flex-col gap-3 border-t border-white/15 pt-6">
+              <item.icon className="size-5 text-lime" aria-hidden />
+              <h3 className="font-display text-xl font-semibold tracking-tight">{item.title}</h3>
+              <p className="text-sm leading-relaxed text-white/70">{item.copy}</p>
+            </li>
+          ))}
         </ul>
       </Container>
     </section>

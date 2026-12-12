@@ -40,19 +40,19 @@ const faqs = [
 /** Questions people ask about the plans, answered plainly. Static text only. */
 export function PricingFaq() {
   return (
-    <section className="bg-paper-deep py-20 md:py-28">
+    <section className="border-b border-line bg-paper-deep py-20 md:py-24">
       <Container className="grid gap-10 md:grid-cols-[0.85fr_1.15fr] md:gap-20">
         <div>
-          <p className="text-sm font-semibold tracking-[0.18em] text-primary uppercase">
+          <p className="text-sm font-medium tracking-[0.18em] text-brand-muted uppercase">
             Questions
           </p>
-          <h2 className="poster mt-3 text-5xl text-ink md:text-7xl">
+          <h2 className="mt-3 font-display text-4xl leading-[1.05] font-semibold tracking-tight text-ink md:text-5xl">
             About the plans.
           </h2>
         </div>
-        <Accordion className="flex w-full flex-col gap-3">
+        <Accordion className="w-full">
           {faqs.map((item) => (
-            <AccordionItem key={item.q} value={item.q} className="rounded-3xl border border-line bg-card px-5 not-last:border-b">
+            <AccordionItem key={item.q} value={item.q} className="border-line py-1">
               <AccordionTrigger className="py-4 font-display text-base font-semibold text-ink hover:no-underline md:text-lg">
                 {item.q}
               </AccordionTrigger>

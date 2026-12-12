@@ -15,7 +15,7 @@ export function ReviewRequestCopy({ url }: ReviewRequestCopyProps) {
   return (
     <button
       type="button"
-      className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-brand px-7 text-sm font-semibold text-lime transition active:scale-[0.98]"
+      className="inline-flex h-12 w-full items-center justify-center rounded-full bg-brand px-7 text-sm font-semibold text-lime transition active:scale-[0.98]"
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(url);

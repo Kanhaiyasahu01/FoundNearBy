@@ -58,7 +58,7 @@ export function buildSamplePoints(input: {
     const self = {
       placeId: subjectPlaceId,
       rank,
-      title: "Bright Smile Dental Studio",
+      title: "Sahu Dental Clinic",
       address: null,
       rating: 4.1,
       reviewCount: 38,

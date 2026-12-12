@@ -19,7 +19,7 @@ export async function BusinessSwitcher() {
     return (
       <Link
         href="/businesses"
-        className="hidden min-h-11 max-w-[14rem] items-center gap-2 truncate rounded-xl border border-line bg-card px-3 text-sm font-semibold text-ink md:inline-flex"
+        className="hidden min-h-11 max-w-[14rem] items-center gap-2 truncate rounded-full border border-line bg-card px-3 text-sm font-semibold text-ink md:inline-flex"
       >
         <Building2Icon className="size-4 shrink-0 text-brand-muted" />
         <span className="truncate">{active.name}</span>
@@ -29,7 +29,7 @@ export async function BusinessSwitcher() {
 
   return (
     <details className="relative hidden md:block">
-      <summary className="flex min-h-11 max-w-[16rem] cursor-pointer list-none items-center gap-2 truncate rounded-xl border border-line bg-card px-3 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-11 max-w-[16rem] cursor-pointer list-none items-center gap-2 truncate rounded-full border border-line bg-card px-3 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
         <Building2Icon className="size-4 shrink-0 text-brand-muted" />
         <span className="truncate">{active.name}</span>
         <ChevronsUpDownIcon className="ml-auto size-4 shrink-0 text-brand-muted" />

@@ -21,12 +21,10 @@ import { SinceCard } from "@/components/findings/since-card";
 import { isFirstCheckRunning } from "@/server/optimization/findings";
 import { InsightSegmentBoundary } from "@/components/errors/insight-segment-boundary";
 import { ProfileHealthCard } from "@/components/dashboard/profile-health-card";
-import { HomeSection, NeedsYouHeadline, SectionDivider } from "@/components/dashboard/home-section";
+import { HomeFold, HomeSection, NeedsYouHeadline } from "@/components/dashboard/home-section";
 import { loadAttentionFeed } from "@/server/attention/feed";
 import { countNeedsYou } from "@/server/attention/needs-count";
 import { PHOTO_TASK_IDS, withProfilePhotoRequest } from "@/server/attention/photo-request";
-import { PlanStrip } from "@/components/billing/plan-strip";
-import { CompetitorStrip } from "@/components/dashboard/competitor-strip";
 import { getLatestAudit } from "@/server/audit/access";
 import { requireRole } from "@/server/auth/guards";
 import { presentUser } from "@/server/auth/present-user";
@@ -66,10 +64,8 @@ function parseVerifyFlash(
  * completed owners back here — see OnboardingView).
  *
  * Layout is an app launcher, not a long feed: hero banner (identity, strength,
- * scores) → "Needs you" (only when something is waiting) → quick-access icon
- * grid for every tool → a snap-scroll rail of insight cards. The phone first
- * screen holds the hero plus the first launcher cards; web turns the same blocks
- * into a 2-column launcher and a 3-column insight grid.
+ * scores) → "To do now" → three folded rows ("This week", "How you are doing",
+ * "Activity and checks"), so the page stays short.
  *
  * DB round-trips: session + workspace (cached, shared with the shell), then one
  * parallel batch of seven reads (incl. listing verification gate); Listing
@@ -156,9 +152,6 @@ export async function DashboardView({ searchParams }: DashboardViewProps) {
   return (
     <div className="w-full min-w-0 space-y-4">
       <header>
-        <p className="text-xs font-semibold text-brand-muted md:text-sm">
-          {user.role === UserRole.AGENCY ? "Agency workspace" : "Owner workspace"}
-        </p>
         {/* The button shares the name's row and is centred on it. One place for every report;
             weekly and monthly updates today, more kinds later. */}
         <div className="flex items-center justify-between gap-3">
@@ -167,27 +160,23 @@ export async function DashboardView({ searchParams }: DashboardViewProps) {
           </h1>
           <Link
             href="/tools/reports"
-            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-line bg-card px-4 text-sm font-semibold text-ink transition active:scale-95"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-line bg-card px-4 text-sm font-semibold text-ink transition active:scale-95"
           >
             <ChartColumnIcon aria-hidden className="size-4" />
             Reports
           </Link>
         </div>
-        <Suspense fallback={null}>
-          <BusinessSwitcherMobileHint />
-        </Suspense>
+        {/* Only with several businesses: with one, the card below already names it. */}
+        {(workspace?.businesses.length ?? 0) > 1 ? (
+          <Suspense fallback={null}>
+            <BusinessSwitcherMobileHint />
+          </Suspense>
+        ) : null}
       </header>
 
       {/* The first step: shown (in red) above everything while Google reports the listing not
           verified, with the exact reason read live from Google. */}
       <VerifyListingBanner gate={listingGate} flash={verifyFlash} cue={cue} />
-
-      {/* The hook, first: who ranks above this business and what to do. Absent until a finished scan shows one. */}
-      <InsightSegmentBoundary title="Who ranks above you">
-        <Suspense fallback={null}>
-          <CompetitorStrip businessId={business.id} category={business.category} />
-        </Suspense>
-      </InsightSegmentBoundary>
 
       <HomeHero
         businessName={business.name}
@@ -199,15 +188,8 @@ export async function DashboardView({ searchParams }: DashboardViewProps) {
         verifyCue={cue}
       />
 
-      <Suspense fallback={null}>
-        <PlanStrip organizationId={workspace?.organizationId ?? ""} />
-      </Suspense>
-
       {/* The first check is on its way: a moving bar, replaced by the score the moment it is stored. */}
       {firstCheckRunning ? <RunningFindingsBanner /> : null}
-
-      {/* The one-time choice to let FoundNearBy do the weekly work (or the note right after the tap). */}
-      {showFirstRun || justStarted ? <FirstRunCard started={!showFirstRun && justStarted} /> : null}
 
       {/* 1. What waits for the owner: said once as a count, then the prepared items to approve, then everything
           else that needs a person (failed sends, verification, changes on Google, enquiries, a photo, a review
@@ -223,15 +205,19 @@ export async function DashboardView({ searchParams }: DashboardViewProps) {
         />
       </HomeSection>
 
+      {/* The one-time choice to let FoundNearBy do the weekly work (or the note right after the tap). */}
+      {showFirstRun || justStarted ? <FirstRunCard started={!showFirstRun && justStarted} /> : null}
+
+      {/* Everything below is for looking, not for doing today: folded, so Home stays short. */}
       {/* 2. Why to come back: this week's four habits and the other fixes, then the services Google lists for the
           category that the profile does not show. */}
-      <HomeSection title="This week" hint={`${sentThisWeekHint} Small steps help more customers find you.`}>
+      <HomeFold title="This week" hint={`${sentThisWeekHint} Small steps help more customers find you.`}>
         <WeekCard plan={home.plan} weeksInARow={home.weeksInARow} model={home.model} otherFixes={otherFixes} fixStates={home.fixStates} />
         <ServicesGapCard gap={home.servicesGap} locked={listingGate.blocked} />
-      </HomeSection>
+      </HomeFold>
 
       {/* 3. How it is going: real before and after since the first check, the customer numbers, the reviews. */}
-      <HomeSection title="How you are doing">
+      <HomeFold title="How you are doing" hint="Google Maps position, customer numbers and reviews.">
         {/* Premium: where the business shows up on Google Maps. Always here when the feature is set up, so it is seen every visit. */}
         {getLocalIntelRuntime() !== null || isDemoEnabled() ? (
           <InsightSegmentBoundary title="Where you rank on Google Maps">
@@ -269,29 +255,18 @@ export async function DashboardView({ searchParams }: DashboardViewProps) {
             />
           </Suspense>
         </InsightSegmentBoundary>
-      </HomeSection>
+      </HomeFold>
 
-      {/* 4. Reference, folded away so the page stays short: what the agent did lately, the profile health and the
-          free audit. Every tool the owner runs on demand lives under the Tools tab (ADR 0034), not here. */}
-      <SectionDivider title="More" />
-      <details className="group rounded-3xl border border-line bg-card px-4 py-1 sm:px-5">
-        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3">
-          <span>
-            <span className="block font-display text-base font-semibold text-ink">Activity and checks</span>
-            <span className="block text-xs text-brand-muted">What FoundNearBy did lately and profile health</span>
-          </span>
-          <span className="shrink-0 text-sm font-semibold text-ink underline group-open:hidden">Show</span>
-          <span className="hidden shrink-0 text-sm font-semibold text-ink underline group-open:inline">Hide</span>
-        </summary>
-        <div className="pb-3">
-          <InsightRail title="Agent activity and checks" hideTitle>
-            <RecentInsightCard rows={recent} />
-            <ProfileHealthCard health={health} />
-            {/* One score on Home: the audit number only shows while there is no profile score yet. */}
-            {home.model.state !== "scored" ? <AuditInsightCard label={auditLabel} hint={auditHint} href={auditHref} /> : null}
-          </InsightRail>
-        </div>
-      </details>
+      {/* 4. Reference: what was done lately, the profile health and the free audit. Every tool the owner runs on
+          demand lives under the Tools tab (ADR 0034), not here. */}
+      <HomeFold title="Activity and checks" hint="What FoundNearBy did lately and profile health.">
+        <InsightRail title="Agent activity and checks" hideTitle>
+          <RecentInsightCard rows={recent} />
+          <ProfileHealthCard health={health} />
+          {/* One score on Home: the audit number only shows while there is no profile score yet. */}
+          {home.model.state !== "scored" ? <AuditInsightCard label={auditLabel} hint={auditHint} href={auditHref} /> : null}
+        </InsightRail>
+      </HomeFold>
     </div>
   );
 }

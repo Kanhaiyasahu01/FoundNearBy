@@ -28,7 +28,7 @@ export async function ShareLinksCard({ businessId, businessName }: { businessId:
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-line bg-card px-5 text-sm font-semibold text-ink transition active:scale-95"
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-card px-5 text-sm font-semibold text-ink transition active:scale-95"
               >
                 Open
               </a>

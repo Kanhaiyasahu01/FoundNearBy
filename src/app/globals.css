@@ -5,27 +5,27 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
-  FoundNearBy: one bright blue on white (light) or on black (dark), white cards on a pale blue-grey page,
-  rounded rectangles and a plain sans.
+  FoundNearBy green system: forest ink with a lime accent.
 
-  `--brand` / `--brand-soft` never flip: they are the solid blue surfaces. `--lime` is the pale accent used
-  ON blue (the token keeps its old name). `--ink` / `--paper` invert in `.dark`.
+  `--brand` / `--brand-soft` never flip — intentional dark forest surfaces
+  (hero banners, primary CTAs, avatars). `--ink` / `--paper` are the writing
+  metaphor and invert in `.dark` so body text and page chrome stay readable.
 */
 :root {
   color-scheme: light;
 
-  --brand: #2970f6;
-  --brand-soft: #1d5ee0;
-  --ink: #16181d;
-  --ink-soft: #1f4ea8;
-  --paper: #f5f7fb;
-  --paper-deep: #edf3fe;
-  --mist: #cfe0fd;
-  --lime: #dce9ff;
-  --accent: #dce9ff;
-  --accent-ink: #1b55cc;
+  --brand: #0b1f17;
+  --brand-soft: #163528;
+  --ink: #0b1f17;
+  --ink-soft: #163528;
+  --paper: #f3f6f1;
+  --paper-deep: #e7eee6;
+  --mist: #c5d4c9;
+  --lime: #d6f26a;
+  --accent: #d6f26a;
+  --accent-ink: #102419;
   --ember: #ff7a45;
-  --brand-muted: #667085;
+  --brand-muted: #5c7268;
   --line: color-mix(in oklab, var(--ink) 12%, transparent);
 
   --background: var(--paper);
@@ -34,21 +34,21 @@
   --card-foreground: var(--ink);
   --popover: #ffffff;
   --popover-foreground: var(--ink);
-  --primary: #2970f6;
-  --primary-foreground: #ffffff;
-  --secondary: #e8f0fe;
+  --primary: var(--lime);
+  --primary-foreground: var(--accent-ink);
+  --secondary: #dce8df;
   --secondary-foreground: var(--ink);
-  --muted: #f0f3f8;
+  --muted: #e4ece5;
   --muted-foreground: var(--brand-muted);
   --accent-foreground: var(--accent-ink);
   --destructive: oklch(0.55 0.22 27);
   --border: color-mix(in oklab, var(--ink) 12%, transparent);
   --input: color-mix(in oklab, var(--ink) 14%, transparent);
-  --ring: #2970f6;
-  --chart-1: #2970f6;
-  --chart-2: #5b95f9;
-  --chart-3: #1b55cc;
-  --chart-4: #9cc0fb;
+  --ring: color-mix(in oklab, var(--lime) 55%, var(--ink));
+  --chart-1: #d6f26a;
+  --chart-2: #3d8b6e;
+  --chart-3: #163528;
+  --chart-4: #8fb89a;
   --chart-5: #ff7a45;
   --radius: 0.75rem;
   --sidebar: #ffffff;
@@ -61,42 +61,45 @@
   --sidebar-ring: var(--ring);
 }
 
-/* Dark mode: black, with the same blue. */
+/*
+  Dark mode: near-black canvas with only a whisper of green (standard product
+  black, not a green wash). Elevated cards one step above; lime accent unchanged.
+*/
 .dark {
   color-scheme: dark;
 
-  --ink: #f3f5f8;
-  --ink-soft: #a9c6fb;
-  --paper: #060b19;
-  --paper-deep: #18244a;
-  --mist: #14264a;
-  --brand-muted: #a3b3d6;
+  --ink: #ecefee;
+  --ink-soft: #a8b5af;
+  /* Near-black page canvas (standard product dark, whisper of green). */
+  --paper: #090a09;
+  --paper-deep: #131513;
+  --mist: #252825;
+  --brand-muted: #8b968f;
   --line: color-mix(in oklab, var(--ink) 12%, transparent);
 
   --background: var(--paper);
   --foreground: var(--ink);
-  --card: #0f1832;
+  --card: #111311;
   --card-foreground: var(--ink);
-  --popover: #132043;
+  --popover: #151715;
   --popover-foreground: var(--ink);
-  --secondary: #18244a;
+  --secondary: #191b19;
   --secondary-foreground: var(--ink);
-  --muted: #132043;
+  --muted: #171917;
   --muted-foreground: var(--brand-muted);
   --destructive: oklch(0.68 0.18 25);
   --border: color-mix(in oklab, var(--ink) 12%, transparent);
   --input: color-mix(in oklab, var(--ink) 16%, transparent);
-  --ring: #5b95f9;
-  --chart-3: #cfe0fd;
-  --sidebar: #081024;
+  --ring: color-mix(in oklab, var(--lime) 45%, white);
+  --chart-3: #8fb89a;
+  --sidebar: #0d0e0d;
   --sidebar-foreground: var(--ink);
   --sidebar-primary: var(--brand);
   --sidebar-primary-foreground: var(--lime);
-  --sidebar-accent: #18244a;
+  --sidebar-accent: #171917;
   --sidebar-accent-foreground: var(--ink);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
-  --accent-ink: #0b3a99;
 }
 
 @theme inline {
@@ -147,12 +150,10 @@
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.15);
-  --radius-3xl: calc(var(--radius) * 1.35);
-  --radius-4xl: calc(var(--radius) * 1.6);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -167,10 +168,6 @@
 
   html {
     @apply font-sans;
-  }
-
-  [data-slot="button"] {
-    border-radius: 0.625rem;
   }
 
   button:not(:disabled),
@@ -287,6 +284,51 @@
  * then slides out as the next comes in. Pure CSS, no script. Keep the delays in step with the word
  * count (cycle / count) if a word is added.
  */
+.hero-words {
+  display: inline-grid;
+  vertical-align: bottom;
+}
+
+.hero-word {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  opacity: 0;
+  animation: hero-word-swap 12s cubic-bezier(0.22, 1, 0.36, 1) infinite both;
+}
+
+.hero-word:nth-child(2) {
+  animation-delay: 2.4s;
+}
+
+.hero-word:nth-child(3) {
+  animation-delay: 4.8s;
+}
+
+.hero-word:nth-child(4) {
+  animation-delay: 7.2s;
+}
+
+.hero-word:nth-child(5) {
+  animation-delay: 9.6s;
+}
+
+@keyframes hero-word-swap {
+  0% {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
+  3%,
+  17% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  20%,
+  100% {
+    opacity: 0;
+    transform: translateY(-0.35em);
+  }
+}
+
 /* Google's own grey for the plain word after "Google" (lighter in dark mode so it stays readable). */
 .brand-grey {
   color: #5f6368;
@@ -305,150 +347,19 @@
   }
 
   /* No motion: show the first word and keep it still. */
-
-}
-
-/* Marketing sections: solid blue with white buttons in light mode, black with blue buttons in dark mode. */
-html:not(.dark) section.dark.bg-brand,
-html:not(.dark) header.dark {
-  --ink: #ffffff;
-  --brand-muted: #e6efff;
-  --paper: #2970f6;
-  --primary: #ffffff;
-  --primary-foreground: #1b55cc;
-  --line: rgb(255 255 255 / 0.25);
-  --border: rgb(255 255 255 / 0.3);
-  --input: rgb(255 255 255 / 0.35);
-}
-
-/* Cards inside those sections stay ordinary cards. */
-html:not(.dark) section.dark.bg-brand .bg-card,
-html:not(.dark) header.dark [class*="bg-card"] {
-  --ink: #16181d;
-  --paper-deep: #edf3fe;
-  --accent-ink: #1b55cc;
-  --brand-muted: #667085;
-  --card: #ffffff;
-  --primary: #2970f6;
-  --primary-foreground: #ffffff;
-  --line: rgb(22 24 29 / 0.1);
-  --border: rgb(22 24 29 / 0.12);
-  color: #16181d;
-}
-
-html:not(.dark) header.dark button.bg-brand {
-  background: #ffffff;
-  color: #1b55cc;
-}
-
-html.dark section.dark.bg-brand,
-html.dark header.dark {
-  --brand-muted: #9aa3b2;
-  background-color: #000000;
-}
-
-/* ---- Marketing style: tall headlines, blue gradients, glass and gentle motion. ---- */
-
-.poster {
-  font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  font-stretch: 62%;
-  font-weight: 900;
-  text-transform: uppercase;
-  line-height: 0.95;
-  letter-spacing: -0.005em;
-}
-
-.text-gradient {
-  background-image: linear-gradient(180deg, #2970f6 10%, #7cb8ff 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.text-gradient-on-blue {
-  background-image: linear-gradient(180deg, #ffffff 0%, #9cc5ff 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* The hero sky: deep blue that brightens and melts into the page; in dark mode a blue glow on black. */
-.hero-sky {
-  background-image: linear-gradient(180deg, #0a2463 0%, #1a4fc4 48%, #4f8cf7 80%, var(--hero-floor) 100%);
-}
-
-:root {
-  --hero-floor: #f5f7fb;
-}
-
-html.dark {
-  --hero-floor: #000000;
-}
-
-html.dark .hero-sky {
-  background-image: radial-gradient(ellipse 90% 55% at 50% 38%, rgb(41 112 246 / 0.45), transparent 70%), linear-gradient(#000000, #000000);
-}
-
-.btn-glow {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  min-height: 3.5rem;
-  border-radius: 999px;
-  padding: 0.375rem 1.75rem 0.375rem 0.375rem;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: #ffffff;
-  background-image: linear-gradient(100deg, #1d4ed8, #2970f6 45%, #6ea8ff);
-  box-shadow: 0 18px 40px -16px rgb(41 112 246 / 0.9), inset 0 1px 0 rgb(255 255 255 / 0.3);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.btn-glow:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 24px 48px -16px rgb(41 112 246 / 1), inset 0 1px 0 rgb(255 255 255 / 0.3);
-}
-
-.btn-glow-icon {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 999px;
-  background: #ffffff;
-  color: #1b55cc;
-}
-
-.glass {
-  border: 1px solid rgb(255 255 255 / 0.18);
-  background: rgb(255 255 255 / 0.1);
-  backdrop-filter: blur(16px);
-}
-
-@keyframes toast-float {
-  0%,
-  100% {
-    transform: translateY(0);
+  .hero-word {
+    animation: none;
+    opacity: 0;
   }
-  50% {
-    transform: translateY(-10px);
+
+  .hero-word:first-child {
+    opacity: 1;
   }
 }
 
-.toast-float {
-  animation: toast-float 6s ease-in-out infinite;
-}
-
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
+/* The moving strip of sample review posters on the landing page. */
 .marquee {
   overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
 }
 
 .marquee-track {
@@ -461,146 +372,18 @@ html.dark .hero-sky {
   animation-play-state: paused;
 }
 
-/* Blocks rise in as they are scrolled to; browsers without scroll timelines simply show them. */
-@keyframes reveal {
-  from {
-    opacity: 0;
-    transform: translateY(32px) scale(0.98);
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
   }
-}
-
-@supports (animation-timeline: view()) {
-  .reveal {
-    animation: reveal linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 20%;
-  }
-}
-
-/* Signed-in screens: gradient primary buttons and soft, lifted cards. */
-[data-app] :is(a, button).bg-primary,
-[data-app] :is(a, button).bg-brand {
-  background-image: linear-gradient(100deg, #1d4ed8, #2970f6 50%, #5b9bff);
-  color: #ffffff;
-  box-shadow: 0 12px 24px -14px rgb(41 112 246 / 0.9);
-}
-
-:root:not(.dark) [data-app] .bg-card {
-  box-shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 14px 34px -22px rgb(41 112 246 / 0.35);
-}
-
-[data-app] a.bg-card {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-[data-app] a.bg-card:hover {
-  transform: translateY(-2px);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .toast-float,
-  .marquee-track,
-  .reveal,
-  .btn-glow,
-  [data-app] a.bg-card {
+  .marquee {
+    overflow-x: auto;
+  }
+
+  .marquee-track {
     animation: none;
-    transition: none;
   }
-}
-
-/* ---- Phone-first app skin (signed-in screens). Looks only: no layout or behaviour depends on it. ---- */
-
-/* A blue glow behind the top of every screen, fading into the page. */
-[data-app] {
-  background-image: linear-gradient(180deg, rgb(41 112 246 / 0.2), transparent 26rem);
-}
-
-html.dark [data-app] {
-  background-image: linear-gradient(180deg, #0a2463 0%, #0a1a45 12rem, transparent 30rem);
-}
-
-[data-app] [data-slot="sidebar-inset"] {
-  background: transparent;
-}
-
-[data-app] header.sticky {
-  border-color: transparent;
-  background: color-mix(in oklab, var(--paper) 55%, transparent);
-  backdrop-filter: blur(18px);
-}
-
-html.dark [data-app] header.sticky {
-  background: rgb(10 36 99 / 0.75);
-}
-
-html.dark [data-app] .bg-card {
-  background-image: linear-gradient(160deg, rgb(64 120 255 / 0.1), transparent 55%);
-  box-shadow: 0 16px 36px -24px rgb(0 0 0 / 0.9);
-}
-
-[data-app] .bg-card.rounded-2xl,
-[data-app] .bg-card.rounded-3xl {
-  border-radius: 1.75rem;
-}
-
-/* The business card: deep blue melting into bright blue, white type, glass tiles. Same in both themes. */
-[data-app] .sky-card {
-  --ink: #ffffff;
-  --brand-muted: #d3e1ff;
-  --primary: #ffffff;
-  --primary-foreground: #0a2f86;
-  --paper-deep: rgb(255 255 255 / 0.16);
-  --lime: rgb(255 255 255 / 0.26);
-  --line: rgb(255 255 255 / 0.22);
-  color: #ffffff;
-  border-color: rgb(255 255 255 / 0.22);
-  border-radius: 2rem;
-  background: radial-gradient(ellipse 90% 45% at 50% 108%, rgb(150 200 255 / 0.75), transparent 70%), linear-gradient(170deg, #04164a 0%, #0b3fae 52%, #2f7be8 100%);
-  box-shadow: 0 30px 50px -28px rgb(29 90 220 / 0.9), inset 0 1px 0 rgb(255 255 255 / 0.18);
-}
-
-[data-app] .sky-card a.bg-primary {
-  border-radius: 999px;
-  background: #ffffff;
-  color: #0a2f86;
-}
-
-[data-app] .sky-card a.bg-paper-deep:is(:active, :hover) {
-  background: rgb(255 255 255 / 0.24);
-}
-
-/* Bottom tabs: a floating rounded bar with a solid circle on the current tab. */
-@media (max-width: 767px) {
-  [data-app] nav[aria-label="Primary"] {
-    left: 0.75rem;
-    right: 0.75rem;
-    bottom: calc(0.625rem + env(safe-area-inset-bottom));
-    padding-bottom: 0;
-    border: 1px solid var(--line);
-    border-radius: 2rem;
-    background: color-mix(in oklab, var(--card) 88%, transparent);
-    box-shadow: 0 20px 44px -18px rgb(10 40 120 / 0.55);
-  }
-
-  [data-app] nav[aria-label="Primary"] a[aria-current="page"] > span:first-child {
-    background: linear-gradient(135deg, #1d4ed8, #4f9bff);
-    color: #ffffff;
-    box-shadow: 0 10px 20px -10px rgb(41 112 246 / 0.95);
-  }
-}
-
-/* Dark mode: tinted chips and icon tiles are blue glass with pale blue type, not grey. */
-html.dark [data-app] {
-  --lime: rgb(70 130 255 / 0.24);
-  --accent: rgb(70 130 255 / 0.24);
-  --accent-ink: #c3d8ff;
-}
-
-html.dark [data-app] .sky-card {
-  --lime: rgb(255 255 255 / 0.26);
-}
-
-/* `text-lime` is type on a solid blue fill (count badges, logo mark): keep it white when the chip tint is see-through. */
-html.dark [data-app] .text-lime {
-  color: #ffffff;
 }

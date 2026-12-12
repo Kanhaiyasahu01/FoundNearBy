@@ -8,7 +8,7 @@ export function PendingNote({ label }: { label: string }) {
   const { pending } = useFormStatus();
   if (!pending) return null;
   return (
-    <p role="status" className="flex items-center gap-2 text-sm font-semibold text-primary">
+    <p role="status" className="flex items-center gap-2 text-sm font-semibold text-accent-ink">
       <Loader2Icon className="size-4 animate-spin" aria-hidden /> {label}
     </p>
   );

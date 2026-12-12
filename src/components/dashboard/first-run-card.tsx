@@ -43,7 +43,7 @@ export function FirstRunCard({ started }: { started: boolean }) {
           </SubmitButton>
         </form>
         <form action={skipWeeklyWorkAction}>
-          <SubmitButton pendingLabel="Saving…" className="min-h-11 rounded-xl px-4 text-sm font-semibold text-ink underline">
+          <SubmitButton pendingLabel="Saving…" className="min-h-11 rounded-full px-4 text-sm font-semibold text-ink underline">
             Not now
           </SubmitButton>
         </form>

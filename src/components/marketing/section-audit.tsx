@@ -15,14 +15,14 @@ const checks = [
 /** The free audit: what it checks today, and what connecting Google adds. */
 export function SectionAudit() {
   return (
-    <section id="audit" className="bg-paper py-20 md:py-28">
+    <section id="audit" className="border-b border-line bg-paper py-24 md:py-28">
       <Container className="grid gap-12 md:grid-cols-[1.05fr_0.95fr] md:items-center md:gap-16">
-        <div className="reveal">
-          <p className="text-sm font-semibold tracking-[0.18em] text-primary uppercase">
+        <div>
+          <p className="text-sm font-medium tracking-[0.18em] text-brand-muted uppercase">
             Free, and takes a few minutes
           </p>
-          <h2 className="poster mt-3 text-5xl text-ink md:text-7xl">
-            See how you <span className="text-gradient">look today.</span>
+          <h2 className="mt-3 font-display text-4xl leading-[1.05] font-semibold tracking-tight text-ink md:text-5xl">
+            See how your profile looks today.
           </h2>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-brand-muted md:text-lg">
             Start with a free audit of your business. When you connect your Google profile,
@@ -34,7 +34,7 @@ export function SectionAudit() {
             href="/login"
             className={cn(
               buttonVariants({ size: "lg" }),
-              "mt-8 inline-flex h-12 rounded-xl px-6 text-sm font-semibold"
+              "mt-8 inline-flex h-12 rounded-full px-6 text-sm font-semibold"
             )}
           >
             Get my free audit
@@ -45,16 +45,14 @@ export function SectionAudit() {
           </p>
         </div>
 
-        <div className="reveal rounded-[2rem] border border-line bg-card p-6 shadow-[0_40px_80px_-48px_rgba(41,112,246,0.8)] md:p-9">
+        <div className="rounded-[1.5rem] border border-line bg-card p-6 md:p-8">
           <p className="text-xs font-medium tracking-[0.16em] text-brand-muted uppercase">
             What the free audit looks at
           </p>
           <ul className="mt-5 flex flex-col gap-3">
             {checks.map((item) => (
-              <li key={item} className="flex items-center gap-3 rounded-2xl bg-paper-deep p-3.5 text-sm text-ink">
-                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary text-white">
-                  <CheckIcon className="size-4" />
-                </span>
+              <li key={item} className="flex items-start gap-3 text-sm text-ink">
+                <CheckIcon className="mt-0.5 size-4 shrink-0 text-ink" />
                 <span>{item}</span>
               </li>
             ))}

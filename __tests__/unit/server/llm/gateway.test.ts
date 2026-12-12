@@ -38,6 +38,27 @@ const baseInput = {
 };
 
 describe("generateStructured", () => {
+  it("tries the free model once when the account cannot pay for the configured one", async () => {
+    const answers = [
+      new Response("payment required", { status: 402 }),
+      new Response(JSON.stringify({ model: "free", choices: [{ message: { content: JSON.stringify({ reply: "Thanks" }) } }] }), { status: 200 }),
+    ];
+    const fetchImpl = jest.fn(async () => answers.shift() as Response);
+
+    const result = await generateStructured(baseInput, {
+      config: { ...config, fallbackModel: "vendor/model:free" },
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+      persist: false,
+    });
+
+    expect(result.data).toEqual({ reply: "Thanks" });
+    const bodies = (fetchImpl.mock.calls as unknown as [string, RequestInit][]).map(
+      ([, init]) => JSON.parse(String(init.body)) as { model: string; max_tokens: number }
+    );
+    expect(bodies.map((body) => body.model)).toEqual([config.model, "vendor/model:free"]);
+    expect(bodies[0]!.max_tokens).toBeGreaterThan(0);
+  });
+
   it("throws when the gateway is not configured", async () => {
     await expect(
       generateStructured(baseInput, { config: null, persist: false })

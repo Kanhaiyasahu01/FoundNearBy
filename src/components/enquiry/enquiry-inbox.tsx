@@ -86,7 +86,7 @@ export async function EnquiryInbox({ searchParams }: EnquiryInboxProps = {}) {
             <form action={disableEnquiryLinkAction} className="w-full">
               <SubmitButton
                 pendingLabel="Turning off…"
-                className="inline-flex h-11 w-full items-center justify-center rounded-xl border border-line text-sm font-semibold text-ink"
+                className="inline-flex h-11 w-full items-center justify-center rounded-full border border-line text-sm font-semibold text-ink"
               >
                 Turn off enquiry page
               </SubmitButton>

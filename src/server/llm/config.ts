@@ -9,7 +9,18 @@ export const DEFAULT_OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
  */
 export const DEFAULT_OPENROUTER_MODEL = "z-ai/glm-4.7-flash";
 
+/**
+ * The longest answer asked for. Without a limit OpenRouter prices the model's whole output window before it
+ * starts, and an account with little or no credit is refused with HTTP 402. Drafts are a few hundred tokens.
+ */
+export const MAX_ANSWER_TOKENS = 4_000;
+
+/** Used once when the account cannot pay for the configured model (HTTP 402). Set `OPENROUTER_FALLBACK_MODEL`. */
+export const DEFAULT_FALLBACK_MODEL = "nvidia/nemotron-3.5-super-vl:free";
+
 export type OpenRouterConfig = {
+  /** A free model to try when the configured one is refused for lack of credit. */
+  fallbackModel?: string;
   apiKey: string;
   baseUrl: string;
   model: string;
@@ -96,6 +107,7 @@ export function readOpenRouterConfig(
     apiKey,
     baseUrl,
     model,
+    fallbackModel: env.OPENROUTER_FALLBACK_MODEL?.trim() || DEFAULT_FALLBACK_MODEL,
     timeoutMs,
     reasoning,
     ...(requireParameters ? { requireParameters } : {}),

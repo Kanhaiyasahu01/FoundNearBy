@@ -30,7 +30,7 @@ function HeaderGuestActions() {
         href="/login"
         className={cn(
           buttonVariants({ size: "sm" }),
-          "hidden h-10 rounded-full bg-white px-4 font-semibold text-accent-ink hover:bg-mist sm:inline-flex"
+          "hidden h-10 rounded-full bg-brand px-4 font-semibold text-lime hover:bg-brand-soft sm:inline-flex"
         )}
       >
         Get free audit

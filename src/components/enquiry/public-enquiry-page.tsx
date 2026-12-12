@@ -51,7 +51,7 @@ export function PublicEnquiryPageView({
         {page.phone ? (
           <a
             href={`tel:${page.phone}`}
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-line bg-card text-sm font-semibold text-ink transition active:scale-[0.98]"
+            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-line bg-card text-sm font-semibold text-ink transition active:scale-[0.98]"
           >
             <PhoneIcon className="size-4" />
             Call
@@ -60,7 +60,7 @@ export function PublicEnquiryPageView({
         {page.whatsappUrl ? (
           <a
             href={enquiryWhatsAppClickPath(page.token)}
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand text-sm font-semibold text-lime transition active:scale-[0.98]"
+            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand text-sm font-semibold text-lime transition active:scale-[0.98]"
           >
             WhatsApp
           </a>

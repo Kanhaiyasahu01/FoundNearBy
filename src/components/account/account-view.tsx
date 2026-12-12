@@ -18,10 +18,12 @@ import {
 } from "@/components/account/google-connection-card";
 import { DevResetSection } from "@/components/account/dev-reset-section";
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { PlanStrip } from "@/components/billing/plan-strip";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { requireUser } from "@/server/auth/guards";
 import { presentUser } from "@/server/auth/present-user";
 import { ROLE_LABELS, UserRole } from "@/server/auth/roles";
+import { getWorkspace } from "@/server/business/access";
 
 type AccountViewProps = {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
@@ -44,6 +46,7 @@ export async function AccountView({ searchParams }: AccountViewProps = {}) {
   const { displayName } = presentUser(user);
   const showShortcuts = user.role !== UserRole.ADMIN;
   const params = searchParams ? await searchParams : {};
+  const workspace = showShortcuts ? await getWorkspace() : null;
   const automationSaved = params.automation === "1";
 
   return (
@@ -76,6 +79,12 @@ export async function AccountView({ searchParams }: AccountViewProps = {}) {
           </span>
         </div>
       </section>
+
+      {workspace ? (
+        <Suspense fallback={null}>
+          <PlanStrip organizationId={workspace.organizationId} />
+        </Suspense>
+      ) : null}
 
       {showShortcuts ? (
         // Own Suspense leaf: the grant lookup must never delay the profile card above.

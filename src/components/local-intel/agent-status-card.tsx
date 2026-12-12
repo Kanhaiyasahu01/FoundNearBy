@@ -27,7 +27,7 @@ export function AgentStatusCard({ needsGoogle, agentScans }: AgentStatusCardProp
               <p className="mt-1 text-sm text-brand-muted">
                 Connect your Google profile and your AI agent will track where you rank on Google Maps, every month, with nothing for you to set up.
               </p>
-              <Link href="/tools/connect" className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-brand px-5 text-sm font-semibold text-lime">
+              <Link href="/tools/connect" className="mt-3 inline-flex min-h-11 items-center rounded-full bg-brand px-5 text-sm font-semibold text-lime">
                 Connect Google
               </Link>
             </>

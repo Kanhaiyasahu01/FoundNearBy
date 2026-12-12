@@ -73,7 +73,7 @@ export async function SiteStudio({ error, saved }: { error: boolean; saved: bool
               title="Website preview"
               className="h-[34rem] w-full max-w-sm rounded-[2rem] border-8 border-ink/80 bg-white"
             />
-            <a href={`/s/${site.slug}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary">
+            <a href={`/s/${site.slug}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent-ink">
               Open full page <ExternalLinkIcon className="size-4" aria-hidden />
             </a>
           </section>
@@ -97,7 +97,7 @@ export async function SiteStudio({ error, saved }: { error: boolean; saved: bool
           <form action={saveSiteWordsAction} className="flex flex-col gap-3 rounded-3xl border border-line bg-card p-4">
             <h2 className="text-base font-semibold text-ink">Words {site.byAi ? <span className="text-xs font-medium text-brand-muted">written by AI, please check</span> : null}</h2>
             {error ? <p role="alert" className="text-sm text-destructive">Fill in the headline, the line under it and About, within the length limits.</p> : null}
-            {saved ? <p role="status" className="text-sm font-semibold text-primary">Saved.</p> : null}
+            {saved ? <p role="status" className="text-sm font-semibold text-accent-ink">Saved.</p> : null}
             <label className="flex flex-col gap-1 text-xs font-semibold text-brand-muted">
               Headline
               <input name="headline" defaultValue={site.content.headline} maxLength={70} required className={field} />

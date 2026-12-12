@@ -38,7 +38,7 @@ export async function MapsRankingView({ searchParams }: MapsRankingViewProps) {
   const workspace = await getWorkspace();
   if (needsOnboarding(workspace) || !workspace?.business) redirect("/onboarding");
 
-  // The demo has its own banner, and its sample rankings are not a test-mode provider's "not found" list.
+  // Account says the demo plan is sample data, and its sample rankings are not a test-mode provider's "not found" list.
   const demo = isDemoOrganization(workspace.organizationId);
   const params = await searchParams;
   const data = await loadMapsRanking({ businessId: workspace.business.id, keywordParam: first(params.keyword) });

@@ -72,7 +72,7 @@ export async function ReviewsView() {
       <form action={checkReviewsAction} className="mt-3">
         <SubmitButton
           pendingLabel="Checking…"
-          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-line bg-card px-7 text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60"
+          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-line bg-card px-7 text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60"
         >
           <RefreshCwIcon className="size-4" />
           Check for new reviews

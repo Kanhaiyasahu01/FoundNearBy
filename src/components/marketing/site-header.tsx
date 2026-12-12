@@ -11,7 +11,7 @@ import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 export function SiteHeader() {
   return (
-    <header className="dark pointer-events-none fixed inset-x-0 top-0 z-50 w-full bg-brand/95 py-3 text-ink backdrop-blur">
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 w-full pt-3 sm:pt-4">
       <Container className="relative flex items-center justify-between gap-3">
         <Link
           href="/"

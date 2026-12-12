@@ -30,6 +30,23 @@ export function HomeSection({
   );
 }
 
+/** A part of Home that stays closed until the owner wants it: one plain row, no script. */
+export function HomeFold({ title, hint, children }: { title: string; hint: string; children: React.ReactNode }) {
+  return (
+    <details className="group rounded-3xl border border-line bg-card px-4 py-1 sm:px-5">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-2">
+        <span>
+          <span className="block font-display text-base font-semibold text-ink">{title}</span>
+          <span className="block text-xs text-brand-muted">{hint}</span>
+        </span>
+        <span className="shrink-0 text-sm font-semibold text-ink underline group-open:hidden">Show</span>
+        <span className="hidden shrink-0 text-sm font-semibold text-ink underline group-open:inline">Hide</span>
+      </summary>
+      <div className="space-y-3 pt-2 pb-3">{children}</div>
+    </details>
+  );
+}
+
 /** What to do now, said once at the top of the list: a count when something waits, a calm note when nothing does. */
 export function NeedsYouHeadline({ count, locked }: { count: number; locked: boolean }) {
   if (count === 0) {

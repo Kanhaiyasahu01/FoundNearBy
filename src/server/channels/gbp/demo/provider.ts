@@ -66,7 +66,7 @@ function dailyValue(base: number, day: number): number {
  * so an approved change can be read back exactly as on Google, and it makes no network call of any kind.
  */
 export class DemoGbpProvider implements GbpProvider {
-  readonly displayName = "Demo business";
+  readonly displayName = "Sample Google profile";
 
   constructor(
     private readonly store: DemoStateStore,
@@ -76,7 +76,7 @@ export class DemoGbpProvider implements GbpProvider {
 
   private async read(owner: GbpOwnerContext): Promise<DemoState> {
     const state = await this.store.load(owner.organizationId);
-    if (!state) throw new GbpApiError("This demo business has expired. Start a new demo.", 404);
+    if (!state) throw new GbpApiError("This sample workspace has expired. Sign in again.", 404);
     return state;
   }
 

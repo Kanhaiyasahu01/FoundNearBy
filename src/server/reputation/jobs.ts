@@ -27,7 +27,8 @@ import {
   approvedReviewReplySchema,
   reviewReplyPayloadSchema,
 } from "@/server/reputation/payload";
-import { LlmLimitError, LlmNotConfiguredError } from "@/server/llm/errors";
+import { LlmError, LlmLimitError, LlmNotConfiguredError } from "@/server/llm/errors";
+import { stubReply } from "@/server/reputation/stub-reply";
 import { kickJobs } from "@/server/jobs/kick";
 import { enqueueJobIn, wakeJob } from "@/server/jobs/store";
 import {
@@ -186,8 +187,8 @@ export async function handleGbpReviewsSync(payload: unknown): Promise<void> {
     // action, so nothing is sent or queued for this review.
     if (rule.mode === "IGNORE") continue;
 
-    let reply =
-      "Thank you for your feedback. We appreciate you choosing us.";
+    // The words used when no AI draft can be made: by name and by rating, so two cards never read as one.
+    let reply = stubReply(review.reviewerDisplayName, review.starRating);
     let proposedBy: "agent" | "owner" = "owner";
     // A stub is never sent without a tap; only an AI draft or the template can be.
     let replySource: ReplySource = "stub";
@@ -224,6 +225,8 @@ export async function handleGbpReviewsSync(payload: unknown): Promise<void> {
         if (!(error instanceof LlmNotConfiguredError || error instanceof LlmLimitError)) {
           console.error("reputation draft failed", {
             error: error instanceof Error ? error.name : "UnknownError",
+            // The gateway writes these itself (an HTTP status, "timed out"): no review text or key in them.
+            reason: error instanceof LlmError ? error.message : undefined,
           });
         }
         // Keep a stub so the owner can still write and approve without the agent.

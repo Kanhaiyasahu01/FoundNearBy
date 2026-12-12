@@ -36,15 +36,16 @@ function StatusBadge({ plan, onDark }: { plan: Plan; onDark: boolean }) {
  */
 export function PlanCard({ plan, variant = "full" }: PlanCardProps) {
   const dark = plan.popular;
+  const monthly = plan.billing === "monthly";
   const saving = yearlySavingUsd(plan);
   const highlights = variant === "teaser" ? plan.highlights.slice(0, 3) : plan.highlights;
 
   return (
     <article
       className={cn(
-        "reveal relative flex h-full flex-col rounded-[2rem] border p-6 md:p-7",
+        "relative flex h-full flex-col rounded-3xl border p-6 md:p-7",
         dark
-          ? "border-transparent bg-gradient-to-b from-[#0a2463] via-[#1b4fc9] to-[#4f8cf7] text-white shadow-[0_34px_70px_-30px_rgba(41,112,246,0.9)]"
+          ? "border-brand bg-brand text-white shadow-[0_24px_60px_-28px_rgba(11,31,23,0.7)]"
           : "border-line bg-card text-ink"
       )}
       aria-labelledby={`plan-${plan.id}`}
@@ -68,16 +69,18 @@ export function PlanCard({ plan, variant = "full" }: PlanCardProps) {
 
       <div className="mt-6">
         <p className="flex items-baseline gap-1.5">
-          <span className="poster text-6xl">
+          <span className="font-display text-4xl font-semibold tracking-tight">
             {formatUsd(plan.priceUsd)}
           </span>
           <span className={cn("text-sm", dark ? "text-white/70" : "text-brand-muted")}>
-            / month
+            {monthly ? "/ month" : "one time"}
           </span>
         </p>
         <p className={cn("mt-1 text-xs", dark ? "text-white/60" : "text-brand-muted")}>
           USD
-          {` · or ${formatUsd(plan.yearlyUsd)} a year, save ${formatUsd(saving)}`}
+          {plan.yearlyUsd !== null
+            ? ` · or ${formatUsd(plan.yearlyUsd)} a year, save ${formatUsd(saving)}`
+            : ""}
         </p>
       </div>
 
@@ -108,8 +111,7 @@ export function PlanCard({ plan, variant = "full" }: PlanCardProps) {
           href={variant === "teaser" ? "/pricing" : "/login"}
           className={cn(
             buttonVariants({ size: "lg", variant: dark ? "default" : "outline" }),
-            "h-12 w-full rounded-full text-sm font-semibold",
-            dark && "bg-white text-[#0a2f86] hover:bg-white/90"
+            "h-12 w-full rounded-full text-sm font-semibold"
           )}
         >
           {variant === "teaser"

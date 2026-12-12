@@ -63,7 +63,7 @@ export function HoursEditorWithAi({ defaultHours, aiOn }: Props) {
             type="button"
             onClick={fill}
             disabled={pending || text.trim().length === 0}
-            className="mt-2 inline-flex min-h-11 items-center justify-center rounded-xl border border-line bg-card px-4 text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60"
+            className="mt-2 inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-card px-4 text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60"
           >
             {pending ? "Reading…" : "Fill the days for me"}
           </button>

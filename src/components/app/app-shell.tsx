@@ -9,7 +9,6 @@ import {
   SidebarPlaceholder,
 } from "@/components/app/app-nav";
 import { BusinessSwitcher } from "@/components/app/business-switcher";
-import { DemoBanner } from "@/components/app/demo-banner";
 import {
   RecentActionsHeader,
   RecentActionsHeaderSkeleton,
@@ -64,7 +63,7 @@ async function AppShellReady({ children }: { children: ReactNode }) {
         </Suspense>
       }
       businessSwitcher={
-        <Suspense fallback={<div className="hidden h-11 w-40 rounded-xl bg-paper-deep md:block" />}>
+        <Suspense fallback={<div className="hidden h-11 w-40 rounded-full bg-paper-deep md:block" />}>
           <BusinessSwitcher />
         </Suspense>
       }
@@ -86,9 +85,6 @@ async function AppShellReady({ children }: { children: ReactNode }) {
         </Suspense>
       }
     >
-      <Suspense fallback={null}>
-        <DemoBanner />
-      </Suspense>
       {children}
     </AppChrome>
   );

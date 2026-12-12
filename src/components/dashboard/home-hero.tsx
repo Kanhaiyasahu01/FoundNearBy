@@ -34,7 +34,7 @@ function scoreCaption(score: HomeScoreModel): string {
 }
 
 /**
- * Compact card at the top of Home: business identity and the Local Visibility Score
+ * Compact dark banner at the top of Home: business identity and the Local Visibility Score
  * (how complete and active the listing is, with this week's change), so the first screen
  * answers "how is my listing doing" and the card below says what to do today.
  */
@@ -43,15 +43,15 @@ export function HomeHero({ businessName, category, place, contact, score, tiles,
   const ChangeIcon = score.change && score.change.delta < 0 ? TrendingDownIcon : TrendingUpIcon;
 
   return (
-    <section className="min-w-0 max-w-full overflow-hidden rounded-3xl sky-card border p-4 text-ink sm:p-5 xl:p-6">
+    <section className="min-w-0 max-w-full overflow-hidden rounded-3xl bg-brand p-4 text-white sm:p-5 xl:p-6">
       <div className="flex items-start justify-between gap-3 sm:gap-4">
         <div className="min-w-0">
           <h2 className="line-clamp-2 font-display text-xl leading-tight font-semibold">{businessName}</h2>
-          <p className="mt-0.5 truncate text-sm text-brand-muted">{category}</p>
+          <p className="mt-0.5 truncate text-sm text-white/70">{category}</p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <Link
               href="/tools/business"
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition active:scale-[0.97]"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-lime px-3.5 text-xs font-semibold text-accent-ink transition active:scale-[0.97]"
             >
               Edit profile
               <ArrowRightIcon className="size-3.5" />
@@ -62,7 +62,7 @@ export function HomeHero({ businessName, category, place, contact, score, tiles,
                 href={verifyCue.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`inline-flex min-h-9 items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition active:scale-[0.97] ${verifyCue.tone === "red" ? "bg-red-600 text-white" : "bg-amber-400 text-amber-950"}`}
+                className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition active:scale-[0.97] ${verifyCue.tone === "red" ? "bg-red-600 text-white" : "bg-amber-400 text-amber-950"}`}
               >
                 <ShieldAlertIcon className="size-3.5" aria-hidden />
                 {verifyCue.label}
@@ -75,7 +75,7 @@ export function HomeHero({ businessName, category, place, contact, score, tiles,
 
       {/* Place and phone as one quiet line (two pill rows made the banner tall). */}
       {place || contact ? (
-        <p className="mt-2.5 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-xs font-medium text-brand-muted">
+        <p className="mt-2.5 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-xs font-medium text-white/80">
           {place ? (
             <span className="inline-flex min-w-0 items-center gap-1">
               <MapPinIcon className="size-3.5 shrink-0" aria-hidden />
@@ -94,13 +94,13 @@ export function HomeHero({ businessName, category, place, contact, score, tiles,
       {/* Opens the full score: every fix, what already passes, what is not checked yet. */}
       <Link
         href="/tools/score"
-        className="mt-3 flex min-h-11 items-center justify-between gap-3 border-t border-line pt-3 transition active:opacity-80"
+        className="mt-3 flex min-h-11 items-center justify-between gap-3 border-t border-white/10 pt-3 transition active:opacity-80"
       >
         <span className="min-w-0">
-          <span className="block text-[11px] font-semibold tracking-wide text-brand-muted uppercase">Local Visibility Score</span>
-          <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink">
+          <span className="block text-[11px] font-semibold tracking-wide text-white/65 uppercase">Local Visibility Score</span>
+          <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-white/85">
             {change ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-paper-deep px-2 py-0.5 text-xs font-semibold text-ink">
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-xs font-semibold text-white">
                 <ChangeIcon className="size-3.5" aria-hidden />
                 {change}
               </span>
@@ -108,7 +108,7 @@ export function HomeHero({ businessName, category, place, contact, score, tiles,
             <span>{scoreCaption(score)}</span>
           </span>
         </span>
-        <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-primary">
+        <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-lime">
           See all
           <ArrowRightIcon className="size-3.5" aria-hidden />
         </span>
@@ -121,11 +121,11 @@ export function HomeHero({ businessName, category, place, contact, score, tiles,
           <li key={tile.key} className="min-w-0">
             <Link
               href={tile.href}
-              className="flex min-h-[3.75rem] min-w-0 flex-col justify-center rounded-2xl bg-paper-deep px-3 py-2 transition active:bg-lime lg:hover:bg-lime/60"
+              className="flex min-h-[3.75rem] min-w-0 flex-col justify-center rounded-2xl bg-white/10 px-3 py-2 transition active:bg-white/20 lg:hover:bg-white/15"
             >
-              <span className="truncate text-[10px] font-semibold tracking-wide text-brand-muted uppercase">{tile.label}</span>
-              <span className="mt-0.5 truncate font-display text-xl font-semibold text-ink">{tile.value}</span>
-              <span className="truncate text-[11px] text-brand-muted">{tile.hint}</span>
+              <span className="truncate text-[10px] font-semibold tracking-wide text-white/65 uppercase">{tile.label}</span>
+              <span className="mt-0.5 truncate font-display text-xl font-semibold text-white">{tile.value}</span>
+              <span className="truncate text-[11px] text-white/60">{tile.hint}</span>
             </Link>
           </li>
         ))}

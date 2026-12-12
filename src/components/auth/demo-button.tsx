@@ -1,4 +1,5 @@
 import { PlayIcon } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { cn } from "@/lib/utils";
 import { startDemoAction } from "@/server/demo/actions";
@@ -11,11 +12,9 @@ export function DemoButton({ className }: { className?: string }) {
     <form action={startDemoAction}>
       <SubmitButton
         pendingLabel="Setting up your demo…"
-        className={cn("btn-glow w-full ring-1 ring-white/40", className)}
+        className={cn(buttonVariants({ size: "lg" }), "h-12 w-full rounded-full px-6 text-sm font-semibold", className)}
       >
-        <span className="btn-glow-icon">
-          <PlayIcon className="size-4 fill-current" />
-        </span>
+        <PlayIcon className="size-4 fill-current" />
         Try the live demo, no sign-up
       </SubmitButton>
     </form>

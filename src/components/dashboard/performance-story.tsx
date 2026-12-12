@@ -10,7 +10,7 @@ const TONE_CLASS: Record<PerformanceStory["tone"], string> = {
 };
 
 const ctaClass =
-  "mt-3 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand px-5 text-sm font-semibold text-lime transition active:scale-[0.98]";
+  "mt-3 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-brand px-5 text-sm font-semibold text-lime transition active:scale-[0.98]";
 
 /**
  * The plain message above the performance numbers: what changed against the listing's own previous 28

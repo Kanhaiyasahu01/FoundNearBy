@@ -20,9 +20,9 @@ type Props = {
 };
 
 const sendButton =
-  "inline-flex min-h-11 items-center justify-center rounded-xl bg-brand px-5 text-sm font-semibold text-lime transition active:scale-[0.98] disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-5 text-sm font-semibold text-lime transition active:scale-[0.98] disabled:opacity-60";
 const quietButton =
-  "inline-flex min-h-11 items-center justify-center rounded-xl border border-line bg-card px-4 text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-card px-4 text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60";
 
 /** Services, categories and attributes need ticks or a closer look, so they open the full screen. */
 function needsFullScreen(field: string): boolean {

@@ -1,5 +1,6 @@
 import {
   DEFAULT_OPENROUTER_BASE_URL,
+  DEFAULT_FALLBACK_MODEL,
   DEFAULT_OPENROUTER_MODEL,
   isLlmConfigured,
   readOpenRouterConfig,
@@ -36,6 +37,7 @@ describe("readOpenRouterConfig", () => {
       apiKey: "sk-or-test",
       baseUrl: DEFAULT_OPENROUTER_BASE_URL,
       model: DEFAULT_OPENROUTER_MODEL,
+      fallbackModel: DEFAULT_FALLBACK_MODEL,
       timeoutMs: 60_000,
       // The default GLM flash is a "thinking" model: measured 19 to 30 s with thinking, 3 s without.
       reasoning: "off",

@@ -51,7 +51,7 @@ export function ServicesGapCard({ gap, locked = false }: { gap: ServicesGap | nu
           <form action={prepareServicesNowAction}>
             <SubmitButton
               pendingLabel="Preparing…"
-              className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-brand px-5 text-sm font-semibold text-lime transition active:scale-[0.98] disabled:opacity-60 sm:w-auto"
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-brand px-5 text-sm font-semibold text-lime transition active:scale-[0.98] disabled:opacity-60 sm:w-auto"
             >
               Prepare for my approval
             </SubmitButton>

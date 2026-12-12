@@ -39,7 +39,7 @@ export function LeadAiReply({ leadId, waDigits }: Props) {
         type="button"
         onClick={write}
         disabled={pending}
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line px-4 text-sm font-semibold text-ink transition active:bg-paper-deep disabled:opacity-60"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line px-4 text-sm font-semibold text-ink transition active:bg-paper-deep disabled:opacity-60"
       >
         <SparklesIcon className="size-4" aria-hidden />
         {pending ? "Writing…" : "Write a reply with AI"}
@@ -65,7 +65,7 @@ export function LeadAiReply({ leadId, waDigits }: Props) {
           {waDigits && text.trim() ? (
             <a
               href={`https://wa.me/${waDigits}?text=${encodeURIComponent(text.trim())}`}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-ink px-5 text-sm font-semibold text-paper transition active:scale-[0.98]"
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-5 text-sm font-semibold text-paper transition active:scale-[0.98]"
             >
               Open in WhatsApp
             </a>

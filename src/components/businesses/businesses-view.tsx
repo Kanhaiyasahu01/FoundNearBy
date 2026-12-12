@@ -169,7 +169,7 @@ export async function BusinessesView({ searchParams }: BusinessesViewProps = {})
       {googleOn ? (
         <Link
           href="/connect-google?add=1"
-          className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-line bg-card px-7 text-sm font-semibold text-ink transition active:scale-[0.98]"
+          className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-line bg-card px-7 text-sm font-semibold text-ink transition active:scale-[0.98]"
         >
           <PlusIcon className="size-4" />
           Add from Google
@@ -178,7 +178,7 @@ export async function BusinessesView({ searchParams }: BusinessesViewProps = {})
 
       <Link
         href="/businesses/new"
-        className="mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand px-7 text-sm font-semibold text-lime transition active:scale-[0.98]"
+        className="mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand px-7 text-sm font-semibold text-lime transition active:scale-[0.98]"
       >
         <PlusIcon className="size-4" />
         Add another business

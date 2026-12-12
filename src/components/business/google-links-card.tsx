@@ -88,7 +88,7 @@ async function LinksBody({ error }: Props) {
               </label>
               <SubmitButton
                 pendingLabel="Checking…"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-line bg-card px-4 text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60"
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-card px-4 text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60"
               >
                 {option.links.length > 0 ? "Add another" : "Add link"}
               </SubmitButton>

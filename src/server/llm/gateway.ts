@@ -3,6 +3,7 @@ import "server-only";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import {
+  MAX_ANSWER_TOKENS,
   readOpenRouterConfig,
   type OpenRouterConfig,
 } from "@/server/llm/config";
@@ -113,7 +114,7 @@ export async function generateStructured<T>(
 
   const started = Date.now();
   try {
-    const response = await doFetch(`${config.baseUrl}/chat/completions`, {
+    const ask = (model: string) => doFetch(`${config.baseUrl}/chat/completions`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${config.apiKey}`,
@@ -139,10 +140,17 @@ export async function generateStructured<T>(
         // Only when asked for: it can route the call to a provider that stalls (see `requireParameters`).
         ...(config.requireParameters ? { provider: { require_parameters: true } } : {}),
         temperature: 0.4,
+        max_tokens: MAX_ANSWER_TOKENS,
         // A per-call model override is a different model: only the configured model gets the setting.
         ...(config.reasoning === "off" && model === config.model ? { reasoning: { enabled: false } } : {}),
       }),
     });
+
+    let response = await ask(model);
+    // 402: the account cannot pay for this model. A free one still gives the owner a real draft.
+    if (response.status === 402 && config.fallbackModel && config.fallbackModel !== model) {
+      response = await ask(config.fallbackModel);
+    }
 
     if (!response.ok) {
       throw new LlmProviderError(`OpenRouter returned HTTP ${response.status}`);

@@ -24,7 +24,7 @@ export async function SessionPanel() {
               pendingLabel="Signing out…"
               className={cn(
                 buttonVariants({ variant: "outline", size: "sm" }),
-                "h-9 rounded-xl px-4"
+                "h-9 rounded-full px-4"
               )}
             >
               Sign out
@@ -38,7 +38,7 @@ export async function SessionPanel() {
             href="/login"
             className={cn(
               buttonVariants({ size: "sm" }),
-              "h-9 rounded-xl bg-brand px-4 font-semibold text-lime hover:bg-brand-soft"
+              "h-9 rounded-full bg-brand px-4 font-semibold text-lime hover:bg-brand-soft"
             )}
           >
             Go to login

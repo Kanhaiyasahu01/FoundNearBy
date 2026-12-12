@@ -67,14 +67,14 @@ export function LeadCard({ lead, businessName, aiOn = false }: LeadCardProps) {
       <div className="mt-3 flex flex-wrap gap-2">
         <a
           href={`tel:${lead.phone}`}
-          className="inline-flex min-h-11 items-center justify-center rounded-xl border border-line px-4 text-sm font-semibold text-ink active:bg-paper-deep"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-line px-4 text-sm font-semibold text-ink active:bg-paper-deep"
         >
           Call
         </a>
         {replyUrl ? (
           <a
             href={replyUrl}
-            className="inline-flex min-h-11 items-center justify-center rounded-xl border border-line px-4 text-sm font-semibold text-ink active:bg-paper-deep"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-line px-4 text-sm font-semibold text-ink active:bg-paper-deep"
           >
             WhatsApp
           </a>
@@ -99,7 +99,7 @@ export function LeadCard({ lead, businessName, aiOn = false }: LeadCardProps) {
               <input type="hidden" name="status" value={status} />
               <SubmitButton
                 pendingLabel="…"
-                className="inline-flex min-h-11 items-center rounded-xl bg-paper-deep px-3 text-xs font-semibold text-ink"
+                className="inline-flex min-h-11 items-center rounded-full bg-paper-deep px-3 text-xs font-semibold text-ink"
               >
                 {label}
               </SubmitButton>
@@ -109,7 +109,7 @@ export function LeadCard({ lead, businessName, aiOn = false }: LeadCardProps) {
           <input type="hidden" name="leadId" value={lead.id} />
           <SubmitButton
             pendingLabel="…"
-            className="inline-flex min-h-11 items-center rounded-xl px-3 text-xs font-semibold text-red-700 dark:text-red-300"
+            className="inline-flex min-h-11 items-center rounded-full px-3 text-xs font-semibold text-red-700 dark:text-red-300"
           >
             Delete
           </SubmitButton>

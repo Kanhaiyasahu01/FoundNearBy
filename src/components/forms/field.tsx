@@ -7,7 +7,7 @@ export const inputClass =
 
 /** Primary pill button used for every form submit. Full-width on phones (thumb zone). */
 export const primaryButtonClass =
-  "inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand px-7 text-sm font-semibold text-lime transition hover:bg-brand-soft active:scale-[0.98] disabled:opacity-60 sm:w-auto sm:min-w-44";
+  "inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand px-7 text-sm font-semibold text-lime transition hover:bg-brand-soft active:scale-[0.98] disabled:opacity-60 sm:w-auto sm:min-w-44";
 
 type FieldProps = {
   label: string;

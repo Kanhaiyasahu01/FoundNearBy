@@ -51,14 +51,14 @@ export function RouteErrorFallback({
         <button
           type="button"
           onClick={() => retry()}
-          className="inline-flex h-12 min-h-11 items-center justify-center gap-2 rounded-xl bg-brand px-7 text-sm font-semibold text-lime transition active:scale-[0.98]"
+          className="inline-flex h-12 min-h-11 items-center justify-center gap-2 rounded-full bg-brand px-7 text-sm font-semibold text-lime transition active:scale-[0.98]"
         >
           <RefreshCwIcon className="size-4" aria-hidden />
           Try again
         </button>
         <Link
           href={homeHref}
-          className="inline-flex h-12 min-h-11 items-center justify-center rounded-xl border border-line bg-card px-7 text-sm font-semibold text-ink transition active:scale-[0.98]"
+          className="inline-flex h-12 min-h-11 items-center justify-center rounded-full border border-line bg-card px-7 text-sm font-semibold text-ink transition active:scale-[0.98]"
         >
           Go home
         </Link>

@@ -123,7 +123,7 @@ export async function PostsView({ searchParams }: PostsViewProps = {}) {
             pendingLabel="Queuing…"
             formAction={draftPostsWithAiAction}
             formNoValidate
-            className="inline-flex h-11 w-fit items-center justify-center gap-2 rounded-xl border border-line bg-card px-5 text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60"
+            className="inline-flex h-11 w-fit items-center justify-center gap-2 rounded-full border border-line bg-card px-5 text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60"
           >
             <SparklesIcon className="size-4" />
             Write with AI

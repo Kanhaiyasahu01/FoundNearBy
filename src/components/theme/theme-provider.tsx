@@ -10,13 +10,13 @@ type ThemeProviderProps = {
 /**
  * Client leaf that owns class-based theming (`.dark` on `<html>`).
  * Lives under the server root layout so pages stay Server Components.
- * `defaultTheme="light"` follows OS preference until the owner picks one.
+ * `defaultTheme="system"` follows OS preference until the owner picks one.
  */
 export function ThemeProvider({ children }: ThemeProviderProps) {
   return (
     <NextThemesProvider
       attribute="class"
-      defaultTheme="light"
+      defaultTheme="system"
       enableSystem
       disableTransitionOnChange
     >

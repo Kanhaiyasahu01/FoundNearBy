@@ -30,7 +30,7 @@ const SEVERITY_LABEL: Record<HomeTask["severity"], string> = {
 
 function TaskCard({ task, fixState }: { task: HomeTask; fixState?: FixCheckState }) {
   const className =
-    "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand px-5 text-sm font-semibold text-white transition active:scale-[0.97]";
+    "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-brand px-5 text-sm font-semibold text-white transition active:scale-[0.97]";
   const content = (
     <>
       {task.label}

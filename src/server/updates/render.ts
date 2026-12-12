@@ -6,11 +6,11 @@ import type { UpdateRow, UpdateSection, UpdateView } from "@/server/updates/mode
  * names and search phrases come from people. Pure.
  */
 
-const INK = "#1b55cc";
-const MUTED = "#54617f";
-const LINE = "#dde3f3";
-const LIME = "#dce9ff";
-const PAPER = "#f5f7fd";
+const INK = "#0b1f17";
+const MUTED = "#5c7268";
+const LINE = "#dfe6dd";
+const LIME = "#d6f26a";
+const PAPER = "#f3f6f1";
 const GOOD = "#1d7a3e";
 const BAD = "#b3261e";
 const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
