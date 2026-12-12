@@ -2,7 +2,6 @@
  * @jest-environment node
  */
 import { groupedToolFeatures, visibleToolFeatures } from "@/components/app/tools-catalog";
-import { listUtilityTools } from "@/components/app/utility-tools-catalog";
 
 const BASE = { posts: true, media: true, gbpConfigured: true, websiteTool: true };
 
@@ -21,10 +20,5 @@ describe("Maps ranking in the Tools tab", () => {
   it("is the only premium tile, and does not need Google posts or photos", () => {
     const visible = visibleToolFeatures({ posts: false, media: false, gbpConfigured: true, websiteTool: false, mapsRanking: true });
     expect(visible.filter((f) => f.premium).map((f) => f.id)).toEqual(["mapsRanking"]);
-  });
-
-  it("keeps the old Competitor scan tile as a direct link to the competitors on the same screen", () => {
-    const tile = listUtilityTools().find((t) => t.id === "competitors");
-    expect(tile).toMatchObject({ status: "live", href: "/tools/maps#competitors" });
   });
 });

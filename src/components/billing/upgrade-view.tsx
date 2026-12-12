@@ -29,7 +29,8 @@ export async function UpgradeView({ searchParams }: UpgradeViewProps) {
   const error = ERRORS[String(params.error)];
   const provider = getPaymentProvider();
   const money = (interval: "month" | "year") => {
-    const { amount, currency } = provider?.price(interval) ?? { amount: 0, currency: "USD" };
+    // Without a gateway the plan is still shown, at its list price.
+    const { amount, currency } = provider?.price(interval) ?? { amount: interval === "month" ? plan.priceUsd : plan.yearlyUsd, currency: "USD" };
     return new Intl.NumberFormat(currency === "INR" ? "en-IN" : "en-US", { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
   };
 
@@ -40,7 +41,7 @@ export async function UpgradeView({ searchParams }: UpgradeViewProps) {
       </h1>
       <p className="mt-2 text-sm text-brand-muted">
         {!state.enabled
-          ? "Billing is not set up on this server, so nothing is limited."
+          ? "You are on the free plan."
           : state.subscribed
             ? "Approve as many changes as you like."
             : `Free plan: ${Math.min(state.used, FREE_APPROVALS)} of ${FREE_APPROVALS} free changes used.`}
@@ -63,8 +64,7 @@ export async function UpgradeView({ searchParams }: UpgradeViewProps) {
         </p>
       ) : null}
 
-      {provider ? (
-        <section className="mt-6 rounded-3xl border border-line bg-card p-6">
+      <section className="mt-6 rounded-3xl border border-line bg-card p-6">
           <h2 className="font-display text-xl text-ink">{plan.name}</h2>
           <p className="mt-1 text-sm text-brand-muted">{plan.tagline}</p>
           <p className="mt-4 text-3xl font-semibold text-ink">
@@ -78,7 +78,11 @@ export async function UpgradeView({ searchParams }: UpgradeViewProps) {
               </li>
             ))}
           </ul>
-          {state.subscribed ? (
+          {!provider ? (
+            <p className="mt-6 rounded-2xl bg-paper-deep px-4 py-3 text-center text-sm text-brand-muted">
+              Checkout is switched off on this copy of the app. Add Stripe or Razorpay test keys to turn it on.
+            </p>
+          ) : state.subscribed ? (
             <form action={manageSubscriptionAction} className="mt-6">
               <Button type="submit" variant="outline" size="lg" className="h-12 w-full">
                 {provider.manageLabel}
@@ -97,8 +101,7 @@ export async function UpgradeView({ searchParams }: UpgradeViewProps) {
               </p>
             </form>
           )}
-        </section>
-      ) : null}
+      </section>
     </div>
   );
 }

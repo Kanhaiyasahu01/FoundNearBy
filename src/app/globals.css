@@ -287,52 +287,6 @@
  * then slides out as the next comes in. Pure CSS, no script. Keep the delays in step with the word
  * count (cycle / count) if a word is added.
  */
-.hero-words {
-  display: inline-grid;
-  justify-items: center;
-  vertical-align: bottom;
-}
-
-.hero-word {
-  grid-area: 1 / 1;
-  white-space: nowrap;
-  opacity: 0;
-  animation: hero-word-swap 12s cubic-bezier(0.22, 1, 0.36, 1) infinite both;
-}
-
-.hero-word:nth-child(2) {
-  animation-delay: 2.4s;
-}
-
-.hero-word:nth-child(3) {
-  animation-delay: 4.8s;
-}
-
-.hero-word:nth-child(4) {
-  animation-delay: 7.2s;
-}
-
-.hero-word:nth-child(5) {
-  animation-delay: 9.6s;
-}
-
-@keyframes hero-word-swap {
-  0% {
-    opacity: 0;
-    transform: translateY(0.35em);
-  }
-  3%,
-  17% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  20%,
-  100% {
-    opacity: 0;
-    transform: translateY(-0.35em);
-  }
-}
-
 /* Google's own grey for the plain word after "Google" (lighter in dark mode so it stays readable). */
 .brand-grey {
   color: #5f6368;
@@ -351,14 +305,7 @@
   }
 
   /* No motion: show the first word and keep it still. */
-  .hero-word {
-    animation: none;
-    opacity: 0;
-  }
 
-  .hero-word:first-child {
-    opacity: 1;
-  }
 }
 
 /* Marketing sections: solid blue with white buttons in light mode, black with blue buttons in dark mode. */
@@ -395,8 +342,7 @@ html:not(.dark) header.dark button.bg-brand {
 }
 
 /* The other companies' colours are unreadable on solid blue, so the rotating word is plain white there. */
-html:not(.dark) section.dark.bg-brand .hero-word,
-html:not(.dark) section.dark.bg-brand .hero-word * {
+html:not(.dark) section.dark.bg-brand .google-word * {
   color: #bcd8ff !important;
 }
 

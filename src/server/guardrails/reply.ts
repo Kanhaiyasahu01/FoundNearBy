@@ -1,4 +1,5 @@
 import { checkPackRules } from "@/server/guardrails/packs";
+import { hasPlaceholder } from "@/server/guardrails/placeholders";
 import { REVIEW_REPLY_MAX } from "@/server/reputation/payload";
 import type {
   ReplyGuardrailInput,
@@ -57,6 +58,14 @@ function checkRules(input: ReplyGuardrailInput): GuardrailViolation[] {
       ruleId: "reply.length",
       severity: "block",
       message: `Keep the reply under ${REPLY_MAX_BYTES} characters.`,
+    });
+  }
+
+  if (hasPlaceholder(trimmed)) {
+    violations.push({
+      ruleId: "reply.placeholder",
+      severity: "block",
+      message: "Fill in or remove the text in brackets before sending.",
     });
   }
 

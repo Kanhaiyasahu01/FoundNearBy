@@ -1,13 +1,11 @@
 import { ChevronRightIcon } from "lucide-react";
 import Link from "next/link";
-import { FEATURE_ICONS, UTILITY_ICONS } from "@/components/app/tool-icons";
+import { FEATURE_ICONS } from "@/components/app/tool-icons";
 import {
   groupedToolFeatures,
   type ToolBadgeKey,
   type ToolFeature,
 } from "@/components/app/tools-catalog";
-import { groupedUtilityTools } from "@/components/app/utility-tools-catalog";
-import { cn } from "@/lib/utils";
 import { getWorkspace } from "@/server/business/access";
 import { loadToolBadges } from "@/server/tools/badges";
 import { readToolsCapabilities } from "@/server/tools/capabilities";
@@ -88,8 +86,7 @@ function IconTile({ item, badges }: { item: ToolFeature; badges: Badges }) {
  * Tools hub (`/tools`, the middle tab): everything the owner runs on demand (ADR 0034).
  * 1. Grow your business first, as cards with the counts waiting for the owner (Reviews, posts,
  *    photos, ask for reviews, enquiries).
- * 2. Agent work, Analytics and the workspace as compact tiles.
- * 3. Checks and ideas (the visibility audit, honest Soon items) at the bottom.
+ * 2. Results and the workspace as compact tiles.
  * Capability-gated tools never appear as dead tiles. Server-rendered; the only data is two counts.
  */
 export async function ToolsHubView() {
@@ -98,7 +95,6 @@ export async function ToolsHubView() {
   const badges: Badges = businessId ? await loadToolBadges(businessId) : { reviews: 0, actions: 0 };
 
   const [grow, ...others] = groupedToolFeatures(readToolsCapabilities());
-  const utilities = groupedUtilityTools();
 
   return (
     <div className="w-full space-y-4">
@@ -141,67 +137,6 @@ export async function ToolsHubView() {
           </section>
         ))}
 
-        {utilities.map((group) => (
-          <section
-            key={group.group}
-            aria-labelledby={`utility-${group.group}`}
-            className="rounded-3xl border border-line bg-card p-3 sm:p-4"
-          >
-            <h2 id={`utility-${group.group}`} className="px-1 font-display text-base font-semibold text-ink">
-              {group.label}
-            </h2>
-            <ul className="mt-1 grid grid-cols-4 gap-x-1 gap-y-1">
-              {group.items.map((item) => {
-                const Icon = UTILITY_ICONS[item.icon];
-                const tile = (
-                  <>
-                    <span
-                      className={cn(
-                        "flex size-11 items-center justify-center rounded-full transition",
-                        item.status === "live" ? "bg-brand text-lime group-active:scale-95" : "bg-paper-deep text-brand-muted"
-                      )}
-                    >
-                      <Icon className="size-5" aria-hidden />
-                    </span>
-                    <span
-                      className={cn(
-                        "line-clamp-2 text-[11px] leading-tight font-semibold",
-                        item.status === "live" ? "text-ink" : "text-brand-muted"
-                      )}
-                    >
-                      {item.title}
-                    </span>
-                    {item.status === "soon" ? (
-                      <span className="rounded-full bg-paper-deep px-1.5 py-0.5 text-[9px] font-semibold tracking-wide text-brand-muted uppercase">
-                        Soon
-                      </span>
-                    ) : null}
-                  </>
-                );
-
-                return (
-                  <li key={item.id}>
-                    {item.status === "live" && item.href ? (
-                      <Link
-                        href={item.href}
-                        className="group flex min-h-[4.75rem] flex-col items-center gap-1 rounded-2xl px-1 py-1.5 text-center transition active:bg-lime/30 lg:hover:bg-paper-deep"
-                      >
-                        {tile}
-                      </Link>
-                    ) : (
-                      <span
-                        className="flex min-h-[4.75rem] flex-col items-center gap-1 rounded-2xl px-1 py-1.5 text-center"
-                        aria-disabled="true"
-                      >
-                        {tile}
-                      </span>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))}
       </div>
     </div>
   );

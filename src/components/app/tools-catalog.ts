@@ -36,7 +36,7 @@ export type ToolFeatureIcon =
   | "websiteBuilder"
   | "mapsRanking";
 
-export type ToolFeatureGroup = "grow" | "agent" | "insights" | "workspace";
+export type ToolFeatureGroup = "grow" | "insights" | "workspace";
 
 /** Which live count (waiting for the owner) a tile carries as a badge. */
 export type ToolBadgeKey = "reviews" | "actions";
@@ -135,34 +135,8 @@ const FEATURES: readonly ToolFeature[] = [
     title: "Ready for your OK",
     detail: "What FoundNearBy prepared for you",
     icon: "ready",
-    group: "agent",
+    group: "insights",
     badge: "actions",
-  },
-  {
-    id: "actions",
-    href: "/tools/actions",
-    title: "All actions",
-    detail: "History, retry, or dismiss work",
-    icon: "actions",
-    group: "agent",
-  },
-  {
-    id: "pilot",
-    href: "/tools/pilot",
-    title: "Pilot & autopilot",
-    detail: "Daily checks and policy toggles",
-    icon: "pilot",
-    group: "agent",
-  },
-  {
-    // A test tool: in production FoundNearBy suggests the website by itself, so this is hidden there.
-    id: "websiteBuilder",
-    href: "/tools/website",
-    title: "Website builder (test)",
-    detail: "Build a website now, again and again",
-    icon: "websiteBuilder",
-    group: "agent",
-    requires: "websiteTool",
   },
   {
     id: "score",
@@ -225,8 +199,7 @@ const FEATURES: readonly ToolFeature[] = [
 
 export const TOOL_GROUP_LABEL: Record<ToolFeatureGroup, string> = {
   grow: "Grow your business",
-  agent: "Agent work",
-  insights: "Analytics",
+  insights: "Results",
   workspace: "Your workspace",
 };
 
@@ -253,7 +226,7 @@ export function groupedToolFeatures(
   items: readonly ToolFeature[];
 }[] {
   const visible = visibleToolFeatures(caps);
-  const order: ToolFeatureGroup[] = ["grow", "agent", "insights", "workspace"];
+  const order: ToolFeatureGroup[] = ["grow", "insights", "workspace"];
   return order
     .map((group) => ({
       group,

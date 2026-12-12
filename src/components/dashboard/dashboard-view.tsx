@@ -25,6 +25,7 @@ import { HomeSection, NeedsYouHeadline, SectionDivider } from "@/components/dash
 import { loadAttentionFeed } from "@/server/attention/feed";
 import { countNeedsYou } from "@/server/attention/needs-count";
 import { PHOTO_TASK_IDS, withProfilePhotoRequest } from "@/server/attention/photo-request";
+import { PlanStrip } from "@/components/billing/plan-strip";
 import { getLatestAudit } from "@/server/audit/access";
 import { requireRole } from "@/server/auth/guards";
 import { presentUser } from "@/server/auth/present-user";
@@ -190,6 +191,10 @@ export async function DashboardView({ searchParams }: DashboardViewProps) {
         verifyCue={cue}
       />
 
+      <Suspense fallback={null}>
+        <PlanStrip organizationId={workspace?.organizationId ?? ""} />
+      </Suspense>
+
       {/* The first check is on its way: a moving bar, replaced by the score the moment it is stored. */}
       {firstCheckRunning ? <RunningFindingsBanner /> : null}
 
@@ -265,7 +270,7 @@ export async function DashboardView({ searchParams }: DashboardViewProps) {
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3">
           <span>
             <span className="block font-display text-base font-semibold text-ink">Activity and checks</span>
-            <span className="block text-xs text-brand-muted">What FoundNearBy did lately, profile health and your audit</span>
+            <span className="block text-xs text-brand-muted">What FoundNearBy did lately and profile health</span>
           </span>
           <span className="shrink-0 text-sm font-semibold text-ink underline group-open:hidden">Show</span>
           <span className="hidden shrink-0 text-sm font-semibold text-ink underline group-open:inline">Hide</span>
@@ -274,11 +279,8 @@ export async function DashboardView({ searchParams }: DashboardViewProps) {
           <InsightRail title="Agent activity and checks" hideTitle>
             <RecentInsightCard rows={recent} />
             <ProfileHealthCard health={health} />
-            <AuditInsightCard
-              label={auditLabel}
-              hint={auditHint}
-              href={auditHref}
-            />
+            {/* One score on Home: the audit number only shows while there is no profile score yet. */}
+            {home.model.state !== "scored" ? <AuditInsightCard label={auditLabel} hint={auditHint} href={auditHref} /> : null}
           </InsightRail>
         </div>
       </details>

@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { PageIntro } from "@/components/app/page-intro";
 import { AgentStatusCard } from "@/components/local-intel/agent-status-card";
 import { BeforeAfterCard } from "@/components/local-intel/before-after-card";
+import { CompetitorAnalysisCard } from "@/components/local-intel/competitor-analysis-card";
 import { CompetitorsCard } from "@/components/local-intel/competitors-card";
 import { HistoryCard } from "@/components/local-intel/history-card";
 import { ReportDayCard } from "@/components/local-intel/report-day-card";
@@ -14,7 +15,9 @@ import { requireRole } from "@/server/auth/guards";
 import { UserRole } from "@/server/auth/roles";
 import { getWorkspace } from "@/server/business/access";
 import { needsOnboarding } from "@/server/business/progress";
+import { analyzeCompetitors } from "@/server/local-intel-app/competitor-analysis";
 import { loadMapsRanking } from "@/server/local-intel-app/load";
+import { loadOwnStanding } from "@/server/local-intel-app/own-standing";
 import { buildCompetitorViews } from "@/server/local-intel-app/view-model";
 
 type MapsRankingViewProps = {
@@ -40,6 +43,8 @@ export async function MapsRankingView({ searchParams }: MapsRankingViewProps) {
   const params = await searchParams;
   const data = await loadMapsRanking({ businessId: workspace.business.id, keywordParam: first(params.keyword) });
   const error = first(params.error)?.slice(0, MESSAGE_LIMIT);
+  const rivals = data.state !== "not_set_up" && data.run !== null && data.points.length > 0 ? buildCompetitorViews(data.points, data.limits.competitorsShown) : [];
+  const analysis = rivals.length > 0 ? analyzeCompetitors(await loadOwnStanding(workspace.business.id, workspace.business.category), rivals) : null;
 
   return (
     <div className="mx-auto w-full max-w-2xl">
@@ -105,9 +110,10 @@ export async function MapsRankingView({ searchParams }: MapsRankingViewProps) {
           {data.beforeAfter !== null && data.run !== null ? (
             <BeforeAfterCard data={data.beforeAfter} latest={data.run} latestPoints={data.points} base={data.map} areaName={data.areaName} businessName={data.businessName} keyword={data.keyword ?? ""} />
           ) : null}
+          {analysis !== null ? <CompetitorAnalysisCard analysis={analysis} /> : null}
           {data.run !== null && data.points.length > 0 ? (
             <CompetitorsCard
-              rows={buildCompetitorViews(data.points, data.limits.competitorsShown)}
+              rows={rivals}
               namesStored={data.storesCompetitorNames}
               partial={data.run.status === "PARTIAL"}
             />

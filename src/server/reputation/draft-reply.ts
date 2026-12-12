@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { BusinessSnapshot } from "@/server/business/access";
 import type { GbpReview } from "@/server/channels/gbp/types";
 import { guardrailPackFor, packPromptNotes } from "@/server/guardrails";
+import { withoutPlaceholderSentences } from "@/server/guardrails/placeholders";
 import { generateStructured } from "@/server/llm/gateway";
 import { AGENT_KIND } from "@/server/llm/kinds";
 import { REVIEW_REPLY_MAX } from "@/server/reputation/payload";
@@ -81,6 +82,7 @@ export async function draftReviewReply(input: {
         "Use only the business facts and the customer review provided.",
         "Do not invent discounts, credentials, medical claims, or facts not given.",
         "Be warm, concise, and professional.",
+        "Never write a placeholder such as [Phone Number] and never ask the customer to call a number or email unless it is given here.",
         "Write the reply in the same language and script as the review: Hindi in Devanagari for a Devanagari review, Hinglish (Hindi in English letters) for a Hinglish review, English for English, and the same for other Indian languages.",
         "With no written comment, reply in English.",
         // Only with a written review: with none there is nothing specific to mention, and inventing it breaks the rule above.
@@ -121,7 +123,7 @@ export async function draftReviewReply(input: {
         .join("\n"),
     });
     return {
-      reply: applySignOff(result.data.reply, voice.signOff),
+      reply: applySignOff(withoutPlaceholderSentences(result.data.reply), voice.signOff),
       agentRunId: result.agentRunId,
     };
   }

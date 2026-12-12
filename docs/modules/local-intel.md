@@ -393,3 +393,9 @@ shape only; it says nothing about real values.
 
 Slice 2: the `LocalDataProvider` port, capabilities, environment factory (fails closed), the DataForSEO backend (live and
 sandbox as one backend), the free reference client and location registry, and the test replica. See the plan, section 5.
+
+## Competitor analysis (2026-12-12)
+
+On the Maps ranking screen: "You and the businesses above you" (stars and review counts for you and the three that outrank you
+most) and "What to do next", each step linking to the screen that does it. Rules: `local-intel-app/competitor-analysis.ts`.
+It reads only what a scan already bought plus synced reviews, so it adds no API cost.

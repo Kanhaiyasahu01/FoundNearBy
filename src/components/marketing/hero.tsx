@@ -1,7 +1,7 @@
 import { ArrowRightIcon, CheckIcon, MessageSquareTextIcon, PhoneCallIcon, StarIcon } from "lucide-react";
 import Link from "next/link";
 import { DemoButton } from "@/components/auth/demo-button";
-import { HeroRotatingWord } from "@/components/marketing/hero-rotating-word";
+import { GoogleWord } from "@/components/marketing/google-word";
 import { Container } from "@/components/layout/container";
 import { cn } from "@/lib/utils";
 
@@ -58,16 +58,15 @@ export function Hero() {
           </p>
 
           <h1 className="poster mt-6 max-w-4xl text-[clamp(2.75rem,12vw,6.75rem)] text-white">
-            {/* Screen readers get the whole sentence once; the moving words below are decoration. */}
+            {/* Screen readers get the whole sentence once; the large lines below are decoration. */}
             <span className="sr-only">
-              More calls and visits from Google Search, Google Maps, ChatGPT, Claude and Google AI Mode, without doing the work
+              More calls and visits from Google Search and Google Maps, without doing the work
             </span>
-            {/* The moving word has a line to itself, so the lines around it never shift as it changes. */}
             <span aria-hidden="true">
               <span className="block whitespace-nowrap">More calls</span>
               <span className="block whitespace-nowrap">and visits from</span>
-              <span className="block">
-                <HeroRotatingWord />
+              <span className="block whitespace-nowrap">
+                <GoogleWord />,
               </span>
               <span className="text-gradient-on-blue block whitespace-nowrap">without the work</span>
             </span>

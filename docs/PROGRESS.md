@@ -9,3 +9,5 @@
 - Sign-in, pricing, the lower home sections and the footer restyled to match (same day).
 
 - Website builder with four templates (`docs/modules/sites.md`); the two one-time pricing plans removed. Migration `20261212040000_mini_site`.
+- Competitor analysis on Maps ranking, no extra DataForSEO calls. Local setting switched to the free sandbox to protect the test credit.
+- Product review fixes: review replies with fill-in blanks are blocked and stripped from drafts; one score on Home; plan line on Home and plan card without payment keys; shorter Tools page; landing page no longer names AI assistants.
