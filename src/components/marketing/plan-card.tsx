@@ -77,10 +77,9 @@ export function PlanCard({ plan, variant = "full" }: PlanCardProps) {
           </span>
         </p>
         <p className={cn("mt-1 text-xs", dark ? "text-white/60" : "text-brand-muted")}>
-          USD
           {plan.yearlyInr !== null
-            ? ` · or ${formatInr(plan.yearlyInr)} a year, save ${formatInr(saving)}`
-            : ""}
+            ? `or ${formatInr(plan.yearlyInr)} a year, save ${formatInr(saving)}`
+            : "plus GST"}
         </p>
       </div>
 

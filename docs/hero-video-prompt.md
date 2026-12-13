@@ -1,59 +1,29 @@
-# Hero video: Google Flow prompts
+# Hero story: Google Flow prompt
 
-Save the final video as `public/hero.mp4` (16:9, under 10 MB). A still as `public/hero-poster.jpg` is optional.
-The hero shows the video by itself once the file exists.
+The hero shows four stills with crossfades and captions (`src/components/marketing/hero-story.tsx`). Stills are much
+lighter than video. Generate one 2 x 2 storyboard, so the characters stay the same, then run:
 
-Five clips of about 8 seconds. Generate the characters and the street once, then reuse them as references in every clip.
-Paste the style block at the top of each prompt.
+```bash
+node scripts/hero-frames.mjs path/to/storyboard.png
+```
 
-## Style block (use in every prompt)
+## Prompt
 
-> Modern 3D animated short, soft rounded shapes, clean and friendly. Colour palette: bright royal blue (#2970F6), white,
-> pale blue (#DCE9FF), with small warm amber accents. Soft morning light, shallow depth of field, smooth slow camera.
-> 16:9. No text, no letters, no logos, no brand names, no watermarks.
+```
+Create ONE image: a 2x2 storyboard of four equal 16:9 panels, edge to edge, with no gaps, no borders and no frames between them. Overall image 16:9, highest resolution.
 
-## References to create first
+STYLE (all panels): modern 3D animated feature film, premium quality, soft rounded shapes, expressive faces, rich textures, cinematic soft lighting, shallow depth of field. A warm evening street in an Indian city. Colour palette: deep forest green #163528, fresh lime #D6F26A, warm cream #F3F6F1, amber lamp light.
 
-- **Customer:** Maya, a woman of about 28, short dark hair, blue jacket, white sneakers, holding a phone.
-- **Owner:** Sam, a man of about 50, grey short beard, cream apron, kind tired eyes. He owns the quiet bakery.
-- **Street:** two small bakeries side by side. Left: bright, blue and white awning. Right: older, faded awning, lovely bread.
+CHARACTERS (identical in every panel):
+PRIYA: Indian woman, 27, shoulder-length black hair, mustard kurta, denim jacket, canvas tote bag, holding a phone.
+RAVI: Indian man, 48, salt-and-pepper moustache, forest green apron over a cream shirt, warm eyes, a proud home-style cook.
+PLACES: two small eateries side by side. Ravi's has delicious steaming food but a dim bulb and a faded blank sign. The new one next door has a bright lime awning, fairy lights and ordinary food.
 
-## Clip 1: she asks
+TOP LEFT: Priya stops on the street, one hand on her stomach, smiling and searching on her glowing phone. Medium close-up.
+TOP RIGHT: A glowing card with five gold stars and a picture of the lime-awning eatery floats from her phone. She follows it, walking straight past Ravi's doorway without looking. Ravi watches, holding a steaming plate.
+BOTTOM LEFT: Ravi alone at his empty counter, looking sadly through the window at the long queue next door, his phone in his hand. Close, emotional.
+BOTTOM RIGHT: Ravi's shop now glows warm and lime, full of happy customers. Priya sits smiling with a plate of food while Ravi beams beside her. Wide, joyful.
 
-> Maya stands on a sunny city street and speaks to her phone. Close-up of the screen: a simple chat assistant with a blue
-> glowing orb and blank message bubbles. She smiles, curious. Camera slowly pushes in.
-> Sound: street ambience, a soft chime.
-
-## Clip 2: the answer
-
-> Over Maya's shoulder, three rounded cards rise out of her phone and float in the air, each with a small shop picture and
-> a row of amber stars. The top card is larger and glows blue with five full stars; the third is dim with few stars. She
-> taps the top card. Sound: light pops and a confirm chime.
-
-## Clip 3: she walks past
-
-> Maya follows a glowing blue map path along the street. She passes Sam's quiet bakery, where warm fresh bread sits in the
-> window, without looking, and walks into the busy bakery next door with a small queue. Side tracking shot.
-> Sound: cheerful chatter, a door bell.
-
-## Clip 4: the owner wonders
-
-> Inside his empty bakery, Sam looks through the window at the queue next door. He looks down at his fresh bread, then
-> back, puzzled and a little sad. A large soft question mark of light appears above him. Slow push in on his face.
-> Sound: quiet, a ticking clock.
-
-## Clip 5: found
-
-> Sam looks at his phone and taps one blue button. Stars and small photos of his bread float up from the phone. The awning
-> of his shop brightens, a blue map pin drops above his door, and Maya and two other customers walk in smiling. Camera
-> pulls back to show the lively street. Sound: warm uplifting music, a door bell.
-
-## Captions (add in the editor, not in the prompt)
-
-Video models draw text badly, so add these yourself:
-
-1. "Best bakery near me?"
-2. "AI and Google pick a few."
-3. "Great bread. Nobody sees it."
-4. "Why them, and not me?"
-5. "FoundNearBy. Get found. Get visited."
+COMPOSITION: keep faces and action in the upper two thirds of every panel; keep the bottom third calm and darker, for captions added later.
+Absolutely no text, letters, numbers, logos or watermarks anywhere.
+```

@@ -1,6 +1,7 @@
 # FoundNearBy
 
-AI-powered Local Visibility OS for local businesses.
+Helps every local business get found and chosen: customers ask Google and AI where to go, and FoundNearBy keeps the
+Google Business Profile accurate, active and trusted.
 
 ## Stack
 

@@ -72,10 +72,10 @@ export function SectionFeatures() {
     <section id="what-it-does" className="bg-paper-deep py-20 md:py-28">
       <Container>
         <p className="text-sm font-semibold text-accent-ink dark:text-lime">What FoundNearBy does</p>
-        <h2 className="poster mt-3 max-w-4xl text-6xl text-ink md:text-8xl">The weekly work, done for you.</h2>
+        <h2 className="poster mt-3 max-w-4xl text-6xl text-ink md:text-8xl">Be the one they choose.</h2>
         <p className="mt-6 max-w-2xl text-base leading-relaxed text-brand-muted md:text-lg">
-          A Google Business Profile that is complete, active and well looked after is what customers see first when they search
-          for what you do. FoundNearBy does that work and shows you every step.
+          Customers ask Google and AI where to go, and your Google Business Profile is often what they see first. FoundNearBy
+          does the weekly work that keeps it accurate, active and trusted, and shows you every step.
         </p>
 
         <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

@@ -25,7 +25,7 @@ export function SectionAudience() {
     <section className="bg-paper py-20 md:py-28">
       <Container>
         <p className="text-sm font-semibold text-accent-ink dark:text-lime">Who it is for</p>
-        <h2 className="poster mt-3 max-w-4xl text-6xl text-ink md:text-8xl">Local businesses that win on Google.</h2>
+        <h2 className="poster mt-3 max-w-4xl text-6xl text-ink md:text-8xl">For every local business.</h2>
 
         <ul className="mt-10 flex flex-wrap gap-3">
           {audiences.map((item) => (

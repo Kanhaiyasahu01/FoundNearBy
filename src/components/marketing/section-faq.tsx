@@ -10,11 +10,11 @@ import { formatInr, planById } from "@/server/pricing/plans";
 const faqs = [
   {
     q: "What is FoundNearBy?",
-    a: "FoundNearBy looks after your Google Business Profile every week. It replies to your reviews, writes and schedules posts, adds your photos, keeps your profile complete and helps you ask for more reviews. You approve each change before it goes to Google.",
+    a: "FoundNearBy keeps your Google Business Profile accurate, active and trusted, so nearby customers can find and choose you. Every week it replies to your reviews, writes and schedules posts, adds your photos, keeps your profile complete and helps you ask for more reviews. You approve each change before it goes to Google.",
   },
   {
     q: "Who is it for?",
-    a: "Local businesses that customers find on Google and Maps: restaurants, clinics, salons, gyms, home services, shops, schools and professionals. If you have a Google Business Profile, or want one, and no time to keep it active, it is for you.",
+    a: "Every local business that customers look for on Google, Maps or AI assistants: restaurants, clinics, salons, gyms, home services, shops, schools and professionals. If you have a Google Business Profile, or want one, and no time to keep it active, it is for you.",
   },
   {
     q: "Do I have to approve everything?",

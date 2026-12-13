@@ -24,9 +24,9 @@ const archivo = Archivo({
 });
 
 export const metadata: Metadata = {
-  title: "FoundNearBy — Google Business Profile management for local businesses",
+  title: "FoundNearBy — Get found and chosen on Google",
   description:
-    "FoundNearBy looks after your Google Business Profile every week: it replies to reviews, writes posts, adds photos and keeps your profile complete. You approve each change.",
+    "Customers ask Google and AI where to go. FoundNearBy keeps your Google profile accurate, active and trusted, so you can rank higher and get chosen.",
 };
 
 /**

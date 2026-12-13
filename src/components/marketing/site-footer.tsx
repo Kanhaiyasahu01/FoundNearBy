@@ -12,7 +12,7 @@ export function SiteFooter() {
               FoundNearBy
             </p>
             <p className="mt-2 max-w-sm text-sm leading-relaxed">
-              Google Business Profile management for local businesses.
+              For every local business: an accurate, active and trusted Google profile, so nearby customers find you and choose you.
             </p>
           </div>
           <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">

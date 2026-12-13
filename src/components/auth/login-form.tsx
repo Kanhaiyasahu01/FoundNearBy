@@ -27,7 +27,7 @@ export async function LoginForm() {
         </Link>
         <div>
           <p className="poster text-[clamp(3.5rem,8vw,7.5rem)]" aria-hidden="true">
-            <span className="block">Get found.</span> <span className="block text-lime">Get visited.</span>
+            <span className="block">Get found.</span> <span className="block text-lime">Get chosen.</span>
           </p>
           <ul className="mt-8 hidden flex-col gap-3 lg:flex">
             {promises.map((item) => (
@@ -47,7 +47,7 @@ export async function LoginForm() {
         <div className="flex w-full max-w-md flex-col gap-4">
           <div className="mb-2">
             <h1 className="poster text-5xl text-ink md:text-6xl">Sign in</h1>
-            <p className="mt-3 text-brand-muted">Owner access for your local visibility workspace.</p>
+            <p className="mt-3 text-brand-muted">Keep your business easy to find and easy to trust.</p>
           </div>
 
           <DemoButton />

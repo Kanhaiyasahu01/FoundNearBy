@@ -10,7 +10,7 @@ import { PLANS } from "@/server/pricing/plans";
 
 export const metadata: Metadata = {
   title: "Pricing — FoundNearBy",
-  description: "Monthly Google profile management with optional website growth. Prices in Indian rupees.",
+  description: "Plans that keep your Google profile accurate, active and trusted, so local customers find and choose you. Prices in rupees.",
 };
 
 /** Public pricing page: the plans, then the full comparison. */
@@ -25,7 +25,7 @@ export default function PricingPage() {
               <span className="block">Simple plans.</span> <span className="block text-lime">Real work done.</span>
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-white/80 md:text-lg">
-              Keep your Google profile growing every month. You approve every change before it reaches Google. All prices are in Indian
+              Stay accurate, active and trusted on Google every month. You approve every change before it reaches Google. All prices are in Indian
               rupees, plus GST.
             </p>
             <p className="mx-auto mt-6 w-fit rounded-full border border-white/15 px-4 py-1.5 text-xs font-semibold text-lime">

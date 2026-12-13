@@ -18,9 +18,9 @@ export function SectionAudit() {
         <Container className="grid gap-12 md:grid-cols-[1.05fr_0.95fr] md:items-center md:gap-16">
           <div>
             <p className="text-sm font-semibold">Free, and takes a few minutes</p>
-            <h2 className="poster mt-3 text-6xl md:text-8xl">See how you look today.</h2>
+            <h2 className="poster mt-3 text-6xl md:text-8xl">See what customers see.</h2>
             <p className="mt-6 max-w-xl text-base leading-relaxed md:text-lg">
-              Start with a free audit of your business. When you connect your Google profile, FoundNearBy goes further: a Local
+              Start with a free audit and find what stops nearby customers from choosing you. When you connect your Google profile, FoundNearBy goes further: a Local
               Visibility Score from your live Google profile and a weekly plan of what to fix.
             </p>
             <PillLink href="/login" tone="forest" className="mt-8">

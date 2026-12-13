@@ -23,7 +23,8 @@ export function SectionShowcase() {
             <span className="block w-fit rounded-2xl bg-lime px-3 text-brand">A video.</span>
           </h2>
           <p className="mt-6 max-w-md text-base leading-relaxed text-brand-muted md:text-lg">
-            Turn a happy customer&apos;s words into something to share on WhatsApp and Instagram. Sample posters shown.
+            Reviews build trust. Turn a happy customer&apos;s words into something to share on WhatsApp and Instagram. Sample
+            posters shown.
           </p>
         </div>
 

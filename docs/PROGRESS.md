@@ -3,6 +3,7 @@
 
 - 2026-12-12: AI drafts failed with HTTP 402 (no credit, and no answer length limit). Calls now ask for at most 4,000 tokens and try a free model once on 402; a failed draft gets a card reply by name and rating.
 - 2026-12-13: AI asks Google's Gemini API first when `GEMINI_API_KEY` is set, then OpenRouter's free chain (flash-lite first: 3.8 flash took 39 s).
+- 2026-12-13: the hero story is four WebP stills with CSS crossfades (no video, no script); it fills the hero behind the headline ("They’re not better than you. Just easier to find."), each scene with its own pop-in caption; source pictures in `assets/` (gitignored), served files made by `scripts/hero-frames.mjs`. Prompt: docs/hero-video-prompt.md.
 - 2026-12-13: prices are in rupees (Essentials ₹999, Growth ₹2,499 a month, proposals), the same for Razorpay and Stripe. AI defaults to free Gemma 4 with a chain of free fallbacks, ending in OpenRouter's free router; a slow or unusable answer also moves to the next.
 - 2026-12-13: a new 4 or 5 star review (last 14 days) now suggests a poster or video in "To do now", with a switch on Home and Automation. On by default; nothing is posted.
 - 2026-12-12: "Enable automation" is now the first task in "To do now" after onboarding. It lists review replies, weekly posts and profile improvements, each with its own switch, plus "Enable all"; it stays until the owner taps Done or Not now (remembered in a cookie). 4-5 star replies send by themselves when on, everything else waits for approval.
@@ -21,3 +22,4 @@
 - Competitor analysis on Maps ranking, no extra DataForSEO calls. Local setting switched to the free sandbox to protect the test credit.
 - Product review fixes: review replies with fill-in blanks are blocked and stripped from drafts; one score on Home; plan line on Home and plan card without payment keys; shorter Tools page; landing page no longer names AI assistants.
 - Home now opens with the business that ranks above you (stars, reviews, one next step), from the stored scan.
+- 2026-12-13: public-page copy aligned to one message (every local business; accurate, active, trusted; found and chosen). Unused Next.js starter SVGs removed.
