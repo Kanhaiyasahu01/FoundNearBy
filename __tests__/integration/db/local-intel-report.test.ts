@@ -21,13 +21,13 @@ import { MARKET_IN } from "@tests/helpers/local-intel-fake/fixtures";
  */
 const mockRuntime: { current: unknown } = { current: null };
 jest.mock("@/server/local-intel-app/runtime", () => ({
-  LOCAL_INTEL_APP_REF: "localpilot",
+  LOCAL_INTEL_APP_REF: "foundnearby",
   getLocalIntelRuntime: () => mockRuntime.current,
 }));
 // Drawing a missing picture is queued after the page is sent, which needs a real request; here it is only recorded.
 jest.mock("@/server/local-intel-app/basemap-later", () => ({ queueMissingBasemaps: jest.fn() }));
 
-const APP = "localpilot";
+const APP = "foundnearby";
 const created: string[] = [];
 const END_OF_MONTH = new Date("2026-11-01T00:00:00Z");
 
@@ -256,7 +256,7 @@ describeWithTestDatabase("the monthly report's maps section (real Postgres)", ()
       const first = await loadMapsReport({ businessId: ref, before: END_OF_MONTH });
       if (first.state !== "ready") throw new Error("expected ready");
       const key = keyFor(first.keywords[0].latest);
-      await putBasemap(prisma, "localpilot", { key, svg: "<svg/>", attribution: "© OpenStreetMap", attributionUrl: "https://www.openstreetmap.org/copyright" });
+      await putBasemap(prisma, "foundnearby", { key, svg: "<svg/>", attribution: "© OpenStreetMap", attributionUrl: "https://www.openstreetmap.org/copyright" });
       try {
         queue.mockClear();
         const report = await loadMapsReport({ businessId: ref, before: END_OF_MONTH });
@@ -276,7 +276,7 @@ describeWithTestDatabase("the monthly report's maps section (real Postgres)", ()
       const first = await loadMapsReport({ businessId: ref, before: END_OF_MONTH });
       if (first.state !== "ready") throw new Error("expected ready");
       const oldKey = basemapKey(viewOfArea(areaOfRun(first.keywords[0].latest)), 0);
-      await putBasemap(prisma, "localpilot", { key: oldKey, svg: "<svg/>", attribution: "© OpenStreetMap", attributionUrl: "https://www.openstreetmap.org/copyright" });
+      await putBasemap(prisma, "foundnearby", { key: oldKey, svg: "<svg/>", attribution: "© OpenStreetMap", attributionUrl: "https://www.openstreetmap.org/copyright" });
       try {
         const report = await loadMapsReport({ businessId: ref, before: END_OF_MONTH });
         if (report.state !== "ready") throw new Error("expected ready");

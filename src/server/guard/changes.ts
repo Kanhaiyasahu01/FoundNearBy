@@ -16,7 +16,7 @@ export type ListingChangeView = {
   before: string | null;
   after: string | null;
   /** FoundNearBy sent it, or it was changed outside FoundNearBy. */
-  source: "LOCALPILOT" | "OUTSIDE";
+  source: "FOUNDNEARBY" | "OUTSIDE";
   status: "OPEN" | "ACKNOWLEDGED";
   detectedAt: Date;
   /** Recorded with its old value, so "Put back" (categories) or "Add back" (services) can be offered. */

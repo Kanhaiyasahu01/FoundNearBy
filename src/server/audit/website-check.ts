@@ -58,7 +58,7 @@ export async function checkWebsite(rawUrl: string): Promise<WebsiteCheckResult> 
       method: "GET",
       redirect: "follow",
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-      headers: { "User-Agent": "FoundNearByAudit/1.0 (+https://localpilot.app)" },
+      headers: { "User-Agent": "FoundNearByAudit/1.0" },
     });
 
     const https = url.protocol === "https:" || response.url.startsWith("https:");

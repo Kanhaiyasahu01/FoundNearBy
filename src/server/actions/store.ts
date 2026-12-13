@@ -209,6 +209,10 @@ export type ActionView = {
   photoHint: string | null;
   /** Why an agent reply waits for the owner even under automatic sending (too like an earlier reply, or an old review); null otherwise. */
   heldNote: string | null;
+  /** A review reply in another language: its name, and what the review and the draft say in English. Null otherwise. */
+  language?: string | null;
+  reviewEnglish?: string | null;
+  replyEnglish?: string | null;
   /** Topic of a local post (update, event, offer); null for every other kind. */
   topic: PostTopic | null;
   /** Owner-typed facts of an event or offer, labelled for display; empty otherwise. */
@@ -281,6 +285,9 @@ function toView(row: ActionRow): ActionView | null {
     needsPhoto: false,
     photoHint: null as string | null,
     heldNote: null as string | null,
+    language: null as string | null,
+    reviewEnglish: null as string | null,
+    replyEnglish: null as string | null,
     topic: null as PostTopic | null,
     postFacts: [] as PostFact[],
     button: null as { type: PostButton; url: string | null } | null,
@@ -311,7 +318,16 @@ function toView(row: ActionRow): ActionView | null {
       reviewerDisplayName: proposal.data.reviewerDisplayName,
       starRating: proposal.data.starRating,
       proposedBy: proposal.data.proposedBy,
-      heldNote: proposal.data.tooSimilar
+      language: proposal.data.language ?? null,
+      reviewEnglish: proposal.data.reviewEnglish ?? null,
+      // The meaning is of the AI draft, so it is dropped once the owner sends different words.
+      replyEnglish:
+        !approved.success || approved.data.reply === proposal.data.reply ? (proposal.data.replyEnglish ?? null) : null,
+      heldNote: proposal.data.holdReason === "language"
+        ? `This reply may not be in the customer's language${proposal.data.language ? ` (${proposal.data.language})` : ""}, so it waits for you to read it.`
+        : proposal.data.holdReason === "wording"
+          ? "Check the meaning of this reply before it goes: it may break a reply rule."
+          : proposal.data.tooSimilar
         ? "This reply sounds a lot like one you already sent, so it waits for you to read it first."
         : proposal.data.backlog
           ? "This is an older review. We draft a few of these a day, and you approve each one."

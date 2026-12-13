@@ -204,8 +204,8 @@ describe("attributeChange", () => {
   };
   const sent: SentByFoundNearBy[] = [{ field: "phone", value: "+917000000000" }];
 
-  it("says LOCALPILOT only when one of our sent actions explains the value Google shows now", () => {
-    expect(attributeChange("phone", remote, sent)).toBe("LOCALPILOT");
+  it("says FOUNDNEARBY only when one of our sent actions explains the value Google shows now", () => {
+    expect(attributeChange("phone", remote, sent)).toBe("FOUNDNEARBY");
   });
 
   it("says OUTSIDE when what we sent is not what Google shows (it was changed again)", () => {

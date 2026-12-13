@@ -54,7 +54,7 @@ describe("GET /api/local-intel/basemap/[key]", () => {
     const response = await call();
     expect(response.status).toBe(200);
     expect(await response.text()).toBe("<svg>map</svg>");
-    expect(stored).toHaveBeenCalledWith(expect.anything(), "localpilot", KEY);
+    expect(stored).toHaveBeenCalledWith(expect.anything(), "foundnearby", KEY);
   });
 
   it("serves it to an agency user too", async () => {

@@ -58,7 +58,7 @@ export type RecordResult = {
  *   baseline: nothing is reported, so a switch never floods the owner.
  * - Values are compared by key, so Google reformatting a phone or website is not
  *   a change.
- * - A change is "LOCALPILOT" only when one of our sent actions explains it;
+ * - A change is "FOUNDNEARBY" only when one of our sent actions explains it;
  *   everything else is "OUTSIDE" (Google does not say who edited).
  * - The snapshot swap checks its version, and each change has an idempotency key,
  *   so two overlapping runs record a change once.

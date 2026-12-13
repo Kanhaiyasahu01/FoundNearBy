@@ -54,7 +54,7 @@ next-env.d.ts
 /src/generated/prisma
 
 # Accidental empty npm artifacts
-/localpilot@0.1.0
+/foundnearby@0.1.0
 /next
 
 # Throwaway third-party reference clones (never import into src/)

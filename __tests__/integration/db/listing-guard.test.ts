@@ -198,7 +198,7 @@ describeWithTestDatabase("listing change guard (real database)", () => {
 
     const changes = await changesOf(businessId);
     expect(changes).toHaveLength(1);
-    expect(changes[0]).toMatchObject({ field: "phone", source: "LOCALPILOT" });
+    expect(changes[0]).toMatchObject({ field: "phone", source: "FOUNDNEARBY" });
   });
 
   it("a different listing starts a new baseline instead of flagging every field", async () => {

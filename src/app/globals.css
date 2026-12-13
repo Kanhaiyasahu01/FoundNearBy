@@ -292,6 +292,33 @@
   animation: story-pop 12s ease-out infinite;
 }
 
+/* The changing line under the hero headline: one promise at a time, rising into place. */
+@keyframes ticker-turn {
+  0% { opacity: 0; transform: translateY(0.9em); }
+  4%, 22% { opacity: 1; transform: none; }
+  26%, 100% { opacity: 0; transform: translateY(-0.9em); }
+}
+
+.ticker-line {
+  opacity: 0;
+  animation: ticker-turn 12s ease-out infinite;
+}
+
+/* The story's Pause button stops the line too. */
+section:has(.story input:checked) .ticker-line {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-line {
+    animation: none;
+  }
+
+  .ticker-line:first-child {
+    opacity: 1;
+  }
+}
+
 .story-picture {
   animation: story-zoom 12s linear infinite;
 }

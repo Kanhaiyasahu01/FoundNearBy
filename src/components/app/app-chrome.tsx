@@ -49,14 +49,20 @@ export function AppChrome({
             lets Home’s edge-bleed insight rail widen the page on phones. */}
         <SidebarInset className="min-w-0 overflow-x-clip bg-paper">
           {/* Same h-16 + border-sidebar-border as SidebarHeader so the corner joins cleanly. */}
-          <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-sidebar-border bg-sidebar px-4 pt-[env(safe-area-inset-top)] backdrop-blur sm:px-6 md:h-16 md:px-4">
+          <header className={`fnb-desktop-header sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-sidebar-border bg-sidebar px-4 pt-[env(safe-area-inset-top)] backdrop-blur sm:px-6 md:h-16 md:px-4`}>
             {/* Standard shadcn control: PanelLeft icon. Phones keep the logo + bottom tabs instead. */}
             <SidebarTrigger className="hidden size-9 md:inline-flex" />
+            <span className="hidden border-l border-line pl-4 text-sm font-semibold text-brand-muted lg:block">
+              Workspace
+            </span>
             <Link
               href="/"
-              className="font-display text-lg font-semibold tracking-tight text-ink md:hidden"
+              aria-label="FoundNearBy home"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl md:hidden"
             >
-              FoundNearBy
+              <span aria-hidden="true" className="flex size-10 items-center justify-center rounded-xl bg-brand text-sm font-semibold text-lime">
+                FN
+              </span>
             </Link>
             <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
               {businessSwitcher}
@@ -71,7 +77,7 @@ export function AppChrome({
               "pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-10"
             )}
           >
-            <div className="mx-auto w-full min-w-0 max-w-6xl">{children}</div>
+            <div className={`mx-auto w-full min-w-0 max-w-6xl fnb-desktop-workspace`}>{children}</div>
           </div>
           {bottomNav}
         </SidebarInset>

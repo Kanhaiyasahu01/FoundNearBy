@@ -273,7 +273,7 @@ model WebsiteSite {
 /// so anything FoundNearBy did not send is OUTSIDE (the owner on Google, a
 /// manager, an accepted customer suggestion, or Google itself).
 enum ListingChangeSource {
-  LOCALPILOT
+  FOUNDNEARBY @map("LOCALPILOT")
   OUTSIDE
 }
 

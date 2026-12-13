@@ -36,7 +36,7 @@ Constraints:
 4. **A baseline is silent, and tied to the listing.** The first look only stores the snapshot.
    A different `externalId` (for example moving from test data to real Google) resets the baseline
    instead of flagging every field.
-5. **Honest attribution.** A change is `LOCALPILOT` only when one of our own sent actions for that
+5. **Honest attribution.** A change is `FOUNDNEARBY` only when one of our own sent actions for that
    field (`SUBMITTED` or `VERIFIED` since the last snapshot) explains the value Google shows now.
    Everything else is `OUTSIDE`: the owner on Google, a manager, an accepted customer suggestion
    or Google. Name and address are never written by FoundNearBy, so they are always `OUTSIDE`.

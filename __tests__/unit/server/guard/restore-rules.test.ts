@@ -97,7 +97,7 @@ describe("canRestoreChange and old snapshots", () => {
   it("offers a restore only for outside categories or services changes recorded with their values", () => {
     const base = { source: "OUTSIDE", beforeData: data("a", []), afterData: data("a", ["b"]) };
     expect(canRestoreChange({ field: "categories", ...base })).toBe(true);
-    expect(canRestoreChange({ field: "categories", ...base, source: "LOCALPILOT" })).toBe(false);
+    expect(canRestoreChange({ field: "categories", ...base, source: "FOUNDNEARBY" })).toBe(false);
     expect(canRestoreChange({ field: "categories", ...base, beforeData: null })).toBe(false);
     expect(canRestoreChange({ field: "services", source: "OUTSIDE", beforeData: ["A"], afterData: [] })).toBe(true);
     expect(canRestoreChange({ field: "services", source: "OUTSIDE", beforeData: null, afterData: null })).toBe(false);

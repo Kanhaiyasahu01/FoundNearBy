@@ -1,0 +1,132 @@
+/* Report-only styles shared across screen sizes. Phone overrides below keep
+   the same visual language with compact cards and thumb-sized controls. */
+.fnb-report { --report-shadow: 0 4px 24px -16px color-mix(in oklab, var(--ink) 25%, transparent); }
+.fnb-report-heading { flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem; }
+.fnb-report-heading-kicker { display: flex; align-items: center; gap: .5rem; color: var(--brand-muted); font-size: .7rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+.fnb-report-heading h1 { margin-top: .65rem; color: var(--ink); font-family: var(--font-bricolage), ui-sans-serif, sans-serif; font-size: clamp(2rem, 3vw, 2.75rem); font-weight: 600; letter-spacing: -.045em; line-height: 1.15; }
+.fnb-report-heading > div > p:last-child { margin-top: .65rem; color: var(--brand-muted); font-size: .875rem; line-height: 1.6; }
+.fnb-report-monthly-link { display: inline-flex; min-height: 2.75rem; flex-shrink: 0; align-items: center; justify-content: center; gap: .5rem; padding: .65rem 1rem; border: 1px solid var(--line); border-radius: .85rem; background: var(--card); color: var(--ink); font-size: .75rem; font-weight: 600; }
+.fnb-report-monthly-link:hover { background: var(--paper-deep); }
+.fnb-report-toolbar { margin-top: 1.75rem; padding-block: .85rem; border-block: 1px solid var(--line); }
+.fnb-report-toolbar > nav:first-child { margin: 0; padding-bottom: 0; }
+.fnb-report-toolbar > nav:first-child a { border-radius: .7rem; border-color: transparent; background: transparent; color: var(--brand-muted); font-size: .75rem; }
+.fnb-report-toolbar > nav:first-child a[aria-current="page"] { background: var(--card); color: var(--ink); box-shadow: var(--report-shadow); border-color: var(--line); }
+.fnb-report-period { gap: .25rem; width: fit-content; padding: .25rem; border: 1px solid var(--line); border-radius: .85rem; background: var(--card); }
+.fnb-report-period a { min-height: 2.25rem; padding-inline: .85rem; border: 0; border-radius: .6rem; font-size: .7rem; }
+.fnb-report-period a:not([aria-current="page"]) { color: var(--brand-muted); background: transparent; }
+.fnb-report-overview { margin-top: 1.5rem; }
+.fnb-report-banner { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem; overflow: hidden; padding: 2rem; border: 1px solid color-mix(in oklab, var(--lime) 15%, var(--brand)); border-radius: 1.5rem; background: radial-gradient(ellipse at 100% 0%, #31553a 0%, transparent 65%), var(--brand); color: white; }
+.fnb-report-kicker { color: var(--lime); font-size: .65rem; font-weight: 600; text-transform: uppercase; letter-spacing: .16em; }
+.fnb-report-banner h2 { margin-top: .65rem; max-width: 40rem; font-family: var(--font-bricolage), ui-sans-serif, sans-serif; font-size: clamp(1.6rem, 2.5vw, 2.25rem); font-weight: 500; line-height: 1.2; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.fnb-report-banner-note { margin-top: .65rem; color: #c5d4c9; font-size: .8rem; line-height: 1.6; }
+.fnb-report-banner-link { display: inline-flex; min-height: 2.75rem; align-items: center; gap: .65rem; padding: .65rem 1rem; border: 1px solid #ffffff30; border-radius: .75rem; color: white; font-size: .75rem; font-weight: 600; background: #ffffff08; }
+.fnb-report-banner-link:hover { background: #ffffff18; }
+.fnb-report-period-label { position: absolute; top: 1rem; right: 1.25rem; color: #c5d4c9; font-size: .6rem; letter-spacing: .06em; }
+.fnb-report-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
+.fnb-report-metric { padding: 1.25rem; border: 1px solid var(--line); border-radius: 1.25rem; background: var(--card); box-shadow: var(--report-shadow); }
+.fnb-report-metric-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.fnb-report-metric dt { color: var(--brand-muted); font-size: .75rem; font-weight: 500; }
+.fnb-report-metric-icon { display: flex; width: 2.25rem; height: 2.25rem; align-items: center; justify-content: center; border-radius: .75rem; background: var(--paper-deep); color: var(--ink-soft); }
+.fnb-report-metric[data-tone="confirmed"] .fnb-report-metric-icon { background: var(--lime); color: var(--accent-ink); }
+.fnb-report-metric-value { margin-top: .75rem; font-family: var(--font-bricolage), ui-sans-serif, sans-serif; font-size: 2.75rem; font-weight: 600; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.fnb-report-metric-note { margin-top: .75rem; color: var(--brand-muted); font-size: .65rem; line-height: 1.5; }
+.fnb-report-side { display: grid; min-width: 0; gap: 1.5rem; }
+.fnb-report-details { display: grid; gap: 1.5rem; margin-top: 1.5rem; }
+.fnb-report-work, .fnb-report-reviews, .fnb-report-enquiries { margin-top: 0; min-width: 0; padding: 1.5rem; border: 1px solid var(--line); border-radius: 1.5rem; background: var(--card); box-shadow: var(--report-shadow); }
+.fnb-report-panel-heading { justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+.fnb-report-panel-heading h2, .fnb-report-reviews > h2, .fnb-report-enquiries > h2 { font-family: var(--font-bricolage), ui-sans-serif, sans-serif; font-size: 1.1rem; font-weight: 600; letter-spacing: -.02em; }
+.fnb-report-panel-heading p { margin-top: .25rem; color: var(--brand-muted); font-size: .75rem; }
+.fnb-report-panel-tag { padding: .35rem .65rem; border: 1px solid var(--line); border-radius: .5rem; color: var(--brand-muted); font-size: .6rem; white-space: nowrap; }
+.fnb-report-work > ul { gap: 1rem; }
+.fnb-report-work-item { padding: 1rem; border-radius: 1rem; background: color-mix(in oklab, var(--paper) 45%, var(--card)); }
+.fnb-report-work-title { display: flex; align-items: center; gap: .65rem; }
+.fnb-report-work-icon { width: 2rem; height: 2rem; align-items: center; justify-content: center; border-radius: .6rem; background: var(--card); color: var(--brand-muted); border: 1px solid var(--line); }
+.fnb-report-work-count { margin-left: auto; color: var(--ink); font-size: 1.2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.fnb-report-work-bar { height: .35rem; margin-top: 1rem; gap: 2px; overflow: hidden; border-radius: 1rem; background: var(--paper-deep); }
+.fnb-report-work-bar > span { background: #879a90; }
+.fnb-report-work-bar [data-status="Confirmed"] { background: #3d8b6e; }
+.fnb-report-work-bar [data-status="Sent, confirming"] { background: #7a9bce; }
+.fnb-report-work-bar [data-status="Needs you"] { background: #d7ad51; }
+.fnb-report-work-bar [data-status="Failed"] { background: #d9776a; }
+.fnb-report-work-item > ul { gap: .75rem; }
+.fnb-report-reviews > div { border: 0; padding: .5rem 0 0; background: transparent; }
+.fnb-report-reviews > div > ul { margin-top: 1.5rem; gap: .8rem; }
+.fnb-report-reviews > div > ul > li > span:nth-child(2) > span { background: #3d8b6e; }
+.fnb-report-reviews > div > div > div > p:first-child { margin-top: .75rem; font-size: 3rem; font-family: var(--font-bricolage), ui-sans-serif, sans-serif; letter-spacing: -.04em; }
+.fnb-report-enquiries > ul { padding: 1rem 0 0; border: 0; gap: 1.5rem; }
+.fnb-report-enquiries > ul > li > span { display: block; margin-bottom: .35rem; font-size: 2rem; font-family: var(--font-bricolage), ui-sans-serif, sans-serif; }
+.fnb-report-discovery { display: grid; gap: 1.5rem; margin-top: 1.5rem; }
+.fnb-report-google, .fnb-report-search { min-width: 0; }
+.fnb-report-google > *, .fnb-report-search > * { margin-top: 0; width: 100%; padding: 1.5rem; min-height: 100%; box-shadow: var(--report-shadow); }
+.fnb-report-google dl { gap: .75rem; margin-top: 1rem; }
+.fnb-report-google dd { margin-top: .35rem; font-family: var(--font-bricolage), ui-sans-serif, sans-serif; font-size: 1.75rem; }
+.fnb-report-google dt { font-size: .75rem; }
+.fnb-report-search h2, .fnb-report-google h3 { white-space: normal; font-size: 1rem; font-family: var(--font-bricolage), ui-sans-serif, sans-serif; }
+.fnb-report-google > div > div:first-child p { white-space: normal; }
+.fnb-report-footnote { align-items: flex-start; gap: .5rem; margin-top: 1.5rem; color: var(--brand-muted); font-size: .65rem; line-height: 1.7; }
+
+@media (min-width: 64rem) {
+  .fnb-report-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .fnb-report-work > ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fnb-report-heading { align-items: end; }
+  .fnb-report-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .fnb-report-period { margin-top: 0; }
+  .fnb-report-details { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; }
+  .fnb-report-side { display: grid; min-width: 0; gap: 1.5rem; }
+  .fnb-report-discovery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+
+@media (max-width: 47.999rem) {
+  .fnb-report-heading { gap: .75rem; }
+  .fnb-report-heading-kicker { font-size: .6rem; letter-spacing: .12em; }
+  .fnb-report-heading h1 { margin-top: .5rem; font-size: 1.8rem; }
+  .fnb-report-heading > div > p:last-child { margin-top: .5rem; font-size: .8rem; line-height: 1.5; }
+  /* Monthly is already a primary report tab; avoid a duplicate action here. */
+  .fnb-report-monthly-link { display: none; }
+  .fnb-report-toolbar { margin-top: 1.25rem; padding-block: .75rem; }
+  .fnb-report-toolbar > nav:first-child { overflow: visible; padding-inline: 0; }
+  .fnb-report-toolbar > nav:first-child > ul { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .fnb-report-toolbar > nav:first-child a { display: flex; min-height: 2.75rem; padding-inline: .5rem; justify-content: center; font-size: .75rem; border-color: var(--line); background: var(--card); }
+  .fnb-report-toolbar > nav:first-child a[aria-current="page"] { border-color: var(--brand); background: var(--brand); color: var(--lime); }
+  .fnb-report-period { display: grid; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: .75rem; }
+  .fnb-report-period a { justify-content: center; min-height: 2.75rem; padding-inline: .25rem; font-size: .75rem; }
+  .fnb-report-overview { margin-top: 1rem; }
+  .fnb-report-banner { gap: 1rem; padding: 1.25rem; border-radius: 1.25rem; }
+  .fnb-report-kicker { font-size: .55rem; letter-spacing: .12em; }
+  .fnb-report-banner h2 { margin-top: .5rem; font-size: 1.4rem; line-height: 1.2; }
+  .fnb-report-banner-note { margin-top: .5rem; font-size: .75rem; line-height: 1.5; }
+  .fnb-report-banner-link { min-height: 2.75rem; width: 100%; justify-content: space-between; padding-inline: .875rem; }
+  .fnb-report-period-label { display: none; }
+  .fnb-report-metrics { gap: .625rem; margin-top: .75rem; }
+  .fnb-report-metric { min-width: 0; padding: 1rem .875rem; border-radius: 1rem; }
+  .fnb-report-metric-top { min-height: 2rem; align-items: start; gap: .4rem; }
+  .fnb-report-metric dt { font-size: .7rem; line-height: 1.4; }
+  .fnb-report-metric-top > span:first-child { flex: 1; min-width: 0; }
+  .fnb-report-metric-icon { width: 1.625rem; height: 1.625rem; flex-shrink: 0; border-radius: .5rem; }
+  .fnb-report-metric-icon > svg { width: 1rem; height: 1rem; }
+  .fnb-report-metric-value { margin-top: .625rem; font-size: 2rem; overflow-wrap: anywhere; }
+  .fnb-report-metric-note { min-height: 2rem; margin-top: .5rem; font-size: .65rem; line-height: 1.5; }
+  .fnb-report-details, .fnb-report-discovery { gap: 1rem; margin-top: 1rem; }
+  .fnb-report-side { display: grid; gap: 1rem; min-width: 0; }
+  .fnb-report-work, .fnb-report-reviews, .fnb-report-enquiries { padding: 1rem; border-radius: 1.25rem; }
+  .fnb-report-panel-heading { gap: .5rem; margin-bottom: 1rem; }
+  .fnb-report-panel-heading h2, .fnb-report-reviews > h2, .fnb-report-enquiries > h2 { font-size: 1rem; }
+  .fnb-report-panel-heading p { font-size: .7rem; }
+  .fnb-report-panel-tag { padding: .3rem .5rem; font-size: .55rem; }
+  .fnb-report-work > ul { gap: .625rem; }
+  .fnb-report-work-item { padding: .875rem; }
+  .fnb-report-work-item > ul { column-gap: .875rem; row-gap: .25rem; }
+  .fnb-report-work-count { font-size: 1.125rem; }
+  .fnb-report-work-title p { min-width: 0; font-size: .8rem; }
+  .fnb-report-work-bar { margin-top: .75rem; }
+  .fnb-report-reviews > div > ul { margin-top: 1.25rem; gap: .65rem; }
+  .fnb-report-reviews > div > div > div > p:first-child { font-size: 2.5rem; }
+  .fnb-report-enquiries > ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  .fnb-report-google > *, .fnb-report-search > * { padding: 1rem; border-radius: 1.25rem; }
+  .fnb-report-google > section { border: 1px solid var(--line); background: var(--card); }
+  .fnb-report-google dd { font-size: 1.5rem; }
+  .fnb-report-google dt { font-size: .7rem; }
+  .fnb-report-search h2, .fnb-report-google h3 { font-size: .9rem; }
+  .fnb-report-footnote { margin-top: 1rem; font-size: .65rem; }
+}

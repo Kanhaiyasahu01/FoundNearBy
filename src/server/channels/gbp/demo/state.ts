@@ -26,6 +26,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const REVIEWS: readonly [string, GbpStarRating, number, string, string | null][] = [
   ["Priya Nair", 5, 1, "Dr. Mehta explained every step and the root canal did not hurt at all. Very clean clinic.", null],
   ["Daniel Brooks", 2, 2, "I waited 45 minutes past my appointment time and nobody told me why.", null],
+  ["Neha Sharma", 5, 3, "बहुत अच्छा अनुभव रहा। स्टाफ़ बहुत विनम्र है और जगह एकदम साफ़-सुथरी है।", null],
+  ["Amit Verma", 2, 3, "Bahut der tak wait karna pada aur staff ne kuch bataya bhi nahi.", null],
   ["Ananya Rao", 5, 4, "Took my 6 year old for her first visit. The staff were so patient with her.", null],
   ["Marcus Lee", 4, 6, "Good cleaning and fair price. Parking is a bit difficult.", null],
   ["Sofia Alvarez", 1, 9, "Called three times about a billing mistake and have not had a call back.", null],

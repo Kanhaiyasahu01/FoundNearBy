@@ -4,7 +4,15 @@ import { HeroStory } from "@/components/marketing/hero-story";
 import { PillLink } from "@/components/marketing/pill-link";
 import { Container } from "@/components/layout/container";
 
-const trustPoints = ["You approve every change", "English, Hindi or Hinglish", "Free audit to start"] as const;
+/** The promises that take turns under the headline, three seconds each (see `.ticker` in globals.css). */
+const promises = [
+  "Get found. Get chosen.",
+  "2-minute set-up. We do the rest.",
+  "Replies in your customer’s language.",
+  "Your Google profile, kept active.",
+] as const;
+
+const trustPoints = ["You approve every change", "Hindi, Tamil, Marathi and more", "Free audit to start"] as const;
 
 /** The first screen: one promise, two ways in, and the story behind it. */
 export function Hero() {
@@ -23,7 +31,16 @@ export function Hero() {
             <span className="block text-lime">Just easier to find.</span>
           </h1>
 
-          <p className="mt-5 max-w-md text-base leading-relaxed text-white/80 md:text-lg">
+          <ul className="ticker mt-5 grid font-display text-xl font-semibold text-white md:text-2xl">
+            {promises.map((promise, index) => (
+              <li key={promise} className="ticker-line col-start-1 row-start-1 flex items-center gap-3" style={{ animationDelay: `${index * 3}s` }}>
+                <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-lime" />
+                {promise}
+              </li>
+            ))}
+          </ul>
+
+          <p className="mt-3 max-w-md text-base leading-relaxed text-white/80 md:text-lg">
             Customers ask Google and AI where to go. FoundNearBy keeps your Google profile accurate, active and trusted, so
             you can rank higher and get chosen.
           </p>

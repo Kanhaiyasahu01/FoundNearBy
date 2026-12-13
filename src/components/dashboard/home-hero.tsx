@@ -43,7 +43,7 @@ export function HomeHero({ businessName, category, place, contact, score, tiles,
   const ChangeIcon = score.change && score.change.delta < 0 ? TrendingDownIcon : TrendingUpIcon;
 
   return (
-    <section className="min-w-0 max-w-full overflow-hidden rounded-3xl bg-brand p-4 text-white sm:p-5 xl:p-6">
+    <section className={`min-w-0 max-w-full overflow-hidden rounded-3xl bg-brand p-4 text-white sm:p-5 xl:p-6 fnb-desktop-hero`}>
       <div className="flex items-start justify-between gap-3 sm:gap-4">
         <div className="min-w-0">
           <h2 className="line-clamp-2 font-display text-xl leading-tight font-semibold">{businessName}</h2>

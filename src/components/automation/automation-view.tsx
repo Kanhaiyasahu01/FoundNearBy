@@ -104,46 +104,49 @@ export async function AutomationView({
         </p>
       ) : null}
 
-      <div className="mt-6">
-        <AutomationCard />
-      </div>
+      <div className="fnb-desktop-automationGrid">
+        <div className="mt-6">
+          <AutomationCard />
+        </div>
 
-      <div id="review-rules" className="scroll-mt-24">
-        <Suspense fallback={<ReviewRulesCardSkeleton />}>
-          <ReviewRulesCard />
-        </Suspense>
-      </div>
-
-      <div id="promos" className="scroll-mt-24">
-        <Suspense fallback={null}>
-          <PromoSuggestionsCard businessId={workspace.business.id} />
-        </Suspense>
-      </div>
-
-      {postsSupported ? (
-        <div id="post-autopilot" className="scroll-mt-24">
-          <Suspense fallback={<PostAutopilotCardSkeleton />}>
-            <PostAutopilotCard businessId={workspace.business.id} />
+        <div id="review-rules" className="scroll-mt-24">
+          <Suspense fallback={<ReviewRulesCardSkeleton />}>
+            <ReviewRulesCard />
           </Suspense>
         </div>
-      ) : null}
 
-      <div id="profile-improvements" className="scroll-mt-24">
-        <Suspense fallback={<ProfileImprovementsCardSkeleton />}>
-          <ProfileImprovementsCard businessId={workspace.business.id} />
-        </Suspense>
-      </div>
+        <div id="promos" className="scroll-mt-24">
+          <Suspense fallback={null}>
+            <PromoSuggestionsCard businessId={workspace.business.id} />
+          </Suspense>
+        </div>
 
-      <div id="website-suggestions" className="scroll-mt-24">
-        <Suspense fallback={<WebsiteSuggestionsCardSkeleton />}>
-          <WebsiteSuggestionsCard businessId={workspace.business.id} />
-        </Suspense>
-      </div>
+        {postsSupported ? (
+          <div id="post-autopilot" className="scroll-mt-24">
+            <Suspense fallback={<PostAutopilotCardSkeleton />}>
+              <PostAutopilotCard businessId={workspace.business.id} />
+            </Suspense>
+          </div>
+        ) : null}
 
-      <div id="pilot" className="scroll-mt-24">
-        <Suspense fallback={<PilotCardSkeleton />}>
-          <PilotCard businessId={workspace.business.id} />
-        </Suspense>
+        <div id="profile-improvements" className="scroll-mt-24">
+          <Suspense fallback={<ProfileImprovementsCardSkeleton />}>
+            <ProfileImprovementsCard businessId={workspace.business.id} />
+          </Suspense>
+        </div>
+
+        <div id="website-suggestions" className="scroll-mt-24">
+          <Suspense fallback={<WebsiteSuggestionsCardSkeleton />}>
+            <WebsiteSuggestionsCard businessId={workspace.business.id} />
+          </Suspense>
+        </div>
+
+        <div id="pilot" className="scroll-mt-24">
+          <Suspense fallback={<PilotCardSkeleton />}>
+            <PilotCard businessId={workspace.business.id} />
+          </Suspense>
+        </div>
+
       </div>
 
       <section className="mt-8">

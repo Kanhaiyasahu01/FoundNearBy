@@ -21,7 +21,7 @@ import { MARKET_IN } from "@tests/helpers/local-intel-fake/fixtures";
  */
 const mockRuntime: { current: unknown } = { current: null };
 jest.mock("@/server/local-intel-app/runtime", () => ({
-  LOCAL_INTEL_APP_REF: "localpilot",
+  LOCAL_INTEL_APP_REF: "foundnearby",
   getLocalIntelRuntime: () => mockRuntime.current,
 }));
 jest.mock("@/server/local-intel-app/auto-setup", () => ({ ensureSubjectFromGoogle: jest.fn() }));
@@ -41,7 +41,7 @@ function subjectRefWithLateDay(): string {
 
 function subjectFor(subjectRef: string): SubjectRecord {
   return {
-    appRef: "localpilot",
+    appRef: "foundnearby",
     subjectRef,
     placeId: "ChIJagentplace0001",
     lat: MARKET_IN.center.lat,
@@ -70,7 +70,7 @@ function useRuntime(overrides: Record<string, unknown> = {}) {
 }
 
 async function runsOf(subjectRef: string) {
-  return prisma.localIntelRun.findMany({ where: { appRef: "localpilot", subjectRef }, orderBy: { createdAt: "asc" } });
+  return prisma.localIntelRun.findMany({ where: { appRef: "foundnearby", subjectRef }, orderBy: { createdAt: "asc" } });
 }
 
 describeWithTestDatabase("the AI agent's monthly Maps ranking scan (real Postgres)", () => {
@@ -81,7 +81,7 @@ describeWithTestDatabase("the AI agent's monthly Maps ranking scan (real Postgre
   });
 
   afterAll(async () => {
-    for (const ref of created) await deleteSubjectData(prisma, "localpilot", ref);
+    for (const ref of created) await deleteSubjectData(prisma, "foundnearby", ref);
     await prisma.$disconnect();
   });
 
@@ -116,7 +116,7 @@ describeWithTestDatabase("the AI agent's monthly Maps ranking scan (real Postgre
   it("then waits for the subject's day of the month before the next scan", async () => {
     const { ref } = await newSubject();
     await queueMapsRanking(ref, onDay(ref, 10));
-    await prisma.localIntelRun.updateMany({ where: { appRef: "localpilot", subjectRef: ref }, data: { status: "SUCCEEDED", settledAt: new Date(), finishedAt: new Date() } });
+    await prisma.localIntelRun.updateMany({ where: { appRef: "foundnearby", subjectRef: ref }, data: { status: "SUCCEEDED", settledAt: new Date(), finishedAt: new Date() } });
     enqueue.mockClear();
     await queueMapsRanking(ref, new Date(Date.UTC(2026, 11, staggerDay(ref) - 1, 6)));
     expect(await runsOf(ref)).toHaveLength(2);
@@ -137,7 +137,7 @@ describeWithTestDatabase("the AI agent's monthly Maps ranking scan (real Postgre
   it("scans again the next month", async () => {
     const { ref } = await newSubject();
     await queueMapsRanking(ref, onDay(ref, 10));
-    await prisma.localIntelRun.updateMany({ where: { appRef: "localpilot", subjectRef: ref }, data: { status: "SUCCEEDED", settledAt: new Date(), finishedAt: new Date() } });
+    await prisma.localIntelRun.updateMany({ where: { appRef: "foundnearby", subjectRef: ref }, data: { status: "SUCCEEDED", settledAt: new Date(), finishedAt: new Date() } });
     await queueMapsRanking(ref, onDay(ref, 11));
     expect(await runsOf(ref)).toHaveLength(4);
   });
@@ -145,7 +145,7 @@ describeWithTestDatabase("the AI agent's monthly Maps ranking scan (real Postgre
   it("tries again the next day when a scan failed before anything was bought", async () => {
     const { ref } = await newSubject();
     await queueMapsRanking(ref, onDay(ref));
-    await prisma.localIntelRun.updateMany({ where: { appRef: "localpilot", subjectRef: ref }, data: { status: "FAILED", chargedMicroUsd: 0, settledAt: new Date(), finishedAt: new Date() } });
+    await prisma.localIntelRun.updateMany({ where: { appRef: "foundnearby", subjectRef: ref }, data: { status: "FAILED", chargedMicroUsd: 0, settledAt: new Date(), finishedAt: new Date() } });
     enqueue.mockClear();
     await queueMapsRanking(ref, new Date(onDay(ref).getTime() + 86_400_000));
     expect(await runsOf(ref)).toHaveLength(4);
@@ -184,38 +184,38 @@ describeWithTestDatabase("the AI agent's monthly Maps ranking scan (real Postgre
     const at = (day: number, month = 11) => new Date(Date.UTC(2026, month, day, 6, 0, 0));
     /** The real setup always returns the subject as stored now, so the stub must too once the day has changed. */
     const refreshSetup = async (ref: string) => {
-      const subject = await getSubject(prisma, "localpilot", ref);
+      const subject = await getSubject(prisma, "foundnearby", ref);
       setup.mockResolvedValue({ ok: true, created: false, subject: subject as SubjectRecord });
     };
 
     it("stores the chosen day, reads it back, and goes back to the staggered day when it is cleared", async () => {
       const { ref } = await newSubject();
-      expect((await getSubject(prisma, "localpilot", ref))?.scanDay).toBeNull();
-      expect(await setScanDay(prisma, "localpilot", ref, 14)).toBe(true);
-      expect((await getSubject(prisma, "localpilot", ref))?.scanDay).toBe(14);
-      expect(await setScanDay(prisma, "localpilot", ref, null)).toBe(true);
-      expect((await getSubject(prisma, "localpilot", ref))?.scanDay).toBeNull();
+      expect((await getSubject(prisma, "foundnearby", ref))?.scanDay).toBeNull();
+      expect(await setScanDay(prisma, "foundnearby", ref, 14)).toBe(true);
+      expect((await getSubject(prisma, "foundnearby", ref))?.scanDay).toBe(14);
+      expect(await setScanDay(prisma, "foundnearby", ref, null)).toBe(true);
+      expect((await getSubject(prisma, "foundnearby", ref))?.scanDay).toBeNull();
     });
 
     it("refuses a day that is not a whole number from 1 to 28, and changes nothing", async () => {
       const { ref } = await newSubject();
-      await setScanDay(prisma, "localpilot", ref, 9);
-      for (const bad of [0, 29, 31, -1, 2.5, Number.NaN]) await expect(setScanDay(prisma, "localpilot", ref, bad)).rejects.toBeInstanceOf(RangeError);
-      expect((await getSubject(prisma, "localpilot", ref))?.scanDay).toBe(9);
+      await setScanDay(prisma, "foundnearby", ref, 9);
+      for (const bad of [0, 29, 31, -1, 2.5, Number.NaN]) await expect(setScanDay(prisma, "foundnearby", ref, bad)).rejects.toBeInstanceOf(RangeError);
+      expect((await getSubject(prisma, "foundnearby", ref))?.scanDay).toBe(9);
     });
 
     it("says false for a business with no setup, and never touches another app's subject", async () => {
-      expect(await setScanDay(prisma, "localpilot", `nobody_${randomUUID()}`, 10)).toBe(false);
+      expect(await setScanDay(prisma, "foundnearby", `nobody_${randomUUID()}`, 10)).toBe(false);
       const { ref } = await newSubject();
       expect(await setScanDay(prisma, "another-app", ref, 10)).toBe(false);
-      expect((await getSubject(prisma, "localpilot", ref))?.scanDay).toBeNull();
+      expect((await getSubject(prisma, "foundnearby", ref))?.scanDay).toBeNull();
     });
 
     it("is kept when the settings are saved again, so re-running setup from Google never undoes the owner's choice", async () => {
       const { ref, subject } = await newSubject();
-      await setScanDay(prisma, "localpilot", ref, 20);
+      await setScanDay(prisma, "foundnearby", ref, 20);
       await upsertSubject(prisma, { ...subject, keywords: ["pharmacy", "chemist"], radiusM: 3_000 });
-      const after = await getSubject(prisma, "localpilot", ref);
+      const after = await getSubject(prisma, "foundnearby", ref);
       expect(after).toMatchObject({ scanDay: 20, radiusM: 3_000 });
     });
 
@@ -223,8 +223,8 @@ describeWithTestDatabase("the AI agent's monthly Maps ranking scan (real Postgre
     async function scannedLastMonth(day: number) {
       const { ref } = await newSubject();
       await queueMapsRanking(ref, at(15, 10));
-      await prisma.localIntelRun.updateMany({ where: { appRef: "localpilot", subjectRef: ref }, data: { status: "SUCCEEDED", settledAt: new Date(), finishedAt: new Date() } });
-      await setScanDay(prisma, "localpilot", ref, day);
+      await prisma.localIntelRun.updateMany({ where: { appRef: "foundnearby", subjectRef: ref }, data: { status: "SUCCEEDED", settledAt: new Date(), finishedAt: new Date() } });
+      await setScanDay(prisma, "foundnearby", ref, day);
       await refreshSetup(ref);
       enqueue.mockClear();
       return ref;
@@ -248,7 +248,7 @@ describeWithTestDatabase("the AI agent's monthly Maps ranking scan (real Postgre
 
     it("does not hold the very first scan back for the chosen day", async () => {
       const { ref } = await newSubject();
-      await setScanDay(prisma, "localpilot", ref, 25);
+      await setScanDay(prisma, "foundnearby", ref, 25);
       await refreshSetup(ref);
       await queueMapsRanking(ref, at(2));
       expect(await runsOf(ref)).toHaveLength(2);
@@ -256,10 +256,10 @@ describeWithTestDatabase("the AI agent's monthly Maps ranking scan (real Postgre
 
     it("still scans once a month however the day is changed", async () => {
       const { ref } = await newSubject();
-      await setScanDay(prisma, "localpilot", ref, 5);
+      await setScanDay(prisma, "foundnearby", ref, 5);
       await refreshSetup(ref);
       await queueMapsRanking(ref, at(6));
-      await setScanDay(prisma, "localpilot", ref, 8);
+      await setScanDay(prisma, "foundnearby", ref, 8);
       await refreshSetup(ref);
       await queueMapsRanking(ref, at(9));
       expect(await runsOf(ref)).toHaveLength(2);

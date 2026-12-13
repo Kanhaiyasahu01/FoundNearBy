@@ -10,5 +10,5 @@ type ToolsShellProps = {
  * tools first (ADR 0034).
  */
 export function ToolsShell({ children }: ToolsShellProps) {
-  return <div className="w-full min-w-0">{children}</div>;
+  return <div data-tools-outlet className="w-full min-w-0">{children}</div>;
 }

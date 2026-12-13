@@ -1,7 +1,9 @@
+import "@/components/reports/reports.css";
+import { ArrowUpRightIcon, BarChart3Icon, CalendarDaysIcon, CameraIcon, FileTextIcon, MessageSquareIcon, ShieldCheckIcon, SlidersHorizontalIcon } from "lucide-react";
+import { ReportOverview } from "@/components/reports/report-overview";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { PageIntro } from "@/components/app/page-intro";
 import {
   PerformanceCard,
   PerformanceCardSkeleton,
@@ -43,16 +45,28 @@ type ReportsViewProps = {
 /** One kind of work with an honest breakdown of how far it got. */
 function LineRow({ line }: { line: ActivityLine }) {
   const parts: { label: string; value: number; tone?: string }[] = [
-    { label: "Confirmed", value: line.confirmed, tone: "text-accent-ink" },
+    { label: "Confirmed", value: line.confirmed, tone: "text-emerald-700 dark:text-emerald-400" },
     { label: "Sent, confirming", value: line.sent },
     { label: "Queued", value: line.queued },
-    { label: "Needs you", value: line.waiting, tone: "text-amber-800" },
+    { label: "Needs you", value: line.waiting, tone: "text-amber-800 dark:text-amber-300" },
     { label: "Failed", value: line.failed, tone: "text-red-700 dark:text-red-300" },
   ].filter((p) => p.value > 0);
 
+  const total = parts.reduce((sum, part) => sum + part.value, 0);
+  const Icon = { replies: MessageSquareIcon, posts: FileTextIcon, profile: SlidersHorizontalIcon, photos: CameraIcon }[line.key];
+
   return (
-    <li className="rounded-2xl border border-line bg-card px-4 py-3">
-      <p className="text-sm font-semibold text-ink">{line.label}</p>
+    <li className="fnb-report-work-item rounded-2xl border border-line bg-card px-4 py-3">
+      <div className="fnb-report-work-title">
+        <span className="fnb-report-work-icon flex"><Icon aria-hidden className="size-5" /></span>
+        <p className="text-sm font-semibold text-ink">{line.label}</p>
+        <span className="fnb-report-work-count block" aria-label={`${total} tracked items`}>{total}</span>
+      </div>
+      {total > 0 ? (
+        <div className="fnb-report-work-bar flex" aria-hidden="true">
+          {parts.map((part) => <span key={part.label} data-status={part.label} style={{ width: `${part.value / total * 100}%` }} />)}
+        </div>
+      ) : null}
       {parts.length === 0 ? (
         <p className="mt-1 text-xs text-brand-muted">Nothing in this period.</p>
       ) : (
@@ -88,7 +102,7 @@ function ReviewsSection({
   const change = analytics.ratingChange;
 
   return (
-    <section className="mt-8">
+    <section className="fnb-report-reviews mt-8">
       <h2 className="font-display text-lg font-semibold text-ink">Reviews</h2>
       {analytics.total === 0 ? (
         <p className="mt-3 rounded-2xl border border-dashed border-line px-4 py-4 text-sm text-brand-muted">
@@ -200,106 +214,131 @@ export async function ReportsView({ searchParams }: ReportsViewProps = {}) {
     enquiryStats.byStatus.find((r) => r.status === "NEW")?.count ?? 0;
 
   return (
-    <div className="mx-auto w-full max-w-2xl">
-      <PageIntro
-        eyebrow="Reports"
-        title="What FoundNearBy did"
-        description="Counted from your approvals and sends. Only work we read back from Google counts as confirmed."
-      />
-      <ReportsNav active="activity" />
+    <div className="fnb-report mx-auto w-full max-w-2xl">
+      <header className="fnb-report-heading flex">
+        <div>
+          <p className="fnb-report-heading-kicker"><BarChart3Icon aria-hidden className="size-4" /> Reports & insights</p>
+          <h1>Your business report</h1>
+          <p>A clear view of what happened, what&apos;s working, and what needs you.</p>
+        </div>
+        <Link href="/tools/updates?kind=monthly" className="fnb-report-monthly-link">
+          <CalendarDaysIcon aria-hidden className="size-4" /> Monthly report <ArrowUpRightIcon aria-hidden className="size-4" />
+        </Link>
+      </header>
+      <div className="fnb-report-toolbar">
+        <ReportsNav active="activity" />
 
-      <nav aria-label="Report period" className="mt-4 flex gap-2">
-        {REPORT_RANGES.map((r) => (
-          <Link
-            key={r}
-            href={`/tools/reports?range=${r}`}
-            aria-current={r === range ? "page" : undefined}
-            className={cn(
-              "inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold transition active:scale-95",
-              r === range
-                ? "bg-brand text-lime"
-                : "border border-line bg-card text-ink"
-            )}
-          >
-            {REPORT_RANGE_LABEL[r]}
-          </Link>
-        ))}
-      </nav>
+        <nav aria-label="Report period" className="fnb-report-period mt-4 flex gap-2">
+          {REPORT_RANGES.map((r) => (
+            <Link
+              key={r}
+              href={`/tools/reports?range=${r}`}
+              aria-current={r === range ? "page" : undefined}
+              className={cn(
+                "inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold transition active:scale-95",
+                r === range
+                  ? "bg-brand text-lime"
+                  : "border border-line bg-card text-ink"
+              )}
+            >
+              {REPORT_RANGE_LABEL[r]}
+            </Link>
+          ))}
+        </nav>
 
-      <section className="mt-6">
-        {isEmptyReport(report) ? (
-          <p className="rounded-2xl border border-dashed border-line px-4 py-4 text-sm text-brand-muted">
-            No activity {phrase} yet. Drafts, replies and posts
-            show up here as soon as you approve them.
-          </p>
-        ) : (
-          <>
-            <ul className="flex flex-col gap-2">
-              {report.lines.map((line) => (
-                <LineRow key={line.key} line={line} />
-              ))}
-            </ul>
-            <p className="mt-3 text-xs text-brand-muted">
-              Sent to Google: {report.ownerApproved} approved by you,{" "}
-              {report.autoApproved} by autopilot under your rules.
+      </div>
+
+      <ReportOverview businessName={workspace.business.name} report={report} reviews={reviewAnalytics} range={range} />
+
+      <div className="fnb-report-details">
+        <section className="fnb-report-work mt-6">
+          <div className="fnb-report-panel-heading flex">
+            <div><h2>Work, in detail</h2><p>Every action and where it stands.</p></div>
+            <span className="fnb-report-panel-tag">{REPORT_RANGE_LABEL[range]}</span>
+          </div>
+          {isEmptyReport(report) ? (
+            <p className="rounded-2xl border border-dashed border-line px-4 py-4 text-sm text-brand-muted">
+              No activity {phrase} yet. Drafts, replies and posts
+              show up here as soon as you approve them.
             </p>
-          </>
-        )}
-      </section>
-
-      <ReviewsSection analytics={reviewAnalytics} range={range} />
-
-      <section className="mt-8">
-        <h2 className="font-display text-lg font-semibold text-ink">
-          Enquiries
-        </h2>
-        {enquiryTotal === 0 && enquiryStats.whatsappClicks === 0 ? (
-          <p className="mt-3 rounded-2xl border border-dashed border-line px-4 py-4 text-sm text-brand-muted">
-            No form enquiries or WhatsApp taps {phrase}. A tap
-            is not counted as a lead.
-          </p>
-        ) : (
-          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 rounded-2xl border border-line bg-card px-4 py-3 text-xs text-brand-muted">
-            <li>
-              <span className="text-base font-semibold tabular-nums text-ink">
-                {enquiryTotal}
-              </span>{" "}
-              form enquir{enquiryTotal === 1 ? "y" : "ies"}
-              {enquiryNew > 0 ? ` (${enquiryNew} new)` : ""}
-            </li>
-            <li>
-              <span className="text-base font-semibold tabular-nums text-ink">
-                {enquiryStats.whatsappClicks}
-              </span>{" "}
-              WhatsApp tap{enquiryStats.whatsappClicks === 1 ? "" : "s"}
-            </li>
-          </ul>
-        )}
-      </section>
-
-      {/* Google's own numbers: whole days up to yesterday. Google reports them a few days late, so "Today" has none
-          and says so, instead of showing zeros that would read as "nobody found you". */}
-      {reportRangeDays(range) === null ? (
-        <section className="mt-8">
-          <h2 className="font-display text-lg font-semibold text-ink">Customers on Google</h2>
-          <p className="mt-3 rounded-2xl border border-dashed border-line px-4 py-4 text-sm text-brand-muted">
-            Google shows how many people called, asked for directions or visited your website after a delay of a
-            few days, so there are no numbers for today yet. Open{" "}
-            <Link href="/tools/reports?range=7" className="font-semibold text-ink underline">
-              Last 7 days
-            </Link>{" "}
-            to see them.
-          </p>
+          ) : (
+            <>
+              <ul className="flex flex-col gap-2">
+                {report.lines.map((line) => (
+                  <LineRow key={line.key} line={line} />
+                ))}
+              </ul>
+              <p className="mt-3 text-xs text-brand-muted">
+                Sent to Google: {report.ownerApproved} approved by you,{" "}
+                {report.autoApproved} by autopilot under your rules.
+              </p>
+            </>
+          )}
         </section>
-      ) : (
-        <Suspense fallback={<PerformanceCardSkeleton />}>
-          <PerformanceCard businessId={workspace.business.id} days={reportRangeDays(range) ?? 28} />
-        </Suspense>
-      )}
 
-      <Suspense fallback={<SearchKeywordsCardSkeleton />}>
-        <SearchKeywordsCard businessId={workspace.business.id} />
-      </Suspense>
+        <div className="fnb-report-side">
+          <ReviewsSection analytics={reviewAnalytics} range={range} />
+
+          <section className="fnb-report-enquiries mt-8">
+            <h2 className="font-display text-lg font-semibold text-ink">
+              Enquiries
+            </h2>
+            {enquiryTotal === 0 && enquiryStats.whatsappClicks === 0 ? (
+              <p className="mt-3 rounded-2xl border border-dashed border-line px-4 py-4 text-sm text-brand-muted">
+                No form enquiries or WhatsApp taps {phrase}. A tap
+                is not counted as a lead.
+              </p>
+            ) : (
+              <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 rounded-2xl border border-line bg-card px-4 py-3 text-xs text-brand-muted">
+                <li>
+                  <span className="text-base font-semibold tabular-nums text-ink">
+                    {enquiryTotal}
+                  </span>{" "}
+                  form enquir{enquiryTotal === 1 ? "y" : "ies"}
+                  {enquiryNew > 0 ? ` (${enquiryNew} new)` : ""}
+                </li>
+                <li>
+                  <span className="text-base font-semibold tabular-nums text-ink">
+                    {enquiryStats.whatsappClicks}
+                  </span>{" "}
+                  WhatsApp tap{enquiryStats.whatsappClicks === 1 ? "" : "s"}
+                </li>
+              </ul>
+            )}
+          </section>
+        </div>
+      </div>
+
+      <div className="fnb-report-discovery">
+        <div className="fnb-report-google">
+          {/* Google's own numbers: whole days up to yesterday. Google reports them a few days late, so "Today" has none
+              and says so, instead of showing zeros that would read as "nobody found you". */}
+          {reportRangeDays(range) === null ? (
+            <section className="mt-8">
+              <h2 className="font-display text-lg font-semibold text-ink">Customers on Google</h2>
+              <p className="mt-3 rounded-2xl border border-dashed border-line px-4 py-4 text-sm text-brand-muted">
+                Google shows how many people called, asked for directions or visited your website after a delay of a
+                few days, so there are no numbers for today yet. Open{" "}
+                <Link href="/tools/reports?range=7" className="font-semibold text-ink underline">
+                  Last 7 days
+                </Link>{" "}
+                to see them.
+              </p>
+            </section>
+          ) : (
+            <Suspense fallback={<PerformanceCardSkeleton />}>
+              <PerformanceCard businessId={workspace.business.id} days={reportRangeDays(range) ?? 28} />
+            </Suspense>
+          )}
+
+        </div>
+        <div className="fnb-report-search">
+          <Suspense fallback={<SearchKeywordsCardSkeleton />}>
+            <SearchKeywordsCard businessId={workspace.business.id} />
+          </Suspense>
+        </div>
+      </div>
+      <p className="fnb-report-footnote flex"><ShieldCheckIcon aria-hidden className="size-4 shrink-0" /> Only work read back from Google is confirmed. Google activity can arrive a few days later; search phrases cover complete months.</p>
     </div>
   );
 }

@@ -5,7 +5,7 @@ export const FORM_TOKEN_MIN_AGE_SEC = 3;
 /** Forms older than this (seconds) must be refreshed. */
 export const FORM_TOKEN_MAX_AGE_SEC = 2 * 60 * 60;
 
-const LABEL = "localpilot.enquiry.form-v1";
+const LABEL = "foundnearby.enquiry.form-v1";
 
 export type FormTokenCheck =
   | { ok: true; issuedAt: number }

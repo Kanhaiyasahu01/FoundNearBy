@@ -178,7 +178,7 @@ export function packPromptNotes(
     return subject === "reply"
       ? [
           "This is a healthcare business: never confirm the reviewer was a patient or customer, never use their name, and never mention a condition, symptom, treatment or prescription.",
-          "Thank them in general terms and invite any concerns to be raised by phone.",
+          "Thank them in general terms.",
         ]
       : [
           "This is a healthcare business: never claim a cure, guaranteed result, miracle or no side effects.",

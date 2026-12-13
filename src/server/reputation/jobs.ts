@@ -23,9 +23,11 @@ import {
   runReplyGuardrails,
 } from "@/server/guardrails";
 import { draftReviewReply } from "@/server/reputation/draft-reply";
+import { detectLanguage, originalReviewText, replyInWrongLanguage } from "@/server/reputation/review-language";
 import {
   approvedReviewReplySchema,
   reviewReplyPayloadSchema,
+  type ReviewReplyPayload,
 } from "@/server/reputation/payload";
 import { LlmError, LlmLimitError, LlmNotConfiguredError } from "@/server/llm/errors";
 import { stubReply } from "@/server/reputation/stub-reply";
@@ -193,6 +195,7 @@ export async function handleGbpReviewsSync(payload: unknown): Promise<void> {
     // A stub is never sent without a tap; only an AI draft or the template can be.
     let replySource: ReplySource = "stub";
     let tooSimilar = false;
+    let meaning: Partial<Pick<ReviewReplyPayload, "language" | "reviewEnglish" | "replyEnglish" | "holdReason">> = {};
 
     // "Use my template": the owner's own saved reply, if it still exists for this business.
     if (rule.mode === "TEMPLATE" && rule.templateId) {
@@ -203,6 +206,11 @@ export async function handleGbpReviewsSync(payload: unknown): Promise<void> {
       if (template) {
         reply = template.body;
         replySource = "template";
+        // A saved template in another script does not answer the customer in their language, so it waits.
+        const wrote = detectLanguage(originalReviewText(review.comment ?? ""));
+        if (wrote.script !== "Latin" && replyInWrongLanguage(wrote, template.body)) {
+          meaning = { language: wrote.name, holdReason: "language" };
+        }
       }
     }
 
@@ -220,6 +228,12 @@ export async function handleGbpReviewsSync(payload: unknown): Promise<void> {
         proposedBy = "agent";
         replySource = "ai";
         tooSimilar = drafted.tooSimilar === true;
+        meaning = {
+          ...(drafted.language && drafted.language !== "English" ? { language: drafted.language } : {}),
+          ...(drafted.reviewEnglish ? { reviewEnglish: drafted.reviewEnglish } : {}),
+          ...(drafted.replyEnglish ? { replyEnglish: drafted.replyEnglish } : {}),
+          ...(drafted.holdReason ? { holdReason: drafted.holdReason } : {}),
+        };
         earlierReplies.unshift(drafted.reply);
       } catch (error) {
         if (!(error instanceof LlmNotConfiguredError || error instanceof LlmLimitError)) {
@@ -243,6 +257,7 @@ export async function handleGbpReviewsSync(payload: unknown): Promise<void> {
       proposedBy,
       replySource,
       ...(tooSimilar ? { tooSimilar } : {}),
+      ...meaning,
       ...(isBacklog(review.createTime, now) ? { backlog: true } : {}),
     });
 

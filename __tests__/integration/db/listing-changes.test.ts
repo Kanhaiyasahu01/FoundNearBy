@@ -29,7 +29,7 @@ describeWithTestDatabase("listing changes screen data (real database)", () => {
     businessId: string,
     options: {
       field?: string;
-      source?: "LOCALPILOT" | "OUTSIDE";
+      source?: "FOUNDNEARBY" | "OUTSIDE";
       status?: "OPEN" | "ACKNOWLEDGED";
       detectedAt?: Date;
     } = {}
@@ -69,7 +69,7 @@ describeWithTestDatabase("listing changes screen data (real database)", () => {
     const businessId = await seedBusiness("count");
     await addChange(businessId);
     await addChange(businessId, { field: "website" });
-    await addChange(businessId, { source: "LOCALPILOT" });
+    await addChange(businessId, { source: "FOUNDNEARBY" });
     await addChange(businessId, { status: "ACKNOWLEDGED" });
 
     const result = await countOpenOutsideChanges(businessId);
@@ -81,7 +81,7 @@ describeWithTestDatabase("listing changes screen data (real database)", () => {
   it("puts a 'Changes on your Google listing' row on the Home feed, and none when nothing is open", async () => {
     const { loadAttentionFeed } = await import("@/server/attention/feed");
     const quiet = await seedBusiness("quiet");
-    await addChange(quiet, { source: "LOCALPILOT" });
+    await addChange(quiet, { source: "FOUNDNEARBY" });
     const loud = await seedBusiness("loud");
     await addChange(loud);
     await addChange(loud, { field: "title" });

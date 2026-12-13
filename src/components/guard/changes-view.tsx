@@ -153,7 +153,7 @@ function EarlierChange({ change }: { change: ListingChangeView }) {
         {change.before ?? "Empty"} → {change.after ?? "Empty"}
       </p>
       <p className="mt-1 text-xs text-brand-muted">
-        {change.source === "LOCALPILOT"
+        {change.source === "FOUNDNEARBY"
           ? "Sent by FoundNearBy"
           : "Changed outside FoundNearBy · seen"}
       </p>

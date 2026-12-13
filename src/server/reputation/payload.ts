@@ -32,6 +32,12 @@ export const reviewReplyPayloadSchema = z.object({
    * reply waits for the owner's tap instead of going out on its own. Absent on older actions.
    */
   tooSimilar: z.boolean().optional(),
+  /** The review's language, and what the review and the AI draft say in English. Absent for English and on older actions. */
+  language: z.string().max(40).optional(),
+  reviewEnglish: z.string().max(REVIEW_REPLY_MAX).optional(),
+  replyEnglish: z.string().max(REVIEW_REPLY_MAX).optional(),
+  /** Why it waits for the owner even under automatic sending: wrong language, or its meaning fails the reply checks. */
+  holdReason: z.enum(["language", "wording"]).optional(),
   /** True for a reply to an old review, drafted under the daily backlog quota (see `backlog-model.ts`). Absent on older actions. */
   backlog: z.boolean().optional(),
 });

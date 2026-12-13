@@ -18,6 +18,14 @@ between customers. Rules: `.cursor/rules/mobile-first-app-ux.mdc`,
 The shell lives in `(app)/layout.tsx`, so switching tabs never remounts the
 chrome. Pages must not wrap the shell again.
 
+The mobile FN mark is 40×40px, matching the profile icon, in both the ready
+header and its loading fallback. Its link keeps a 44×44px tap target.
+
+On phones, the signed-in top bar uses the same forest-and-lime **FN** text mark
+as the desktop sidebar, with a 44px home-link target and accessible name
+“FoundNearBy home”. The loading shell keeps the same mark. Public and focused
+flow headers retain their existing branding.
+
 Tabs are data in `src/components/app/nav-items.ts`: owners see **Home,
 Automation, Tools, Reviews, Account** (5, Tools in the centre;
 [ADR 0035](../decisions/0035-reviews-tab-returns.md), which supersedes the tab set of
@@ -119,6 +127,33 @@ Suspense leaf. Chronological Activity lives on `/activity` (top-bar bell), not
 on Home — Needs you stays the urgent inbox.
 
 Tests: `__tests__/unit/components/dashboard/home-quick-access.test.tsx`.
+
+## Signed-in desktop workspace
+
+The `(app)` shell releases its outer `max-w-6xl` and direct page-frame width
+limits at 768px, including pages under the marked Tools outlet. Desktop uses
+the available width with consistent 32px gutters. Inner form, prose, dialog and
+preview limits remain in place. The streaming shell fallback uses the same
+workspace width to avoid a narrow-to-wide jump.
+
+`src/components/app/desktop-workspace.css` is imported by `AppShell`. All its
+selectors carry the `fnb-desktop-` prefix and all rules are inside media queries:
+768px for workspace width/header treatment; 1024px for Account's settings grid,
+Automation's two columns (the long review-rules editor beside the shorter cards),
+and Reviews' work list with a sticky action panel; 1280px for Home's business/score
+and metric columns. Expanded Home folds also use two columns at 1280px.
+Desktop navigation has spaced rows, a Workspace label and a filled active state;
+icon collapse, tooltips and the persisted sidebar preference are retained.
+
+Below 768px the existing phone sizing, stacked content, ordering, safe areas and
+bottom tabs are retained. Marketing, login and focused onboarding/connect flows
+have no matching desktop workspace classes and keep their existing layout.
+No auth, data-loading, provider or mutation behavior changes.
+
+Validation: Chrome screenshots at 390, 768 and 1280px on Reviews; signed-in Home,
+Automation and Account inspected on desktop. Run `npm run lint`,
+`npm run typecheck` and `npm test`. Database integration suites remain dependent
+on a configured test database.
 
 ## Appearance (light / dark / system)
 

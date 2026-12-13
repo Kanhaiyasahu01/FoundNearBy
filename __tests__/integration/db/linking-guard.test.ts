@@ -4,7 +4,7 @@ import { describeWithTestDatabase } from "@tests/helpers/test-database";
  * Proves the database itself enforces "one Google listing, one workspace", not
  * just the application check. Runs only against a `*_test` database, e.g.:
  *
- *   DATABASE_URL=postgresql://.../localpilot_test npm run test:integration
+ *   DATABASE_URL=postgresql://.../foundnearby_test npm run test:integration
  *
  * (apply migrations to that database first with `prisma migrate deploy`).
  */

@@ -23,6 +23,43 @@ route `/tools/reports` (Tools → Grow → Reports).
    before via `previousPerformanceRange`) and **Today shows a plain note, not zeros** that would read as "nobody
    found you". Search phrases stay monthly.
 
+## Responsive report design
+
+The activity report (`/tools/reports`) shares one visual design across phone
+and desktop in `components/reports/reports.css`, scoped to `fnb-report-*` classes.
+Phones use a compact header, a two-by-two report navigation grid, three equal
+period controls (44px minimum targets), a business banner with a full-width
+workboard link, and two-by-two metric cards. Work, review, enquiry, Google
+activity and search panels stack with consistent spacing. Status bars and counts
+are visible on phones as well as desktop; long names wrap. The shell retains
+its safe-area padding and bottom tabs. No new client JavaScript is needed.
+
+At 1024px the metrics form one row and detail/discovery panels use columns.
+The existing desktop design is retained. Public pages and other report tabs do
+not receive these styles.
+
+The overview starts with a business banner and four headline counts: confirmed,
+sent awaiting confirmation, waiting for approval, and new synced reviews.
+`report-overview.tsx` sums the existing report lines without another read.
+Confirmed never includes queued/submitted work. Review test-data labels remain.
+The work cards show proportional status bars alongside their numeric/text
+breakdowns, followed by review analytics, enquiries, and separate Google
+activity/search panels. Enquiries and WhatsApp taps stay separate. Zero and
+unavailable states remain explicit; no trend data is invented.
+
+Period links retain Today / 7 / 28 days and update all windowed report figures.
+Monthly search phrases keep their own source period. Google leaves still stream
+independently through Suspense; authorization, provider adapters and loaders
+are unchanged, so the redesign adds **zero database or provider calls**.
+
+Validation: checked signed-in Today / 7 / 28 views, light/dark themes, and Chrome
+screenshots at 390, 768 and 1280px. The mobile extension was also inspected at
+320px and 375px, including scroll-to-bottom clearance and light/dark themes;
+the 1280px desktop report was checked for regressions.
+`unit/components/reports/report-overview.test.tsx`
+checks that pending work cannot inflate confirmed totals, empty periods remain
+zero, and review test-data labels survive the summary.
+
 ## Monthly report with maps
 
 The Monthly report tab (`/tools/updates?kind=monthly`) shows an in-app report above the email preview

@@ -53,7 +53,7 @@ export function diffSnapshots(
 export type SentByFoundNearBy = { field: GbpField; value: string };
 
 /** Who made a change we noticed. */
-export type ChangeSource = "LOCALPILOT" | "OUTSIDE";
+export type ChangeSource = "FOUNDNEARBY" | "OUTSIDE";
 
 function isActionField(field: GuardField): field is GuardField & GbpField {
   return (GBP_FIELDS as readonly string[]).includes(field);
@@ -61,7 +61,7 @@ function isActionField(field: GuardField): field is GuardField & GbpField {
 
 /**
  * Say who made a change, honestly. Google does not report who edited a listing,
- * so a change is "LOCALPILOT" only when one of our own sent actions for that field
+ * so a change is "FOUNDNEARBY" only when one of our own sent actions for that field
  * explains the value Google shows NOW (same comparison as the read-back check).
  * Everything else is "OUTSIDE": the owner on Google, a manager, a customer's
  * suggestion Google accepted, or Google itself. Name and address are never
@@ -76,5 +76,5 @@ export function attributeChange(
   const explained = sent.some(
     (item) => item.field === field && remoteMatches(field, item.value, remote)
   );
-  return explained ? "LOCALPILOT" : "OUTSIDE";
+  return explained ? "FOUNDNEARBY" : "OUTSIDE";
 }

@@ -395,6 +395,26 @@ export async function ActionDetailView({ actionId, searchParams }: ActionDetailV
           }
         />
         )}
+        {/* For an owner who does not read the customer's language: what was said, and what goes back. */}
+        {isReview && (action.reviewEnglish || action.replyEnglish) ? (
+          <dl className="rounded-2xl border border-line bg-paper-deep px-4 py-3 text-sm">
+            <p className="text-xs font-semibold text-brand-muted">
+              In English{action.language ? ` · the customer wrote in ${action.language}` : ""}
+            </p>
+            {action.reviewEnglish ? (
+              <div className="mt-2">
+                <dt className="text-xs text-brand-muted">Review</dt>
+                <dd className="mt-0.5 break-words text-ink">{action.reviewEnglish}</dd>
+              </div>
+            ) : null}
+            {action.replyEnglish ? (
+              <div className="mt-2">
+                <dt className="text-xs text-brand-muted">AI draft reply</dt>
+                <dd className="mt-0.5 break-words text-ink">{action.replyEnglish}</dd>
+              </div>
+            ) : null}
+          </dl>
+        ) : null}
 
         {isWebsite ? (
           action.status === "AWAITING_APPROVAL" ? (

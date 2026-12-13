@@ -1,3 +1,4 @@
+import "@/components/app/desktop-workspace.css";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import type { ReactNode } from "react";
@@ -97,10 +98,13 @@ function AppShellFallback({ children }: { children: ReactNode }) {
       <SidebarPlaceholder />
       <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
         <header className="sticky top-0 z-30 flex h-14 items-center justify-end gap-2 border-b border-line bg-card/80 px-4 backdrop-blur md:h-16 md:px-8">
+          <Link href="/" aria-label="FoundNearBy home" className="mr-auto inline-flex size-11 shrink-0 items-center justify-center rounded-xl md:hidden">
+            <span aria-hidden="true" className="flex size-10 items-center justify-center rounded-xl bg-brand text-sm font-semibold text-lime">FN</span>
+          </Link>
           <div className="size-10 rounded-full bg-paper-deep" />
         </header>
         <div className="min-w-0 flex-1 px-4 py-6 sm:px-6 md:px-8 md:py-10">
-          <div className="mx-auto w-full min-w-0 max-w-6xl">{children}</div>
+          <div className={`mx-auto w-full min-w-0 max-w-6xl fnb-desktop-workspace`}>{children}</div>
         </div>
         <BottomNavPlaceholder />
       </div>

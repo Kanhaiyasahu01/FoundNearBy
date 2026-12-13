@@ -32,11 +32,11 @@ describe("reviewShareUrl: never send customers to localhost", () => {
   });
 
   it("uses the short link (which counts opens, then opens Google) on a public https address", () => {
-    expect(reviewShareUrl({ shortUrl: "https://app.localpilot.example/r/abc", googleReviewUrl: google })).toBe("https://app.localpilot.example/r/abc");
+    expect(reviewShareUrl({ shortUrl: "https://app.foundnearby.example/r/abc", googleReviewUrl: google })).toBe("https://app.foundnearby.example/r/abc");
   });
 
   it("is null when Google has no review page for the listing yet", () => {
-    expect(reviewShareUrl({ shortUrl: "https://app.localpilot.example/r/abc", googleReviewUrl: null })).toBeNull();
+    expect(reviewShareUrl({ shortUrl: "https://app.foundnearby.example/r/abc", googleReviewUrl: null })).toBeNull();
   });
 
   it("recognises public addresses", () => {

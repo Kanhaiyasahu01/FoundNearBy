@@ -22,6 +22,7 @@ import {
   SidebarGroup,
   SidebarGroupContent,
   SidebarHeader,
+  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuBadge,
   SidebarMenuButton,
@@ -200,7 +201,10 @@ function DesktopSidebar({
       </SidebarHeader>
 
       <SidebarContent>
-        <SidebarGroup className="px-2 py-3">
+        <SidebarGroup className="px-3 py-6">
+          <SidebarGroupLabel className="mb-3 px-3 text-[10px] font-semibold tracking-[0.16em] uppercase">
+            Workspace
+          </SidebarGroupLabel>
           <SidebarGroupContent>
             <Suspense
               fallback={
@@ -229,7 +233,7 @@ function DesktopSidebar({
 /** Desktop sidebar rows — every primary destination is a plain link. */
 function SidebarItems({ items, pathname, badges }: NavListProps) {
   return (
-    <SidebarMenu className="gap-1">
+    <SidebarMenu className="gap-2">
       {items.map((item) => {
         const active = isNavActive(pathname, item.href);
         const Icon = ICONS[item.icon];
@@ -237,7 +241,9 @@ function SidebarItems({ items, pathname, badges }: NavListProps) {
         return (
           <SidebarMenuItem key={item.href}>
             <SidebarMenuButton
+              aria-current={active ? "page" : undefined}
               isActive={active}
+              className="h-11 rounded-xl px-3 text-sm font-medium transition-colors data-active:bg-brand data-active:text-lime data-active:shadow-sm"
               tooltip={badge ? `${item.label} (${badge})` : item.label}
               render={<Link href={item.href} />}
             >

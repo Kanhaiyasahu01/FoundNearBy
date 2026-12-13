@@ -1,0 +1,112 @@
+/* Mounted only by the signed-in app shell. Public and focused flows keep their
+   sizing. No rule below changes the phone layout. */
+@media (min-width: 48rem) {
+  .fnb-desktop-header {
+    padding-inline: 2rem;
+    background: color-mix(in oklab, var(--sidebar) 92%, transparent);
+  }
+
+  .fnb-desktop-workspace { max-width: none; }
+
+  /* Release page frames, including tools, while preserving bounded inner
+     forms, dialogs, prose and previews. */
+  .fnb-desktop-workspace > *,
+  .fnb-desktop-workspace > [data-tools-outlet] > * {
+    min-width: 0;
+    max-width: none;
+  }
+}
+
+/* Two columns only when the sidebar leaves comfortable space for both. */
+@media (min-width: 64rem) {
+  .fnb-desktop-automationGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+  }
+  .fnb-desktop-automationGrid > *,
+  .fnb-desktop-automationGrid > * > section {
+    min-width: 0;
+    margin-top: 0;
+  }
+  .fnb-desktop-automationGrid > :empty { display: none; }
+  .fnb-desktop-automationGrid > * { grid-column: 1; }
+  /* The long rules editor owns the right column, so shorter cards on the left
+     do not inherit its height or leave a full row of empty space. */
+  .fnb-desktop-automationGrid > #review-rules {
+    grid-column: 2;
+    grid-row: 1 / span 6;
+  }
+
+  .fnb-desktop-accountGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 1.5rem;
+  }
+  .fnb-desktop-accountGrid > * { min-width: 0; }
+  .fnb-desktop-accountProfile,
+  .fnb-desktop-accountGrid > [role="status"] { grid-column: 1 / -1; }
+
+  .fnb-desktop-reviewsGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.45fr);
+    align-items: start;
+    column-gap: 2rem;
+  }
+  .fnb-desktop-reviewsHeading,
+  .fnb-desktop-reviewsFooter { grid-column: 1 / -1; }
+  .fnb-desktop-reviewsActions {
+    grid-column: 2;
+    grid-row: 2;
+    position: sticky;
+    top: 6rem;
+    margin-top: 2rem;
+    padding: 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 1.5rem;
+    background: var(--card);
+  }
+  .fnb-desktop-reviewsActions > :first-child {
+    margin-top: 0;
+    flex-wrap: wrap;
+  }
+  .fnb-desktop-reviewsActions > :first-child > span:nth-child(2) {
+    flex-basis: 100%;
+    order: 1;
+  }
+  .fnb-desktop-reviewsActions > :first-child > svg { margin-left: auto; }
+  .fnb-desktop-reviewsList {
+    grid-column: 1;
+    grid-row: 2;
+    min-width: 0;
+  }
+
+}
+
+@media (min-width: 80rem) {
+  .fnb-desktop-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    column-gap: 2.5rem;
+    padding: 2rem;
+    background: linear-gradient(115deg, var(--brand), var(--brand-soft));
+    box-shadow: 0 12px 32px -24px var(--brand);
+  }
+  .fnb-desktop-hero > div,
+  .fnb-desktop-hero > p,
+  .fnb-desktop-hero > a { grid-column: 1; }
+  .fnb-desktop-hero > ul {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: stretch;
+    margin-top: 0;
+  }
+  .fnb-desktop-hero > ul > li > a { height: 100%; padding: 1.25rem; }
+  .fnb-desktop-hero > ul > li > a > :nth-child(2) {
+    margin-block: 0.5rem;
+    font-size: 2rem;
+  }
+}

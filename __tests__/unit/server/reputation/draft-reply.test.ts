@@ -20,13 +20,16 @@ const review: GbpReview = {
   name: "accounts/1/locations/2/reviews/3",
   reviewId: "3",
   starRating: 5,
-  comment: "बहुत अच्छी मिठाई",
+  comment: "Very tasty sweets and quick service",
   reviewerDisplayName: "Asha",
   createTime: null,
   updateTime: null,
   replyComment: null,
   replyUpdateTime: null,
 };
+
+/** The same review written in Hindi. */
+const hindi: GbpReview = { ...review, comment: "बहुत अच्छी मिठाई" };
 
 const earlier = "Thank you so much, Asha! We are delighted you enjoyed the sweets and we look forward to welcoming you again soon.";
 
@@ -44,13 +47,14 @@ beforeEach(() => generateStructured.mockReset());
 describe("draftReviewReply: language, voice and variety", () => {
   it("asks for the reviewer's own language and script", async () => {
     reply("आपका बहुत धन्यवाद, आशा जी।");
-    await draftReviewReply({ business, review });
+    await draftReviewReply({ business, review: hindi });
     expect(prompt(0).system).toMatch(/same language and script as the review/);
+    expect(prompt(0).system).toMatch(/Write the whole reply in Hindi, in Devanagari script/);
     expect(prompt(0).system).not.toMatch(/Prefer English/);
   });
 
   it("asks for a specific mention only when the customer wrote something, never inventing one for a star-only review", async () => {
-    reply("आपका बहुत धन्यवाद, आशा जी, आपके मीठे शब्दों के लिए।");
+    reply("Thank you, Asha, we are glad you found the sweets tasty.");
     await draftReviewReply({ business, review });
     expect(prompt(0).system).toMatch(/Mention something specific/);
 
@@ -110,5 +114,31 @@ describe("draftReviewReply: language, voice and variety", () => {
     const drafted = await draftReviewReply({ business, review, earlierReplies: [earlier] });
     expect(generateStructured).toHaveBeenCalledTimes(1);
     expect(drafted.tooSimilar).toBe(false);
+  });
+});
+
+describe("draftReviewReply: replying in the customer's language", () => {
+  it("asks once more when the reply comes back in English, and keeps the right one", async () => {
+    reply("Thank you for your kind words, Asha.");
+    reply("आपका बहुत धन्यवाद, आशा जी।");
+    const drafted = await draftReviewReply({ business, review: hindi });
+    expect(prompt(1).user).toMatch(/not in Hindi/);
+    expect(drafted).toMatchObject({ language: "Hindi", holdReason: null });
+  });
+
+  it("holds a reply that is still in the wrong language", async () => {
+    reply("Thank you for your kind words, Asha.");
+    reply("Thank you for your kind words, Asha.");
+    const drafted = await draftReviewReply({ business, review: hindi });
+    expect(drafted.holdReason).toBe("language");
+  });
+
+  it("keeps the English meaning, and holds the reply when that meaning breaks a reply rule", async () => {
+    generateStructured.mockResolvedValueOnce({
+      data: { reply: "अगली बार आपको छूट मिलेगी।", reviewEnglish: "Very good sweets", replyEnglish: "You get a 20% off discount next time." },
+      agentRunId: "run_1",
+    });
+    const drafted = await draftReviewReply({ business, review: hindi });
+    expect(drafted).toMatchObject({ reviewEnglish: "Very good sweets", holdReason: "wording" });
   });
 });

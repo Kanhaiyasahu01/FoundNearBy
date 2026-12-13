@@ -133,7 +133,7 @@ export async function maybeAutoApproveActions(
       // a generic stub, or text from another source, waits for the owner.
       if (!sourceMatchesRule(rule, replySourceOf(proposal.data))) continue;
       // An AI draft still too like an earlier reply waits for the owner to read it.
-      if (proposal.data.tooSimilar) continue;
+      if (proposal.data.tooSimilar || proposal.data.holdReason) continue;
       // A reply to an old review, drafted under the daily backlog quota, waits for the owner: an
       // old backlog is never published without a tap, only the cards arrive a few a day.
       if (proposal.data.backlog) continue;

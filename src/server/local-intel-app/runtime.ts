@@ -15,7 +15,7 @@ import {
 import { limitsForProfile } from "@/server/local-intel-app/profile-limits";
 
 /** The module identifies each host app by this plain-text reference (no foreign keys to our tables). */
-export const LOCAL_INTEL_APP_REF = "localpilot";
+export const LOCAL_INTEL_APP_REF = "foundnearby";
 
 /** Everything the app needs to talk to local-intel, built once from the environment. */
 export type LocalIntelRuntime = {

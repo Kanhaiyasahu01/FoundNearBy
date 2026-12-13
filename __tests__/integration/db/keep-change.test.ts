@@ -41,7 +41,7 @@ describeWithTestDatabase("keep a change made on Google (real database)", () => {
     businessId: string,
     field: string,
     after: string | null,
-    options: { source?: "LOCALPILOT" | "OUTSIDE"; status?: "OPEN" | "ACKNOWLEDGED" } = {}
+    options: { source?: "FOUNDNEARBY" | "OUTSIDE"; status?: "OPEN" | "ACKNOWLEDGED" } = {}
   ) {
     const { prisma } = await import("@/lib/prisma");
     seq += 1;
@@ -156,7 +156,7 @@ describeWithTestDatabase("keep a change made on Google (real database)", () => {
   it("only keeps an open change made outside FoundNearBy, and only once", async () => {
     const { keepListingChange } = await import("@/server/guard/keep");
     const businessId = await seedBusiness("once");
-    const ours = await addChange(businessId, "website", "https://ours.example", { source: "LOCALPILOT" });
+    const ours = await addChange(businessId, "website", "https://ours.example", { source: "FOUNDNEARBY" });
     const seen = await addChange(businessId, "phone", "+91 98765 43210", { status: "ACKNOWLEDGED" });
     const fresh = await addChange(businessId, "description", "Fresh text.");
 

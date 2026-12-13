@@ -64,7 +64,7 @@ export const PLANS: readonly Plan[] = [
     tagline: "Your Google profile, kept active every week.",
     audience: "For any local business that wants more calls, visits and trust from Google.",
     highlights: [
-      "Replies to your reviews in your voice, in Hindi or English",
+      "Replies to your reviews in your voice, in your customer’s language",
       "Posts and photos on a steady schedule",
       "Weekly profile improvements and a visibility score",
       "Ask-for-review kit with WhatsApp message and QR code",
@@ -128,7 +128,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
     features: [
       { label: "Visibility score and weekly plan", hint: "What to fix, with points", status: "ready", plans: BOTH_MONTHLY },
       { label: "Weekly profile improvements", hint: "Description and attributes, for your OK", status: "ready", plans: BOTH_MONTHLY },
-      { label: "Review replies in your voice", hint: "Hindi, Hinglish or English; rules per star rating", status: "ready", plans: BOTH_MONTHLY },
+      { label: "Review replies in your voice", hint: "In the language of the review; rules per star rating", status: "ready", plans: BOTH_MONTHLY },
       { label: "Ask-for-review kit", hint: "Ready WhatsApp or SMS message, link and QR code", status: "ready", plans: BOTH_MONTHLY },
       { label: "Posts, written and scheduled", hint: "On a weekly autopilot or as a series", status: "ready", plans: BOTH_MONTHLY },
       { label: "Photos on a steady schedule", hint: "From your phone, with tags and captions", status: "ready", plans: BOTH_MONTHLY },

@@ -10,7 +10,7 @@ jest.mock("@/server/images/release", () => ({ releaseImage: (...args: unknown[])
 import { handleImagesRelease, IMAGES_RELEASE_JOB, RELEASE_DELAY_MS, scheduleImageRelease } from "@/server/images/release-job";
 
 const NOW = new Date("2026-11-24T05:00:00.000Z");
-const url = "https://res.cloudinary.com/demo/image/upload/localpilot/b1/photo.jpg";
+const url = "https://res.cloudinary.com/demo/image/upload/foundnearby/b1/photo.jpg";
 
 describe("scheduleImageRelease: the hosted copy goes a day after Google confirmed, not at once", () => {
   beforeEach(() => {

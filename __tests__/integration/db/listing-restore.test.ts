@@ -184,7 +184,7 @@ describeWithTestDatabase("put an outside change back (real database)", () => {
     const after = await categoryChanges(businessId);
     expect(after).toHaveLength(2);
     expect(after[0].status).toBe("ACKNOWLEDGED");
-    expect(after[1].source).toBe("LOCALPILOT");
+    expect(after[1].source).toBe("FOUNDNEARBY");
   });
 
   it("keeps a category added on Google later: it undoes only that change", async () => {

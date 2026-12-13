@@ -11,12 +11,12 @@ import { MARKET_IN } from "@tests/helpers/local-intel-fake/fixtures";
 
 const mockRuntime: { current: unknown } = { current: null };
 jest.mock("@/server/local-intel-app/runtime", () => ({
-  LOCAL_INTEL_APP_REF: "localpilot",
+  LOCAL_INTEL_APP_REF: "foundnearby",
   getLocalIntelRuntime: () => mockRuntime.current,
 }));
 
 /** Stored base map pictures (real Postgres): filed by app and key, written once, listed without loading them. */
-const APP = "localpilot";
+const APP = "foundnearby";
 const OTHER_APP = "another-app";
 const made: string[] = [];
 
@@ -100,7 +100,7 @@ describeWithTestDatabase("drawing and queueing base map pictures (real Postgres,
     drawn.push(key as string);
     expect(render).toHaveBeenCalledTimes(1);
     expect(render.mock.calls[0][0]).toMatchObject({ zoom: viewOfArea(a).zoom, size: 512 });
-    expect(await getBasemap(prisma, "localpilot", key as string)).toMatchObject({ svg: "<svg>drawn</svg>", attribution: "© OpenStreetMap" });
+    expect(await getBasemap(prisma, "foundnearby", key as string)).toMatchObject({ svg: "<svg>drawn</svg>", attribution: "© OpenStreetMap" });
   });
 
   it("does nothing, and says so, when no map data is set up", async () => {
@@ -116,7 +116,7 @@ describeWithTestDatabase("drawing and queueing base map pictures (real Postgres,
     });
     const a = area(3);
     await expect(drawBasemap(a)).rejects.toBeInstanceOf(LocalIntelRetryableError);
-    expect(await getBasemap(prisma, "localpilot", keyOf(a))).toBeNull();
+    expect(await getBasemap(prisma, "foundnearby", keyOf(a))).toBeNull();
   });
 
   it("gives the source a time limit, so a slow map file can never hold a worker", async () => {
@@ -130,7 +130,7 @@ describeWithTestDatabase("drawing and queueing base map pictures (real Postgres,
     const a = area(5);
     await handleLocalIntelBasemap({ lat: a.lat, lng: a.lng, gridSize: a.gridSize, radiusM: a.radiusM });
     drawn.push(keyOf(a));
-    expect(await getBasemap(prisma, "localpilot", keyOf(a))).not.toBeNull();
+    expect(await getBasemap(prisma, "foundnearby", keyOf(a))).not.toBeNull();
     for (const bad of [null, {}, { lat: 91, lng: 0, gridSize: 5, radiusM: 1000 }, { lat: 0, lng: 0, gridSize: 2, radiusM: 1000 }, { lat: 0, lng: 0, gridSize: 5, radiusM: 50 }, { lat: "x", lng: 0, gridSize: 5, radiusM: 1000 }]) {
       await expect(handleLocalIntelBasemap(bad)).rejects.toBeInstanceOf(PermanentJobError);
     }
@@ -142,7 +142,7 @@ describeWithTestDatabase("drawing and queueing base map pictures (real Postgres,
     await handleLocalIntelBasemap(a);
     await handleLocalIntelBasemap(a);
     drawn.push(keyOf(a));
-    expect(await prisma.localIntelBasemap.count({ where: { appRef: "localpilot", key: keyOf(a) } })).toBe(1);
+    expect(await prisma.localIntelBasemap.count({ where: { appRef: "foundnearby", key: keyOf(a) } })).toBe(1);
   });
 
   it("queues one job per picture per hour, however many times a page asks, and again in a later hour", async () => {

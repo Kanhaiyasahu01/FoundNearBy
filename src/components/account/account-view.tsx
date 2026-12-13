@@ -50,7 +50,7 @@ export async function AccountView({ searchParams }: AccountViewProps = {}) {
   const automationSaved = params.automation === "1";
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-4">
+    <div className={`mx-auto flex w-full max-w-xl flex-col gap-4 fnb-desktop-accountGrid`}>
       {automationSaved ? (
         <p
           role="status"
@@ -60,7 +60,7 @@ export async function AccountView({ searchParams }: AccountViewProps = {}) {
           Automation settings saved.
         </p>
       ) : null}
-      <section className="flex items-center gap-4 rounded-3xl border border-line bg-card p-5">
+      <section className={`fnb-desktop-accountProfile flex items-center gap-4 rounded-3xl border border-line bg-card p-5`}>
         <span
           aria-hidden
           className="flex size-14 shrink-0 items-center justify-center rounded-full bg-brand font-display text-xl font-semibold text-lime"

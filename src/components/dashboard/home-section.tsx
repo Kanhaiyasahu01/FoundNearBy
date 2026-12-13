@@ -42,7 +42,7 @@ export function HomeFold({ title, hint, children }: { title: string; hint: strin
         <span className="shrink-0 text-sm font-semibold text-ink underline group-open:hidden">Show</span>
         <span className="hidden shrink-0 text-sm font-semibold text-ink underline group-open:inline">Hide</span>
       </summary>
-      <div className="space-y-3 pt-2 pb-3">{children}</div>
+      <div className="space-y-3 pt-2 pb-3 xl:grid xl:grid-cols-2 xl:items-start xl:gap-4 xl:space-y-0 [&>section:only-child]:xl:col-span-2">{children}</div>
     </details>
   );
 }

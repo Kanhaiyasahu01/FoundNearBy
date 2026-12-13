@@ -128,7 +128,7 @@ to comparable fields (`guard/snapshot.ts`: name, address, phone, website, descri
 categories, services), diffs it against the last stored `ListingSnapshot` (`guard/diff.ts`), and writes
 one `ListingChange` per field that changed. Rules that matter: comparison is by **key** (same rules as
 detection's read-back check, so reformatting is not a change); the first look, and a look at a
-different `externalId`, only set the baseline; a change is `LOCALPILOT` only when one of our own sent
+different `externalId`, only set the baseline; a change is `FOUNDNEARBY` only when one of our own sent
 actions explains Google's current value, otherwise `OUTSIDE` (Google never says who edited); the
 snapshot swap checks its version and each change has an idempotency key, so overlapping runs record it
 once; history older than 180 days is dropped. The guard writes only its own tables and creates no
