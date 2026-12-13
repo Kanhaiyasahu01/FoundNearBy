@@ -13,7 +13,7 @@ billing off and nothing is limited. A subscription remembers its gateway, so it 
 | | Razorpay | Stripe |
 |---|---|---|
 | Keys | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | `STRIPE_SECRET_KEY` |
-| Price | ₹5,999 a month | $69 a month |
+| Price | ₹999 a month | ₹999 a month |
 | Checkout | Popup on `/upgrade/pay` | Stripe's hosted page |
 | Cancel | Button here, ends with the period | Stripe's billing portal (save its settings once) |
 | Webhook (optional) | `/api/billing/webhook/razorpay`, `subscription.*` events | `/api/billing/webhook/stripe`, `customer.subscription.*` |

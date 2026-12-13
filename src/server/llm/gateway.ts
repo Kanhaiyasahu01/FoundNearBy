@@ -3,6 +3,8 @@ import "server-only";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import {
+  ATTEMPT_TIMEOUT_MS,
+  GEMINI_BASE_URL,
   MAX_ANSWER_TOKENS,
   readOpenRouterConfig,
   type OpenRouterConfig,
@@ -69,6 +71,9 @@ export type LlmGatewayDeps = {
   persist?: boolean;
 };
 
+/** One model to try, and which API serves it. */
+type Candidate = { model: string; google: boolean };
+
 /**
  * The only path from FoundNearBy to a language model (ADR-07).
  *
@@ -82,7 +87,7 @@ export async function generateStructured<T>(
   const config = deps.config !== undefined ? deps.config : readOpenRouterConfig();
   if (!config) {
     throw new LlmNotConfiguredError(
-      "Set OPENROUTER_API_KEY to enable agent drafts"
+      "Set GEMINI_API_KEY or OPENROUTER_API_KEY to enable agent drafts"
     );
   }
 
@@ -114,15 +119,14 @@ export async function generateStructured<T>(
 
   const started = Date.now();
   try {
-    const ask = (model: string) => doFetch(`${config.baseUrl}/chat/completions`, {
+    const ask = ({ model, google }: Candidate, timeoutMs: number) => doFetch(`${google ? GEMINI_BASE_URL : config.baseUrl}/chat/completions`, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${config.apiKey}`,
+        Authorization: `Bearer ${google ? config.gemini!.apiKey : config.apiKey}`,
         "Content-Type": "application/json",
-        "HTTP-Referer": process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
-        "X-Title": "FoundNearBy",
+        ...(google ? {} : { "HTTP-Referer": process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000", "X-Title": "FoundNearBy" }),
       },
-      signal: AbortSignal.timeout(config.timeoutMs),
+      signal: AbortSignal.timeout(timeoutMs),
       body: JSON.stringify({
         model,
         messages: [
@@ -138,46 +142,62 @@ export async function generateStructured<T>(
           },
         },
         // Only when asked for: it can route the call to a provider that stalls (see `requireParameters`).
-        ...(config.requireParameters ? { provider: { require_parameters: true } } : {}),
+        ...(!google && config.requireParameters ? { provider: { require_parameters: true } } : {}),
         temperature: 0.4,
         max_tokens: MAX_ANSWER_TOKENS,
         // A per-call model override is a different model: only the configured model gets the setting.
-        ...(config.reasoning === "off" && model === config.model ? { reasoning: { enabled: false } } : {}),
+        ...(!google && config.reasoning === "off" && model === config.model ? { reasoning: { enabled: false } } : {}),
       }),
     });
 
-    let response = await ask(model);
-    // 402: the account cannot pay for this model. A free one still gives the owner a real draft.
-    if (response.status === 402 && config.fallbackModel && config.fallbackModel !== model) {
-      response = await ask(config.fallbackModel);
-    }
+    // A model can be rate limited, unpaid, down, slow or answer with junk: each time the next one is tried, so
+    // the owner still gets a real draft. A bad key (401) would fail on every model, so it stops there.
+    const models: Candidate[] = [
+      ...(config.gemini?.models.map((id) => ({ model: id, google: true })) ?? []),
+      ...(config.apiKey
+        ? [model, ...(config.fallbackModels ?? []).filter((next) => next !== model)].map((id) => ({ model: id, google: false }))
+        : []),
+    ];
+    const deadline = Date.now() + config.timeoutMs;
+    const attempt = async (candidate: Candidate, timeoutMs: number) => {
+      const response = await ask(candidate, timeoutMs);
+      if (!response.ok) {
+        // A bad Gemini key still leaves OpenRouter to try.
+        const name = candidate.google ? "Gemini" : "OpenRouter";
+        throw Object.assign(new LlmProviderError(`${name} returned HTTP ${response.status}`), {
+          fatal: !candidate.google && response.status === 401,
+        });
+      }
+      const raw: unknown = await response.json();
+      const parsed = completionSchema.safeParse(raw);
+      if (!parsed.success) throw new LlmProviderError("OpenRouter response shape was unexpected");
+      const content = parsed.data.choices[0]?.message?.content;
+      if (!content) throw new LlmProviderError("OpenRouter returned an empty completion");
+      let json: unknown;
+      try {
+        // Some free models wrap the JSON in a Markdown code block.
+        json = JSON.parse(content.trim().replace(/^```(?:json)?\s*|\s*```$/g, ""));
+      } catch {
+        throw new LlmSchemaError("Model did not return valid JSON");
+      }
+      const data = input.schema.safeParse(json);
+      if (!data.success) throw new LlmSchemaError("Model output failed schema validation");
+      return { parsed, data };
+    };
 
-    if (!response.ok) {
-      throw new LlmProviderError(`OpenRouter returned HTTP ${response.status}`);
+    let answer: Awaited<ReturnType<typeof attempt>> | undefined;
+    for (const [index, candidate] of models.entries()) {
+      const left = Math.max(1_000, deadline - Date.now());
+      const last = index === models.length - 1;
+      try {
+        answer = await attempt(candidate, last ? left : Math.min(left, ATTEMPT_TIMEOUT_MS));
+        break;
+      } catch (error) {
+        if (last || (error as { fatal?: boolean }).fatal || Date.now() >= deadline) throw error;
+      }
     }
-
-    const raw: unknown = await response.json();
-    const parsed = completionSchema.safeParse(raw);
-    if (!parsed.success) {
-      throw new LlmProviderError("OpenRouter response shape was unexpected");
-    }
-
-    const content = parsed.data.choices[0]?.message?.content;
-    if (!content) {
-      throw new LlmProviderError("OpenRouter returned an empty completion");
-    }
-
-    let json: unknown;
-    try {
-      json = JSON.parse(content);
-    } catch {
-      throw new LlmSchemaError("Model did not return valid JSON");
-    }
-
-    const data = input.schema.safeParse(json);
-    if (!data.success) {
-      throw new LlmSchemaError("Model output failed schema validation");
-    }
+    if (!answer) throw new LlmProviderError("No model answered");
+    const { parsed, data } = answer;
 
     const usage = parsed.data.usage;
     const promptTokens = usage?.prompt_tokens ?? 0;

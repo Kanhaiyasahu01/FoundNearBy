@@ -1,4 +1,4 @@
-import { GlobeIcon, MessageSquareReplyIcon, PencilLineIcon, RadarIcon, SendIcon, SparklesIcon } from "lucide-react";
+import { ClapperboardIcon, GlobeIcon, MessageSquareReplyIcon, PencilLineIcon, RadarIcon, SendIcon, SparklesIcon } from "lucide-react";
 import { primaryButtonClass } from "@/components/forms/field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { SwitchButton } from "@/components/ui/switch-button";
@@ -13,6 +13,7 @@ import type { AutomationSwitch } from "@/server/improvements/first-run-model";
 const ICONS = {
   replies: MessageSquareReplyIcon,
   posts: SendIcon,
+  promos: ClapperboardIcon,
   improvements: PencilLineIcon,
   website: GlobeIcon,
   check: RadarIcon,
@@ -21,8 +22,8 @@ const ICONS = {
 /** The first task after onboarding: every automation with its own switch, and one button for all. */
 export function FirstRunCard({ switches }: { switches: readonly AutomationSwitch[] }) {
   const allOn = switches.every((item) => item.on);
-  // "Not now" while the owner has switched nothing on. The website suggestion and daily check start on.
-  const chosen = switches.some((item) => item.on && item.key !== "check" && item.key !== "website");
+  // "Not now" while the owner has switched nothing on. Posters, the website suggestion and daily check start on.
+  const chosen = switches.some((item) => item.on && item.key !== "check" && item.key !== "website" && item.key !== "promos");
   return (
     <section aria-label="Your first task: enable automation" className="rounded-3xl border-2 border-lime bg-card p-4 sm:p-5">
       <div className="flex items-start gap-3">

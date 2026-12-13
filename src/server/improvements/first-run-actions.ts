@@ -40,6 +40,8 @@ async function setAutomation(businessId: string, key: AutomationKey, on: boolean
       where: { id: businessId },
       data: { reviewReplyRules: withHighStarsAuto(rules, on, new Date()) },
     });
+  } else if (key === "promos") {
+    await prisma.business.update({ where: { id: businessId }, data: { promoSuggestions: on } });
   } else if (key === "posts") {
     const canPost = getGbpProvider()?.capabilities().posts === "supported";
     const { config } = await loadPostAutopilot(businessId);

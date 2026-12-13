@@ -5,7 +5,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Container } from "@/components/layout/container";
-import { formatUsd, planById } from "@/server/pricing/plans";
+import { formatInr, planById } from "@/server/pricing/plans";
 
 const faqs = [
   {
@@ -26,7 +26,7 @@ const faqs = [
   },
   {
     q: "What does it cost?",
-    a: `Monthly plans start at ${formatUsd(planById("essentials").priceUsd)} a month, with no setup fee. See the pricing page for every plan and what is included.`,
+    a: `Monthly plans start at ${formatInr(planById("essentials").priceInr)} a month, with no setup fee. See the pricing page for every plan and what is included.`,
   },
   {
     q: "Which languages does it write in?",

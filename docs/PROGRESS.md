@@ -2,6 +2,9 @@
 ## 2026-12-12: visual refresh
 
 - 2026-12-12: AI drafts failed with HTTP 402 (no credit, and no answer length limit). Calls now ask for at most 4,000 tokens and try a free model once on 402; a failed draft gets a card reply by name and rating.
+- 2026-12-13: AI asks Google's Gemini API first when `GEMINI_API_KEY` is set, then OpenRouter's free chain (flash-lite first: 3.8 flash took 39 s).
+- 2026-12-13: prices are in rupees (Essentials ₹999, Growth ₹2,499 a month, proposals), the same for Razorpay and Stripe. AI defaults to free Gemma 4 with a chain of free fallbacks, ending in OpenRouter's free router; a slow or unusable answer also moves to the next.
+- 2026-12-13: a new 4 or 5 star review (last 14 days) now suggests a poster or video in "To do now", with a switch on Home and Automation. On by default; nothing is posted.
 - 2026-12-12: "Enable automation" is now the first task in "To do now" after onboarding. It lists review replies, weekly posts and profile improvements, each with its own switch, plus "Enable all"; it stays until the owner taps Done or Not now (remembered in a cookie). 4-5 star replies send by themselves when on, everything else waits for approval.
 - 2026-12-12: the sample owner is Kanhaiya Lal Sahu. Review posters default to the green theme, and an empty video recording is retried in the next format.
 - 2026-12-12: new structure in the same green colours, taking cues from 8x.social: tall condensed headlines, a forest hero showing an AI answer, a poster wall, bento features, stacking steps; split sign-in. Public pages only; the signed-in app keeps its plain layout.

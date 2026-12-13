@@ -25,6 +25,7 @@ import {
   WebsiteSuggestionsCard,
   WebsiteSuggestionsCardSkeleton,
 } from "@/components/automation/website-suggestions-card";
+import { PromoSuggestionsCard } from "@/components/automation/promo-suggestions-card";
 import { requireRole } from "@/server/auth/guards";
 import { UserRole } from "@/server/auth/roles";
 import { getWorkspace } from "@/server/business/access";
@@ -110,6 +111,12 @@ export async function AutomationView({
       <div id="review-rules" className="scroll-mt-24">
         <Suspense fallback={<ReviewRulesCardSkeleton />}>
           <ReviewRulesCard />
+        </Suspense>
+      </div>
+
+      <div id="promos" className="scroll-mt-24">
+        <Suspense fallback={null}>
+          <PromoSuggestionsCard businessId={workspace.business.id} />
         </Suspense>
       </div>
 

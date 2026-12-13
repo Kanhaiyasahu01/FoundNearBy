@@ -25,16 +25,17 @@ export async function loadFirstRun(businessId: string): Promise<AutomationSwitch
   const dismissed = jar.get(AUTOMATION_CARD_COOKIE)?.value === businessId;
   if (!shouldShowFirstRun({ dismissed, googleAllowed: access.allowed, aiOn: isLlmConfigured() })) return null;
 
-  const [rules, posts, improvements, website] = await Promise.all([
+  const [rules, posts, improvements, business] = await Promise.all([
     loadReviewReplyRules(businessId),
     loadPostAutopilot(businessId),
     loadProfileImprovements(businessId),
-    prisma.business.findUnique({ where: { id: businessId }, select: { websiteSuggestions: true } }),
+    prisma.business.findUnique({ where: { id: businessId }, select: { websiteSuggestions: true, promoSuggestions: true } }),
   ]);
   return buildAutomationSwitches({
     repliesOn: sendsWithoutTap(rules.stars[4], 4) && sendsWithoutTap(rules.stars[5], 5),
     postsOn: getGbpProvider()?.capabilities().posts === "supported" ? posts.config.enabled : null,
     improvementsOn: improvements.enabled,
-    websiteOn: parseWebsiteSuggestions(website?.websiteSuggestions).enabled,
+    websiteOn: parseWebsiteSuggestions(business?.websiteSuggestions).enabled,
+    promosOn: business?.promoSuggestions ?? false,
   });
 }

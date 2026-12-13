@@ -21,7 +21,7 @@ export type SubscriptionChange = { subscriptionId: string; status: SubscriptionS
 export type PaymentProvider = {
   readonly id: PaymentProviderId;
   /** Price of Essentials in this gateway's currency, in whole units. */
-  price(interval: BillingInterval): { amount: number; currency: "INR" | "USD" };
+  price(interval: BillingInterval): { amount: number; currency: "INR" };
   /** Shown under the pay buttons so a tester knows what to type. */
   readonly testHint: string;
   readonly manageLabel: string;

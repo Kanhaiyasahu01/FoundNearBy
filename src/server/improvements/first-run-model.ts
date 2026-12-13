@@ -16,7 +16,7 @@ export function shouldShowFirstRun(input: {
 }
 
 /** The automations the owner can switch on or off. */
-export const AUTOMATION_KEYS = ["replies", "posts", "improvements", "website"] as const;
+export const AUTOMATION_KEYS = ["replies", "promos", "posts", "improvements", "website"] as const;
 export type AutomationKey = (typeof AUTOMATION_KEYS)[number];
 
 export type AutomationSwitch = {
@@ -34,6 +34,7 @@ export function buildAutomationSwitches(input: {
   postsOn: boolean | null;
   improvementsOn: boolean;
   websiteOn: boolean;
+  promosOn: boolean;
 }): AutomationSwitch[] {
   const posts: AutomationSwitch[] =
     input.postsOn === null
@@ -45,6 +46,12 @@ export function buildAutomationSwitches(input: {
       title: "Review replies",
       text: "4 and 5 star replies send by themselves. 1 to 3 star replies wait for your OK.",
       on: input.repliesOn,
+    },
+    {
+      key: "promos",
+      title: "Posters and videos",
+      text: "Suggests one for a new 4 or 5 star review. Nothing is posted for you.",
+      on: input.promosOn,
     },
     ...posts,
     {

@@ -8,7 +8,7 @@ import { FREE_APPROVALS } from "@/server/billing/config";
 import { loadBillingState } from "@/server/billing/entitlement";
 import { getPaymentProvider } from "@/server/billing/providers";
 import { getWorkspace } from "@/server/business/access";
-import { planById } from "@/server/pricing/plans";
+import { formatInr, planById } from "@/server/pricing/plans";
 
 type UpgradeViewProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -30,8 +30,7 @@ export async function UpgradeView({ searchParams }: UpgradeViewProps) {
   const provider = getPaymentProvider();
   const money = (interval: "month" | "year") => {
     // Without a gateway the plan is still shown, at its list price.
-    const { amount, currency } = provider?.price(interval) ?? { amount: interval === "month" ? plan.priceUsd : plan.yearlyUsd, currency: "USD" };
-    return new Intl.NumberFormat(currency === "INR" ? "en-IN" : "en-US", { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
+    return formatInr(provider?.price(interval).amount ?? (interval === "month" ? plan.priceInr : plan.yearlyInr));
   };
 
   return (

@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { BusinessSwitcherMobileHint } from "@/components/app/business-switcher";
 import { AttentionFeed } from "@/components/dashboard/attention-feed";
+import { PromoSuggestionCard } from "@/components/promo/promo-suggestion-card";
+import { loadPromoSuggestion } from "@/server/promo/store";
 import { FirstRunCard } from "@/components/dashboard/first-run-card";
 import { HomeHero } from "@/components/dashboard/home-hero";
 import { HomeNumbers, HomeNumbersSkeleton } from "@/components/dashboard/home-numbers";
@@ -87,7 +89,7 @@ export async function DashboardView({ searchParams }: DashboardViewProps) {
 
   const { firstName } = presentUser(user);
 
-  const [latestAudit, home, recent, attention, health, listingGate, ready, firstRun] = await Promise.all([
+  const [latestAudit, home, recent, attention, health, listingGate, ready, firstRun, promo] = await Promise.all([
     getLatestAudit(business.id),
     loadHomeScore(business.id, googleSearchUrl({ name: business.name, city: business.location?.city })),
     listRecentAutomations(business.id, RECENT_LIMIT),
@@ -96,6 +98,7 @@ export async function DashboardView({ searchParams }: DashboardViewProps) {
     loadListingVerificationGate(business.id),
     loadReadyList(business.id),
     loadFirstRun(business.id),
+    loadPromoSuggestion(business.id),
   ]);
   // The profile's own photo request (too few or no recent photos) joins the feed unless a waiting post already
   // asks for one: at most ONE photo request is ever shown. The count says what the two lists below it show.
@@ -113,7 +116,7 @@ export async function DashboardView({ searchParams }: DashboardViewProps) {
   const otherFixes = profilePhotoAsked
     ? home.otherFixes.filter((task) => !PHOTO_TASK_IDS.includes(task.id))
     : home.otherFixes;
-  const needsCount = countNeedsYou(ready.total, attentionItems);
+  const needsCount = countNeedsYou(ready.total, attentionItems) + (promo ? 1 : 0);
   // The hero's "this week" tile moved here so the banner stays short: how much went to Google this week.
   const weekTile = home.tiles.find((tile) => tile.key === "week");
   const sentThisWeekHint = weekTile ? (weekTile.value === "0" ? "Nothing sent to Google yet." : `${weekTile.value} sent to Google.`) : "";
@@ -202,6 +205,7 @@ export async function DashboardView({ searchParams }: DashboardViewProps) {
           <NeedsYouHeadline count={needsCount + (toEnable ? 1 : 0)} locked={listingGate.blocked} />
         )}
         <ReadyCard list={ready} locked={listingGate.blocked} />
+        {promo ? <PromoSuggestionCard stars={promo.stars} reviewer={promo.reviewer} /> : null}
         <AttentionFeed
           items={attentionItems}
           failedCount={attention.failedCount}

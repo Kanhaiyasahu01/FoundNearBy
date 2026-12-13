@@ -2,7 +2,7 @@ import "server-only";
 
 import type { PaymentProvider, SubscriptionStatus } from "@/server/billing/providers/types";
 import { isHmacSha256 } from "@/server/billing/providers/signature";
-import { planById, yearlyPriceUsd } from "@/server/pricing/plans";
+import { planById, yearlyPrice } from "@/server/pricing/plans";
 
 /** How old a webhook may be before it is refused, so a captured one cannot be replayed later. */
 const WEBHOOK_TOLERANCE_S = 300;
@@ -52,8 +52,8 @@ export function stripeProvider(env: Readonly<Record<string, string | undefined>>
   }
 
   const price = (interval: "month" | "year") => {
-    const monthly = planById("essentials").priceUsd;
-    return { amount: interval === "year" ? yearlyPriceUsd(monthly) : monthly, currency: "USD" as const };
+    const monthly = planById("essentials").priceInr;
+    return { amount: interval === "year" ? yearlyPrice(monthly) : monthly, currency: "INR" as const };
   };
 
   return {
@@ -67,7 +67,7 @@ export function stripeProvider(env: Readonly<Record<string, string | undefined>>
         mode: "subscription",
         client_reference_id: organizationId,
         "line_items[0][quantity]": "1",
-        "line_items[0][price_data][currency]": "usd",
+        "line_items[0][price_data][currency]": "inr",
         "line_items[0][price_data][unit_amount]": String(price(interval).amount * 100),
         "line_items[0][price_data][recurring][interval]": interval,
         "line_items[0][price_data][product_data][name]": `FoundNearBy ${planById("essentials").name}`,

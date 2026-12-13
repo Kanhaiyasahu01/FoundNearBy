@@ -1,6 +1,6 @@
 import {
   DEFAULT_OPENROUTER_BASE_URL,
-  DEFAULT_FALLBACK_MODEL,
+  DEFAULT_FALLBACK_MODELS,
   DEFAULT_OPENROUTER_MODEL,
   isLlmConfigured,
   readOpenRouterConfig,
@@ -37,10 +37,10 @@ describe("readOpenRouterConfig", () => {
       apiKey: "sk-or-test",
       baseUrl: DEFAULT_OPENROUTER_BASE_URL,
       model: DEFAULT_OPENROUTER_MODEL,
-      fallbackModel: DEFAULT_FALLBACK_MODEL,
+      fallbackModels: DEFAULT_FALLBACK_MODELS,
       timeoutMs: 60_000,
       // The default GLM flash is a "thinking" model: measured 19 to 30 s with thinking, 3 s without.
-      reasoning: "off",
+      reasoning: "default",
       // No dailyCallLimit: there is no AI limit unless the owner sets one.
     });
     expect(isLlmConfigured({ OPENROUTER_API_KEY: "sk-or-test" })).toBe(true);
@@ -94,7 +94,7 @@ describe("readOpenRouterConfig", () => {
     });
 
     it("ignores a value it does not know", () => {
-      expect(readOpenRouterConfig({ ...key, OPENROUTER_REASONING: "maybe" })?.reasoning).toBe("off");
+      expect(readOpenRouterConfig({ ...key, OPENROUTER_MODEL: "z-ai/glm-4.6", OPENROUTER_REASONING: "maybe" })?.reasoning).toBe("off");
     });
   });
 });

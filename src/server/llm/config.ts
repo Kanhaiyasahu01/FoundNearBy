@@ -4,10 +4,10 @@ import "server-only";
 export const DEFAULT_OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
 
 /**
- * Cheap default GLM for local/agent testing on OpenRouter. Override with
- * `OPENROUTER_MODEL` when you want a different router id.
+ * A free Google model (there is no free Gemini on OpenRouter; Gemma is Google's free family). Override with
+ * `OPENROUTER_MODEL`, for example a paid Gemini once the account has credit.
  */
-export const DEFAULT_OPENROUTER_MODEL = "z-ai/glm-4.7-flash";
+export const DEFAULT_OPENROUTER_MODEL = "google/gemma-4-31b-it:free";
 
 /**
  * The longest answer asked for. Without a limit OpenRouter prices the model's whole output window before it
@@ -15,12 +15,35 @@ export const DEFAULT_OPENROUTER_MODEL = "z-ai/glm-4.7-flash";
  */
 export const MAX_ANSWER_TOKENS = 4_000;
 
-/** Used once when the account cannot pay for the configured model (HTTP 402). Set `OPENROUTER_FALLBACK_MODEL`. */
-export const DEFAULT_FALLBACK_MODEL = "nvidia/nemotron-3.5-super-vl:free";
+/**
+ * Tried in order when a model refuses (rate limited, no credit, down). Free models are often rate limited, so
+ * one is not enough. Set `OPENROUTER_FALLBACK_MODEL` to a comma separated list to change it.
+ */
+export const DEFAULT_FALLBACK_MODELS: readonly string[] = [
+  "google/gemma-4-26b-a4b-it:free",
+  "nvidia/nemotron-3.5-super-vl:free",
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "meta/muse-ember-1.1:free",
+  "nvidia/nemotron-3.5-lightning:free",
+  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+  // OpenRouter's own router, last: it picks whatever free model is up, so this list going stale does not stop drafts.
+  "openrouter/free",
+];
+
+/** With fallbacks, the longest wait for any one model before the next is tried. */
+export const ATTEMPT_TIMEOUT_MS = 25_000;
+
+/** Google's OpenAI-compatible endpoint for the Gemini API. */
+export const GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai";
+
+/** Gemini models with a free tier, tried in order. Set `GEMINI_MODEL` to a comma separated list to change them. */
+export const DEFAULT_GEMINI_MODELS: readonly string[] = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"];
 
 export type OpenRouterConfig = {
-  /** A free model to try when the configured one is refused for lack of credit. */
-  fallbackModel?: string;
+  /** Google's Gemini API, asked before OpenRouter when `GEMINI_API_KEY` is set. */
+  gemini?: { apiKey: string; models: readonly string[] };
+  /** Free models to try when the configured one refuses. */
+  fallbackModels?: readonly string[];
   apiKey: string;
   baseUrl: string;
   model: string;
@@ -59,14 +82,16 @@ export type OpenRouterConfig = {
 const THINKING_OFF_BY_DEFAULT = /^z-ai\/glm-/;
 
 /**
- * Read OpenRouter settings from env. Returns null (fail closed) when the API
- * key is missing — agents must degrade honestly, never invent a silent fake.
+ * Read the model settings from env. Returns null (fail closed) when there is neither a Gemini nor an OpenRouter
+ * key — agents must degrade honestly, never invent a silent fake.
  */
 export function readOpenRouterConfig(
   env: Record<string, string | undefined> = process.env
 ): OpenRouterConfig | null {
-  const apiKey = env.OPENROUTER_API_KEY?.trim();
-  if (!apiKey) return null;
+  const apiKey = env.OPENROUTER_API_KEY?.trim() ?? "";
+  const geminiKey = env.GEMINI_API_KEY?.trim();
+  if (!apiKey && !geminiKey) return null;
+  const geminiModels = env.GEMINI_MODEL?.split(",").map((id) => id.trim()).filter(Boolean);
 
   const baseRaw = env.OPENROUTER_BASE_URL?.trim() || DEFAULT_OPENROUTER_BASE_URL;
   let baseUrl: string;
@@ -101,13 +126,16 @@ export function readOpenRouterConfig(
   const limitRaw = Number(env.OPENROUTER_DAILY_CALL_LIMIT?.trim());
   const dailyCallLimit = Number.isInteger(limitRaw) && limitRaw >= 1 && limitRaw <= 100_000 ? limitRaw : undefined;
 
+  const fallbacks = env.OPENROUTER_FALLBACK_MODEL?.split(",").map((id) => id.trim()).filter(Boolean);
+
   const requireParameters = env.OPENROUTER_REQUIRE_PARAMETERS?.trim().toLowerCase() === "on";
 
   return {
+    ...(geminiKey ? { gemini: { apiKey: geminiKey, models: geminiModels?.length ? geminiModels : DEFAULT_GEMINI_MODELS } } : {}),
     apiKey,
     baseUrl,
     model,
-    fallbackModel: env.OPENROUTER_FALLBACK_MODEL?.trim() || DEFAULT_FALLBACK_MODEL,
+    fallbackModels: fallbacks?.length ? fallbacks : DEFAULT_FALLBACK_MODELS,
     timeoutMs,
     reasoning,
     ...(requireParameters ? { requireParameters } : {}),

@@ -24,7 +24,7 @@ export function SectionPricing() {
         </div>
 
         <p className="mt-8 text-sm text-brand-muted">
-          All prices are in US dollars.{" "}
+          All prices are in Indian rupees, plus GST.{" "}
           <Link href="/pricing" className="font-semibold text-ink underline underline-offset-4">
             Compare every feature
           </Link>

@@ -15,11 +15,12 @@ describe("shouldShowFirstRun: the automation card on Home", () => {
 });
 
 describe("buildAutomationSwitches", () => {
-  const state = { repliesOn: false, postsOn: false, improvementsOn: true, websiteOn: true };
+  const state = { repliesOn: false, postsOn: false, improvementsOn: true, websiteOn: true, promosOn: true };
 
   it("lists every automation with its real state; the daily check is always on", () => {
     expect(buildAutomationSwitches(state).map((s) => [s.key, s.on])).toEqual([
       ["replies", false],
+      ["promos", true],
       ["posts", false],
       ["improvements", true],
       ["website", true],

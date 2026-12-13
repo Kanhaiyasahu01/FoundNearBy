@@ -198,6 +198,8 @@ model Business {
   profileImprovements Json?
   /// Website-suggestion settings (on/off, days to wait after onboarding). See website/settings-model.ts. Null = defaults (on, 3 days).
   websiteSuggestions Json?
+  /// Suggest a poster or video on Home when a new 4 or 5 star review arrives. Nothing is posted by itself.
+  promoSuggestions  Boolean @default(true)
   organization     Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   websiteSite      WebsiteSite?
   locations        Location[]

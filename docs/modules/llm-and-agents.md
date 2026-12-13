@@ -10,6 +10,8 @@ sandbox) until the owner approves.
 
 **Decision:** [ADR 0007](../decisions/0007-llm-gateway-openrouter.md).
 
+**Providers:** Gemini first when `GEMINI_API_KEY` is set, then OpenRouter ([ADR 0049](../decisions/0049-gemini-first-openrouter-fallback.md)).
+
 ## What this feature does (a leading competitor-like control)
 
 | Path | Role |

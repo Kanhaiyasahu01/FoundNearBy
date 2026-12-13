@@ -2,7 +2,7 @@ import "server-only";
 
 import type { BillingInterval, PaymentProvider, SubscriptionStatus } from "@/server/billing/providers/types";
 import { isHmacSha256 } from "@/server/billing/providers/signature";
-import { ESSENTIALS_PRICE_INR, YEARLY_MONTHS_CHARGED, planById } from "@/server/pricing/plans";
+import { planById, yearlyPrice } from "@/server/pricing/plans";
 
 /** Billing cycles a subscription runs for (Razorpay requires an end): five years either way. */
 const CYCLES: Record<BillingInterval, number> = { month: 60, year: 5 };
@@ -43,7 +43,7 @@ export function razorpayProvider(env: Readonly<Record<string, string | undefined
   }
 
   const price = (interval: BillingInterval) => ({
-    amount: interval === "year" ? ESSENTIALS_PRICE_INR * YEARLY_MONTHS_CHARGED : ESSENTIALS_PRICE_INR,
+    amount: interval === "year" ? yearlyPrice(planById("essentials").priceInr) : planById("essentials").priceInr,
     currency: "INR" as const,
   });
 

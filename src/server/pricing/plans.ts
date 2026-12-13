@@ -1,7 +1,7 @@
 /**
  * The two FoundNearBy plans and what each includes: the single source for the pricing page, the home
  * teaser and the pricing docs, so the numbers and the "built or coming soon" labels never drift apart.
- * Prices are proposals; they are US dollars.
+ * Prices are proposals in rupees, set for Indian local businesses.
  * Pure data and helpers, no I/O.
  */
 
@@ -27,10 +27,10 @@ export type Plan = {
   id: PlanId;
   name: string;
   billing: Billing;
-  /** US dollars per month. */
-  priceUsd: number;
-  /** US dollars per year when paid yearly. */
-  yearlyUsd: number;
+  /** Rupees per month. */
+  priceInr: number;
+  /** Rupees per year when paid yearly. */
+  yearlyInr: number;
   status: PlanStatus;
   /** One line on what the plan is for. */
   tagline: string;
@@ -44,15 +44,12 @@ export type Plan = {
   popular: boolean;
 };
 
-/** Essentials per month in rupees, for gateways that bill in INR. A proposal, like the dollar prices. */
-export const ESSENTIALS_PRICE_INR = 5999;
-
 /** Months charged when a monthly plan is paid for a year: two months are free. */
 export const YEARLY_MONTHS_CHARGED = 10;
 
 /** The yearly price of a monthly plan: ten months for twelve. */
-export function yearlyPriceUsd(monthlyUsd: number): number {
-  return monthlyUsd * YEARLY_MONTHS_CHARGED;
+export function yearlyPrice(monthly: number): number {
+  return monthly * YEARLY_MONTHS_CHARGED;
 }
 
 /** The plans, in display order. */
@@ -61,8 +58,8 @@ export const PLANS: readonly Plan[] = [
     id: "essentials",
     name: "Essentials",
     billing: "monthly",
-    priceUsd: 69,
-    yearlyUsd: yearlyPriceUsd(69),
+    priceInr: 999,
+    yearlyInr: yearlyPrice(999),
     status: "early_access",
     tagline: "Your Google profile, kept active every week.",
     audience: "For any local business that wants more calls, visits and trust from Google.",
@@ -80,8 +77,8 @@ export const PLANS: readonly Plan[] = [
     id: "growth",
     name: "Growth",
     billing: "monthly",
-    priceUsd: 99,
-    yearlyUsd: yearlyPriceUsd(99),
+    priceInr: 2499,
+    yearlyInr: yearlyPrice(2499),
     status: "coming_soon",
     tagline: "Everything in Essentials, plus social media, a website and advanced profile tools.",
     audience: "For a business that wants to be found on Google, on the web and by AI assistants.",
@@ -178,14 +175,14 @@ export function planById(id: PlanId): Plan {
   return plan;
 }
 
-/** Dollars the yearly price saves against twelve months. */
-export function yearlySavingUsd(plan: Plan): number {
-  return plan.priceUsd * 12 - plan.yearlyUsd;
+/** Rupees the yearly price saves against twelve months. */
+export function yearlySaving(plan: Plan): number {
+  return plan.priceInr * 12 - plan.yearlyInr;
 }
 
-/** An amount in US dollars, for example 1990 becomes "$1,990". */
-export function formatUsd(amount: number): string {
-  return `$${amount.toLocaleString("en-US")}`;
+/** An amount in rupees with Indian grouping, for example 100000 becomes "₹1,00,000". */
+export function formatInr(amount: number): string {
+  return `₹${amount.toLocaleString("en-IN")}`;
 }
 
 /** Whether a plan includes a feature. */

@@ -2,7 +2,7 @@ import { ArrowRightIcon, CheckIcon } from "lucide-react";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { formatUsd, yearlySavingUsd, type Plan } from "@/server/pricing/plans";
+import { formatInr, yearlySaving, type Plan } from "@/server/pricing/plans";
 
 type PlanCardProps = {
   plan: Plan;
@@ -30,14 +30,14 @@ function StatusBadge({ plan, onDark }: { plan: Plan; onDark: boolean }) {
 }
 
 /**
- * One plan: name, price in US dollars, what it is for, and what it includes. Prices come from the plan
+ * One plan: name, price in rupees, what it is for, and what it includes. Prices come from the plan
  * catalogue, never typed here. Every plan's button goes to the free audit, which is the one step that
  * works for a visitor today; a plan that is not open yet says so instead of offering a checkout.
  */
 export function PlanCard({ plan, variant = "full" }: PlanCardProps) {
   const dark = plan.popular;
   const monthly = plan.billing === "monthly";
-  const saving = yearlySavingUsd(plan);
+  const saving = yearlySaving(plan);
   const highlights = variant === "teaser" ? plan.highlights.slice(0, 3) : plan.highlights;
 
   return (
@@ -70,7 +70,7 @@ export function PlanCard({ plan, variant = "full" }: PlanCardProps) {
       <div className="mt-6">
         <p className="flex items-baseline gap-1.5">
           <span className="poster text-6xl">
-            {formatUsd(plan.priceUsd)}
+            {formatInr(plan.priceInr)}
           </span>
           <span className={cn("text-sm", dark ? "text-white/70" : "text-brand-muted")}>
             {monthly ? "/ month" : "one time"}
@@ -78,8 +78,8 @@ export function PlanCard({ plan, variant = "full" }: PlanCardProps) {
         </p>
         <p className={cn("mt-1 text-xs", dark ? "text-white/60" : "text-brand-muted")}>
           USD
-          {plan.yearlyUsd !== null
-            ? ` · or ${formatUsd(plan.yearlyUsd)} a year, save ${formatUsd(saving)}`
+          {plan.yearlyInr !== null
+            ? ` · or ${formatInr(plan.yearlyInr)} a year, save ${formatInr(saving)}`
             : ""}
         </p>
       </div>

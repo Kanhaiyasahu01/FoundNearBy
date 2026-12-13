@@ -29,7 +29,7 @@ const faqs = [
   },
   {
     q: "What currency are the prices in?",
-    a: "US dollars. They do not include any sales tax or VAT that may apply where you live.",
+    a: "Indian rupees. GST is not included.",
   },
   {
     q: "Do I need a website for Growth?",

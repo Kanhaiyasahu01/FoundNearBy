@@ -38,7 +38,7 @@ const baseInput = {
 };
 
 describe("generateStructured", () => {
-  it("tries the free model once when the account cannot pay for the configured one", async () => {
+  it("tries the next free model when the configured one is refused", async () => {
     const answers = [
       new Response("payment required", { status: 402 }),
       new Response(JSON.stringify({ model: "free", choices: [{ message: { content: JSON.stringify({ reply: "Thanks" }) } }] }), { status: 200 }),
@@ -46,7 +46,7 @@ describe("generateStructured", () => {
     const fetchImpl = jest.fn(async () => answers.shift() as Response);
 
     const result = await generateStructured(baseInput, {
-      config: { ...config, fallbackModel: "vendor/model:free" },
+      config: { ...config, fallbackModels: ["vendor/model:free"] },
       fetchImpl: fetchImpl as unknown as typeof fetch,
       persist: false,
     });
@@ -57,6 +57,52 @@ describe("generateStructured", () => {
     );
     expect(bodies.map((body) => body.model)).toEqual([config.model, "vendor/model:free"]);
     expect(bodies[0]!.max_tokens).toBeGreaterThan(0);
+  });
+
+  it("moves on after a timeout or an unusable answer, but not after a bad key", async () => {
+    const reply = (content: string) => new Response(JSON.stringify({ choices: [{ message: { content } }] }), { status: 200 });
+    const steps: (() => Response)[] = [
+      () => {
+        throw Object.assign(new Error("slow"), { name: "TimeoutError" });
+      },
+      () => reply("not json"),
+      () => reply('```json\n{"reply":"Thanks"}\n```'),
+    ];
+    const fetchImpl = jest.fn(async () => steps.shift()!());
+    const result = await generateStructured(baseInput, {
+      config: { ...config, fallbackModels: ["a:free", "b:free"] },
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+      persist: false,
+    });
+    expect(result.data).toEqual({ reply: "Thanks" });
+
+    const refused = jest.fn(async () => new Response("no", { status: 401 }));
+    await expect(
+      generateStructured(baseInput, {
+        config: { ...config, fallbackModels: ["a:free"] },
+        fetchImpl: refused as unknown as typeof fetch,
+        persist: false,
+      })
+    ).rejects.toThrow("401");
+    expect(refused).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks Gemini first and falls back to OpenRouter, even on a bad Gemini key", async () => {
+    const answers = [
+      new Response("bad key", { status: 401 }),
+      new Response(JSON.stringify({ choices: [{ message: { content: '{"reply":"Thanks"}' } }] }), { status: 200 }),
+    ];
+    const fetchImpl = jest.fn(async () => answers.shift() as Response);
+
+    await generateStructured(baseInput, {
+      config: { ...config, gemini: { apiKey: "g-key", models: ["gemini-x"] } },
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+      persist: false,
+    });
+
+    const calls = fetchImpl.mock.calls as unknown as [string, RequestInit][];
+    expect(calls.map(([url]) => new URL(url).host)).toEqual(["generativelanguage.googleapis.com", "openrouter.ai"]);
+    expect(JSON.parse(String(calls[0]![1].body))).not.toHaveProperty("reasoning");
   });
 
   it("throws when the gateway is not configured", async () => {

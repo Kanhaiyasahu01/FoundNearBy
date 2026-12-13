@@ -3,11 +3,11 @@ import {
   PLAN_IDS,
   PLANS,
   featureCounts,
-  formatUsd,
+  formatInr,
   includes,
   planById,
-  yearlyPriceUsd,
-  yearlySavingUsd,
+  yearlyPrice,
+  yearlySaving,
 } from "@/server/pricing/plans";
 
 describe("the plan catalogue", () => {
@@ -19,27 +19,27 @@ describe("the plan catalogue", () => {
   it("bills every plan monthly with a yearly price, with exactly one recommended", () => {
     for (const plan of PLANS) {
       expect(plan.billing).toBe("monthly");
-      expect(plan.priceUsd).toBeGreaterThan(0);
-      expect(plan.yearlyUsd).toBe(yearlyPriceUsd(plan.priceUsd));
+      expect(plan.priceInr).toBeGreaterThan(0);
+      expect(plan.yearlyInr).toBe(yearlyPrice(plan.priceInr));
     }
     expect(PLANS.filter((plan) => plan.popular)).toHaveLength(1);
   });
 
   it("charges ten months for a year, so two months are free", () => {
-    expect(yearlyPriceUsd(69)).toBe(690);
+    expect(yearlyPrice(999)).toBe(9990);
     const essentials = planById("essentials");
-    expect(essentials.yearlyUsd).toBe(690);
-    expect(yearlySavingUsd(essentials)).toBe(69 * 2);
+    expect(essentials.yearlyInr).toBe(9990);
+    expect(yearlySaving(essentials)).toBe(999 * 2);
   });
 
-  it("has the proposed dollar prices", () => {
-    expect(PLANS.map((plan) => plan.priceUsd)).toEqual([69, 99]);
+  it("has the proposed rupee prices", () => {
+    expect(PLANS.map((plan) => plan.priceInr)).toEqual([999, 2499]);
   });
 
   it("formats dollars", () => {
-    expect(formatUsd(69)).toBe("$69");
-    expect(formatUsd(1_990)).toBe("$1,990");
-    expect(formatUsd(100_000)).toBe("$100,000");
+    expect(formatInr(999)).toBe("₹999");
+    expect(formatInr(9_990)).toBe("₹9,990");
+    expect(formatInr(100_000)).toBe("₹1,00,000");
   });
 
   it("every plan has a few highlights", () => {

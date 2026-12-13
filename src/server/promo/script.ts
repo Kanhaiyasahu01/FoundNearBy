@@ -8,8 +8,6 @@ import { generateStructured } from "@/server/llm/gateway";
 import { AGENT_KIND } from "@/server/llm/kinds";
 import { checkedCopy, quoteOptions, templateCopy, type PromoCopy } from "@/server/promo/model";
 
-/** OpenRouter's free router: it picks a free model that is available. Pin one with `PROMO_MODEL`. */
-const DEFAULT_PROMO_MODEL = "openrouter/free";
 
 const schema = z.object({ headline: z.string(), quote: z.string(), caption: z.string() });
 
@@ -32,7 +30,7 @@ export async function writePromoCopy(input: {
       {
         businessId,
         kind: AGENT_KIND.PROMO_SCRIPT,
-        model: process.env.PROMO_MODEL?.trim() || DEFAULT_PROMO_MODEL,
+        model: process.env.PROMO_MODEL?.trim() || undefined,
         system: [
           "You write the words for a short promo poster made from a customer review.",
           "headline: at most 6 warm words, no numbers, no claims such as best or top.",
