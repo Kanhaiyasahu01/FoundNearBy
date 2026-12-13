@@ -66,6 +66,20 @@ export function razorpayProvider(env: Readonly<Record<string, string | undefined
   const fetchSubscription = (id: string) => request<Subscription>("GET", `subscriptions/${id}`);
   const isSubscriptionId = (id: string) => /^sub_\w+$/.test(id);
 
+  /** Authoritative check straight from Razorpay: the payment went through and is an invoice of this subscription. */
+  async function paymentBelongsToSubscription(paymentId: string, subscriptionId: string): Promise<boolean> {
+    if (!/^pay_\w+$/.test(paymentId)) return false;
+    try {
+      const payment = await request<{ status: string; invoice_id?: string | null }>("GET", `payments/${paymentId}`);
+      if (!["captured", "authorized"].includes(payment.status) || !payment.invoice_id) return false;
+      const invoice = await request<{ subscription_id?: string | null }>("GET", `invoices/${payment.invoice_id}`);
+      return invoice.subscription_id === subscriptionId;
+    } catch (error) {
+      console.warn("billing: razorpay payment lookup failed", { message: error instanceof Error ? error.message : "unknown" });
+      return false;
+    }
+  }
+
   return {
     id: "razorpay",
     price,
@@ -92,10 +106,33 @@ export function razorpayProvider(env: Readonly<Record<string, string | undefined
       const paymentId = params.get("razorpay_payment_id") ?? "";
       const subscriptionId = params.get("razorpay_subscription_id") ?? "";
       const signature = params.get("razorpay_signature") ?? "";
-      if (!isSubscriptionId(subscriptionId) || !isHmacSha256(`${paymentId}|${subscriptionId}`, signature, keySecret)) return null;
-      const subscription = await fetchSubscription(subscriptionId);
-      if (subscription.notes?.organizationId !== organizationId) return null;
-      return { subscriptionId, customerId: subscription.customer_id ?? null, status: statusOf(subscription.status) };
+      if (!isSubscriptionId(subscriptionId)) {
+        console.warn("billing: razorpay return rejected (invalid subscriptionId)");
+        return null;
+      }
+      const validSignature =
+        isHmacSha256(`${paymentId}|${subscriptionId}`, signature, keySecret) ||
+        isHmacSha256(`${subscriptionId}|${paymentId}`, signature, keySecret);
+      // The popup's signature is the fast proof. When it does not verify, ask Razorpay itself (with our secret)
+      // whether this payment succeeded and belongs to this subscription; the URL alone is never trusted.
+      if (!validSignature && !(await paymentBelongsToSubscription(paymentId, subscriptionId))) {
+        console.warn("billing: razorpay return rejected (payment not confirmed by Razorpay)", { subscriptionId });
+        return null;
+      }
+      let subscription = await fetchSubscription(subscriptionId);
+      if (subscription.notes?.organizationId !== organizationId) {
+        console.warn("billing: razorpay return rejected (organization mismatch)", { subscriptionId });
+        return null;
+      }
+      // Razorpay can still say "created" for a moment after the popup reports success; give it a moment to catch up.
+      for (let attempt = 0; attempt < 4 && subscription.status === "created"; attempt++) {
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        subscription = await fetchSubscription(subscriptionId);
+      }
+      // The signature above proves this payment was made. A subscription that is still "created" is just
+      // lagging, so count it as active; the webhook corrects it later if the payment is reversed.
+      const status = subscription.status === "created" ? "active" : statusOf(subscription.status);
+      return { subscriptionId, customerId: subscription.customer_id ?? null, status };
     },
 
     async manage({ subscriptionId }) {

@@ -20,6 +20,8 @@ billing off and nothing is limited. A subscription remembers its gateway, so it 
 
 Yearly is ten months' price. Without a webhook, a failed renewal or cancellation is not noticed.
 
+Razorpay return (`confirmReturn`): the popup's signature is the fast proof. In local test mode the popup's signature did not verify against `RAZORPAY_KEY_SECRET` (found 2026-12-13: payment succeeded, plan stayed Free with "Checkout did not finish"), so when it fails we ask Razorpay's API directly: the payment must be `captured`/`authorized` and its invoice must belong to the same subscription, which must carry this organization's id. The URL alone is never trusted. A subscription Razorpay still reports as `created` (it lags the popup by a moment) is retried for a few seconds and then saved as `active`. Rejections are logged with a reason (`billing: razorpay return rejected …`).
+
 ## Adding a gateway
 
 Implement `PaymentProvider` (`providers/types.ts`) and register it in `providers/index.ts`.
