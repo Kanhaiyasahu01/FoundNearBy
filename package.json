@@ -6,6 +6,7 @@
     "dev": "next dev",
     "dev:real": "bash scripts/dev-real.sh",
     "build": "next build",
+    "vercel-build": "prisma migrate deploy && next build",
     "start": "next start",
     "gbp:live-check": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local --tsconfig tsconfig.worker.json scripts/gbp-live-check.ts",
     "local-intel:sandbox-check": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local --tsconfig tsconfig.worker.json scripts/local-intel-sandbox-check.ts",
